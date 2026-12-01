@@ -112,8 +112,38 @@
 
 - `privacy.html`(와 앱 안 개인정보 처리방침)에 **4-1. 자료 출처와 저작권** 항목을 넣어 `terms.html#rights`로 연결했습니다. 호스팅 표기도 Netlify에서 Vercel로 바로잡았습니다.
 - 실무 검색어를 보강했습니다. 뷰티디자인과에 웨딩·신부·헤어디자이너·뷰티아티스트, 제과제빵과에 케이크·빵, 호텔외식조리과에 바리스타·조리사, 항공서비스과에 객실승무원·지상직, 반려동물보건과에 반려견·애견미용, 웹툰·게임·실용음악·연기·영상·스포츠재활·패션·시각디자인 학과에도 실제로 찾는 말을 더했습니다.
-- `sw.js` 캐시 `nexora-v14`(자료 파일 3개를 미리 저장해 오프라인에서도 입결이 보임), `sitemap.xml` lastmod 2026-12-02.
+- `sw.js` 캐시 `nexora-v15`(자료 파일 3개를 미리 저장해 오프라인에서도 입결이 보임), `sitemap.xml` lastmod 2026-12-02.
 - `scripts/check-nexora.mjs`는 이제 `data/` 자료를 직접 받아 검사하고, 7단계 점검(자료 분리·건수·캐시 버전·privacy 저작권 안내·검색어)을 함께 보고합니다.
+
+
+## 8단계(2026-12-02) — 정적 SEO 페이지 · 접근성 · 자동 검사 · 운영 지표
+
+### 1) 대학·학과 고유 URL(정적 HTML)
+- 해시 라우팅(`#/d/...`)만으로는 검색엔진이 대학·학과를 각각의 문서로 보기 어렵습니다. `scripts/build-seo.mjs`가 자료에서 정적 HTML을 만들어 `university/{slug}/`, `department/{slug}/`에 둡니다.
+- 만든 페이지: 대학 169곳 + 학과 122개 + 목록 2개 = 293개, sitemap 296 URL. 각 페이지는 고유 title·description·canonical·OG·JSON-LD(CollegeOrUniversity, BreadcrumbList)와 고유 본문(설치학과 전체 목록, 대학별 공개 입결, 학과 소개·과목·진로)을 가집니다.
+- 학과 페이지는 **학과 상세 정보가 있는 학과 + 10개 이상 대학에 설치된 학과**만 만듭니다. 검색어만 다른 얇은 페이지를 대량으로 만들지 않기 위한 기준입니다.
+- 자료가 바뀌면 `node scripts/build-seo.mjs`로 다시 만들고, `--check`로 저장소가 최신인지 검사합니다(CI에서 실패 처리).
+- 사이트 안에서 정적 페이지로 가는 링크를 푸터에 두어 크롤러가 목록에 닿게 했습니다.
+
+### 2) 접근성(WCAG 2.2 AA 목표)
+- axe-core 검사에서 나온 문제를 수정: 색 대비(대학군 색, 상태 배지), 건너뛰기 링크를 header 안으로, 본문 링크 밑줄, 빈 표 헤더 라벨, 제목 단계(h3→h2), `aria-live`를 본문 전체에서 전용 상태 영역으로 분리.
+- 홈·학과·입시정보·오류신고·분석·정적 페이지 axe 위반 0(2026-12-02 측정).
+
+### 3) 성능(CLS)
+- `#app`에 최소 높이를 주어 푸터가 먼저 그려졌다가 밀리는 현상을 없앴습니다(모바일 CLS 1.908 → 0.003).
+- Google Fonts를 렌더 차단 없이 불러오고 `display=optional`로 바꿔 글꼴 교체로 인한 흔들림을 막았습니다.
+
+### 4) 오류 신고·의견(#/feedback)
+- 화면 주소가 자동으로 채워지고, 유형(오류·누락·불편·제안)과 내용을 적어 운영자 메일로 보냅니다. 서버에 저장하지 않고, 보낸 기록은 그 브라우저에만 남습니다.
+
+### 5) 개발자 콘솔 운영·비용 탭
+- 공개 자료 규모, 수익 시뮬레이션(페이지뷰·RPM·전환율·가격 입력), Vercel·Supabase 무료/유료 플랜 조건, 개인정보 분리 원칙을 한 화면에 두었습니다. 성적·진학 기록은 지표에 쓰지 않습니다.
+
+### 6) 자동 검사
+- `scripts/verify-data.mjs`: 자료 무결성(참조·학년도·등급 범위·중복·합계)·seo-meta 일치·정적 페이지 최신성·필수 SEO 태그.
+- `tests/browser-smoke.mjs`: 검색·상세·비교·성적 계산·모바일·정적 페이지·sitemap·axe 접근성·콘솔 오류.
+- GitHub Actions 워크플로(`ci.yml`): push/PR에서 위 두 검사를 실행하고, 매일 08:10 KST에 운영 사이트와 입학처 공지를 점검해 결과를 artifact로 남깁니다. **이 파일은 GitHub 앱에 `workflows` 권한이 없어 자동으로 올리지 못했습니다.** 파일은 `downloads/nexora-ci-workflow.yml`(사본 `work/nexora_ci/ci.yml`)에 있으니, GitHub에서 앱 권한을 허용하거나 웹 편집기로 `.github/workflows/ci.yml`에 붙여 넣어 주세요.
+- `scripts/backup-data.mjs`: 자료·사이트 파일 백업과 `--verify` 복구 검증.
 
 ## 배포 정보
 
@@ -128,6 +158,12 @@
 | `index.html` | 사이트 본체(단일 HTML, 해시 라우팅). 큰 자료는 `data/`에서 불러옴 |
 | `data/` | 설치학과·전공심화·입결 원자료 JSON(7단계 분리) |
 | `scripts/check-nexora.mjs` | 운영 점검 스크립트 |
+| `scripts/build-seo.mjs` | 대학·학과 정적 SEO 페이지 생성·검사 |
+| `scripts/verify-data.mjs` | 자료 무결성 검사(CI) |
+| `scripts/backup-data.mjs` | 자료 백업·복구 검증 |
+| `university/`, `department/` | 대학·학과 고유 URL 정적 페이지 |
+| `tests/browser-smoke.mjs` | 브라우저 기능·접근성 점검(CI) |
+| `.github/workflows/ci.yml` | GitHub Actions 자동 검사·운영 모니터링 |
 | `privacy.html`, `terms.html` | 개인정보 처리방침·이용약관(고정 URL) |
 | `logos/`, `icons/` | 대학 로고·앱 아이콘 |
 | `sw.js`, `manifest.webmanifest`, `offline.html` | 오프라인 지원(PWA) |

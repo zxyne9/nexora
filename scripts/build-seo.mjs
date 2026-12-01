@@ -1,0 +1,567 @@
+#!/usr/bin/env node
+/**
+ * NEXORA 정적 SEO 페이지 생성기
+ *
+ * 해시 라우팅(#/d/...)은 검색엔진이 별도 문서로 보지 않습니다. 이 스크립트는
+ * 대학·학과마다 고유 URL과 고유 제목·설명·본문을 가진 정적 HTML을 만들어
+ * 검색 결과에서 각각 노출될 수 있게 합니다.
+ *
+ *   node scripts/build-seo.mjs            페이지 생성(또는 갱신)
+ *   node scripts/build-seo.mjs --check    저장소의 페이지가 자료와 일치하는지 검사(다르면 종료 코드 1)
+ *
+ * 만드는 것
+ *   university/{slug}/index.html   대학 169곳 — 설치학과 전체 목록 + 공개 입결 요약
+ *   department/{slug}/index.html   학과 페이지 — 개설 대학 목록 + 학과 정보 + 대학별 입결
+ *   university/index.html          대학 전체 목록(크롤 허브)
+ *   department/index.html          학과 전체 목록(크롤 허브)
+ *   sitemap.xml                    위 페이지 전체 + 홈·약관·개인정보
+ *
+ * 원칙
+ *   - 없는 정보는 만들지 않습니다. 값이 없으면 '확인 필요' 또는 항목을 뺍니다.
+ *   - 페이지 본문은 자료(data/*.json)에서만 나옵니다. 검색어만 다른 중복 페이지를 만들지 않도록
+ *     학과 페이지는 '학과 상세 정보가 있는 학과'와 '10개 이상 대학에 설치된 학과'만 만듭니다.
+ */
+import { readFile, writeFile, mkdir, rm, readdir, stat } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import path from "node:path";
+
+const ROOT = path.resolve(import.meta.dirname, "..");
+const BASE = "https://nexora-blue-eight.vercel.app";
+const CHECK = process.argv.includes("--check");
+const TODAY = "2026-12-02";
+
+/* --------------------------------------------------------------- 자료 읽기 */
+
+const readJSON = async (p) => JSON.parse(await readFile(path.join(ROOT, p), "utf8"));
+const uniDepts = await readJSON("data/uni-depts.json");
+const admRaw = await readJSON("data/adm-rows.json");
+const meta = await readJSON("data/seo-meta.json");
+
+const ITG = { gn: "4년제 일반대학", edu: "교육대학", col: "전문대학", sp: "특성화·사이버·방통대학" };
+const SUBS = { sci: "과학기술원", spc: "특수목적대학", cyb: "사이버대학", bct: "방송통신대학", ind: "산업대학" };
+const SUB_OF = {
+  KAIST: "sci", DGIST: "sci", GIST: "sci", UNIST: "sci",
+  한국교원대학교: "spc", 한국체육대학교: "spc",
+  사이버대학: "cyb",
+  한국방송통신대학교: "bct",
+  한국공학대학교: "ind",
+};
+
+const esc = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* ------------------------------------------------------- 한글 로마자 표기 */
+
+const CHO = ["g", "kk", "n", "d", "tt", "r", "m", "b", "pp", "s", "ss", "", "j", "jj", "ch", "k", "t", "p", "h"];
+const JUNG = ["a", "ae", "ya", "yae", "eo", "e", "yeo", "ye", "o", "wa", "wae", "oe", "yo", "u", "wo", "we", "wi", "yu", "eu", "ui", "i"];
+const JONG = ["", "k", "k", "k", "n", "n", "n", "t", "l", "l", "l", "l", "l", "l", "l", "l", "m", "p", "p", "t", "t", "ng", "t", "t", "k", "t", "p", "t"];
+
+function romanize(text) {
+  let out = "";
+  for (const ch of text) {
+    const code = ch.codePointAt(0);
+    if (code >= 0xac00 && code <= 0xd7a3) {
+      const i = code - 0xac00;
+      const cho = Math.floor(i / 588);
+      const jung = Math.floor((i % 588) / 28);
+      const jong = i % 28;
+      out += CHO[cho] + JUNG[jung] + JONG[jong];
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
+function slugify(text) {
+  return romanize(String(text))
+    .toLowerCase()
+    .replace(/[()[\],./·・:;'"’`]/g, " ")
+    .replace(/[^a-z0-9\s-]/g, " ")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/* 영문 대학명이 있으면 그대로(문서 예시 /university/seoul-national-university 와 일치),
+   없으면 한글 이름에서 '대학교·대학·전문대학'을 떼고 로마자로 적은 뒤 유형을 붙입니다.
+   예: 아주대학교 → aju-university, 인하공업전문대학 → inhagongeop-college */
+const TYPE_SLUG = { gn: "university", edu: "university", col: "college", sp: "university" };
+function uniSlug(u) {
+  if (u.eng) return slugify(u.eng);
+  const base = String(u.n).replace(/(전문대학|대학교|대학)$/u, "") || u.n;
+  return `${slugify(base)}-${TYPE_SLUG[u.it] || "university"}`;
+}
+function deptSlug(name) {
+  // '학과'는 '과'만 떼어 '반도체공학과 → 반도체공학'처럼 학과명의 '학'을 남깁니다.
+  const stem = String(name).replace(/(학부|전공)$/u, "").replace(/과$/u, "");
+  return slugify(stem || name);
+}
+
+/* --------------------------------------------------------------- 자료 정리 */
+
+const unis = meta.unis.slice().sort((a, b) => a.n.localeCompare(b.n, "ko"));
+const uniByName = new Map(unis.map((u) => [u.n, u]));
+
+const deptList = (name) => {
+  const raw = uniDepts[name];
+  if (!raw) return [];
+  return raw.split("|").filter(Boolean);
+};
+
+/* 입결 행: [univIdx, year, trackIdx, deptIdx, quota, comp, fill, c50, c70, conv, date, avg, last, base2, kind] */
+const AUNI = admRaw.univ.slice();
+const ATRK = admRaw.track.slice();
+const ADPT = admRaw.dept.slice();
+const AROW = admRaw.row.slice();
+const u0 = AUNI.length, t0 = ATRK.length, d0 = ADPT.length;
+AUNI.push(...admRaw.univ6);
+ATRK.push(...admRaw.track6);
+ADPT.push(...admRaw.dept6);
+for (const r of admRaw.row6) AROW.push([r[0] + u0, r[1], r[2] + t0, r[3] + d0, ...r.slice(4)]);
+
+const admRows = AROW.map((r) => ({
+  year: r[1],
+  univ: AUNI[r[0]],
+  track: ATRK[r[2]],
+  dept: ADPT[r[3]],
+  quota: r[4] || "",
+  comp: r[5] || "",
+  c50: r[7] > 0 ? r[7] : null,
+  c70: r[8] > 0 ? r[8] : null,
+  date: r[10] || TODAY,
+  base2: r[13] || "",
+  pv: /전문대/.test(ATRK[r[2]] || "") || r[14] === "pc",
+}));
+
+const admByUniv = new Map();
+const admByDept = new Map();
+for (const r of admRows) {
+  if (!admByUniv.has(r.univ)) admByUniv.set(r.univ, []);
+  admByUniv.get(r.univ).push(r);
+  if (!admByDept.has(r.dept)) admByDept.set(r.dept, []);
+  admByDept.get(r.dept).push(r);
+}
+for (const arr of [...admByUniv.values(), ...admByDept.values()]) {
+  arr.sort((a, b) => b.year - a.year || (a.c70 ?? 99) - (b.c70 ?? 99));
+}
+
+const cutText = (r) => {
+  if (r.pv) return r.c70 != null ? `백분위 ${r.c70}` : "확인 필요";
+  if (r.c70 == null) return "확인 필요";
+  // 50%컷과 70%컷이 같은 값으로 공개된 경우 한 값만 적고 표에 각주를 둡니다.
+  return `${r.c70.toFixed(2)}등급`;
+};
+
+const fmtCut = (v) => (v == null ? "–" : Number(v).toFixed(2));
+
+/* 학과 페이지 대상: 학과 상세 정보가 있는 61개 + 10개 이상 대학에 설치된 학과 */
+const uniHasDept = new Map();
+for (const u of unis) {
+  for (const d of new Set(deptList(u.n))) {
+    if (!uniHasDept.has(d)) uniHasDept.set(d, []);
+    uniHasDept.get(d).push(u.n);
+  }
+}
+const detailNames = Object.keys(meta.deptDetails || {});
+const deptPageNames = new Set(detailNames);
+for (const [d, us] of uniHasDept) if (us.length >= 10) deptPageNames.add(d);
+
+/* 슬러그: 충돌하면 -2, -3 … 결정적으로 붙입니다. */
+const usedSlug = new Set();
+function uniqueSlug(base, taken) {
+  let s = base || "page";
+  let i = 2;
+  while (taken.has(s) || usedSlug.has(s)) s = `${base}-${i++}`;
+  taken.add(s);
+  usedSlug.add(s);
+  return s;
+}
+const takenUni = new Set();
+const uniPages = unis.map((u) => ({ ...u, slug: uniqueSlug(uniSlug(u), takenUni) }));
+const takenDept = new Set();
+const deptPages = [...deptPageNames]
+  .sort((a, b) => a.localeCompare(b, "ko"))
+  .map((n) => ({ n, slug: uniqueSlug(deptSlug(n), takenDept) }));
+const deptSlugOf = new Map(deptPages.map((d) => [d.n, d.slug]));
+const uniSlugOf = new Map(uniPages.map((u) => [u.n, u.slug]));
+
+/* ------------------------------------------------------------------ 렌더링 */
+
+const CSS = `:root{--n:#0e2354;--b:#1f4fd8;--g:#f4f5f7;--line:#e2e5ea;--sub:#4c5566;--ink:#151b28}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);line-height:1.65;font-family:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+a{color:var(--b)}a:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+header{border-bottom:1px solid var(--line)}.bar{max-width:960px;margin:0 auto;display:flex;gap:18px;align-items:center;padding:14px 16px;flex-wrap:wrap}
+.brand{font-weight:700;color:var(--n);text-decoration:none;letter-spacing:-.02em}.bar nav{display:flex;gap:14px;font-size:14px;flex-wrap:wrap}
+main{max-width:960px;margin:0 auto;padding:28px 16px 64px}
+.crumb{font-size:13px;color:var(--sub);margin:0 0 14px}.crumb a{color:var(--sub)}
+h1{font-size:clamp(26px,4.5vw,36px);line-height:1.25;color:var(--n);margin:0 0 10px;letter-spacing:-.03em}
+h2{font-size:19px;color:var(--n);margin:40px 0 10px;padding-top:12px;border-top:2px solid var(--n)}
+.lead{color:var(--sub);margin:0 0 22px;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+th{color:var(--sub);font-weight:500;background:var(--g)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 8px}
+.fact{background:var(--g);padding:12px 14px;border:1px solid var(--line)}.fact small{display:block;color:var(--sub);font-size:12px}
+.fact b{font-weight:500}
+ul.depts{columns:2;column-gap:28px;margin:8px 0 0;padding-left:18px;font-size:14px}@media (max-width:640px){ul.depts{columns:1}}
+ul.depts li{break-inside:avoid;margin:0 0 4px}
+.cta{margin:28px 0 0;padding:18px;border:1px solid var(--n);display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.cta a.btn{background:var(--n);color:#fff;text-decoration:none;padding:10px 18px;border-radius:3px;font-weight:500}
+.note{font-size:13px;color:var(--sub);margin:10px 0 0}
+footer{border-top:1px solid var(--line);background:var(--g);font-size:13px;color:var(--sub)}
+footer .in{max-width:960px;margin:0 auto;padding:24px 16px;display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px 12px;z-index:9}
+.tag{font-size:12px;color:var(--sub);border:1px solid var(--line);background:#fff;padding:1px 7px;border-radius:3px;display:inline-block}`;
+
+const head = ({ title, desc, canonical, extra = "", ogType = "website" }) => `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${esc(canonical)}">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="${ogType}">
+<meta property="og:site_name" content="NEXORA">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${esc(canonical)}">
+<meta property="og:image" content="${BASE}/og-cover.png?v=2">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e2354">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+${extra}
+<style>${CSS}</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<header><div class="bar">
+<a class="brand" href="/">NEXORA</a>
+<nav aria-label="주 메뉴"><a href="/university/">대학 찾기</a><a href="/department/">학과 탐색</a><a href="/#/analysis">진학 분석</a><a href="/#/admission">입시 정보</a><a href="/#/compare">대학 비교</a></nav>
+</div></header>
+<main id="main">`;
+
+const foot = () => `<footer><div class="in">
+<div><b>NEXORA</b> · 더 넓게, 더 깊게.<br>대학·학과·입결 정보를 공식 출처로 연결합니다.</div>
+<div>자료 출처 · 대교협 대입정보포털 어디가, 한국전문대학교육협의회 전문대학포털, 각 대학 입학처<br>
+정보 기준일 ${TODAY} · <a href="/privacy.html">개인정보 처리방침</a> · <a href="/terms.html">이용약관</a> · <a href="/#/about">서비스 안내</a><br>
+대학 이름과 상표는 각 대학 소유이며 제휴 관계가 없습니다.</div>
+</div></footer>
+</body>
+</html>
+`;
+
+const jsonld = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`;
+
+function uniFacts(u) {
+  const it = ITG[u.it] || (u.it ? "확인 필요" : "확인 필요");
+  const sub = SUB_OF[u.n] ? SUBS[SUB_OF[u.n]] : "";
+  const deps = deptList(u.n);
+  const adm = admByUniv.get(u.n) || [];
+  return { it: sub || it, deps, adm };
+}
+
+function uniPage(u) {
+  const { it, deps, adm } = uniFacts(u);
+  const canonical = `${BASE}/university/${u.slug}/`;
+  const cutRows = adm.filter((r) => !r.pv && r.c70 != null).slice(0, 30);
+  const pvRows = adm.filter((r) => r.pv).slice(0, 10);
+  const years = [...new Set(adm.map((r) => r.year))].sort();
+  const title = `${u.n} 설치학과 ${deps.length ? deps.length + "개" : ""}${adm.length ? ` · 입결 ${adm.length}건` : ""} | NEXORA`;
+  const desc = `${u.n}(${u.rg} · ${it})의 설치학과 ${deps.length}개와 공개 입결 ${adm.length}건을 정리했습니다. 학과 목록, 전형별 70%컷, 입학처 링크를 한 화면에서 확인하세요.`;
+  const ld = [
+    {
+      "@type": "CollegeOrUniversity",
+      name: u.n,
+      ...(u.eng ? { alternateName: u.eng } : {}),
+      address: { "@type": "PostalAddress", addressRegion: u.rg, addressCountry: "KR" },
+      url: canonical,
+      ...(u.home ? { sameAs: [u.home] } : {}),
+      ...(u.admsite ? { subjectOf: { "@type": "WebPage", url: u.admsite, name: `${u.n} 입학처` } } : {}),
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "NEXORA", item: `${BASE}/` },
+        { "@type": "ListItem", position: 2, name: "대학 찾기", item: `${BASE}/university/` },
+        { "@type": "ListItem", position: 3, name: u.n, item: canonical },
+      ],
+    },
+  ];
+
+  const deptItems = deps
+    .map((d) => {
+      const s = deptSlugOf.get(d);
+      return s ? `<li><a href="/department/${s}/">${esc(d)}</a></li>` : `<li>${esc(d)}</li>`;
+    })
+    .join("");
+
+  const cutTable = cutRows.length
+    ? `<div style="overflow-x:auto"><table>
+<caption class="note" style="text-align:left;padding:0 0 8px">최근 공개된 전형부터 최대 30건. 학년도·전형·모집단위가 다르면 값을 직접 비교할 수 없습니다.</caption>
+<thead><tr><th scope="col">학년도</th><th scope="col">모집단위</th><th scope="col">전형</th><th scope="col">모집</th><th scope="col">경쟁률</th><th scope="col" style="text-align:right">70%컷</th><th scope="col" style="text-align:right">50%컷</th></tr></thead>
+<tbody>${cutRows
+        .map(
+          (r) => `<tr><td>${r.year}</td><td>${esc(r.dept)}</td><td>${esc(r.track)}</td><td class="num">${esc(r.quota || "–")}</td><td class="num">${esc(r.comp || "–")}</td><td class="num">${fmtCut(r.c70)}</td><td class="num">${fmtCut(r.c50)}</td></tr>`
+        )
+        .join("")}</tbody></table></div>
+<p class="note">– 는 공개되지 않은 값입니다. 50%컷과 70%컷이 같은 값으로 표시되는 경우는 출처가 한 값만 공개했거나 소수 인원 선발로 두 지점 값이 같게 공개된 경우입니다. 수능 백분위로 공개한 자료는 별도 표기합니다.</p>`
+    : `<p class="note">이 대학의 공개 입결 자료는 아직 확인하지 못했습니다. 확인된 자료만 넣으며, 없는 값을 만들지 않습니다.</p>`;
+
+  const pvBlock = pvRows.length
+    ? `<h2>전문대학 전공심화 · 수능 백분위 자료</h2><div style="overflow-x:auto"><table><thead><tr><th scope="col">학년도</th><th scope="col">모집단위</th><th scope="col">전형</th><th scope="col" style="text-align:right">공개값(백분위)</th></tr></thead><tbody>${pvRows
+        .map((r) => `<tr><td>${r.year}</td><td>${esc(r.dept)}</td><td>${esc(r.track)}</td><td class="num">${fmtCut(r.c70)}</td></tr>`)
+        .join("")}</tbody></table></div>`
+    : "";
+
+  return `${head({ title, desc, canonical, extra: jsonld({ "@context": "https://schema.org", "@graph": ld }) })}
+<nav class="crumb" aria-label="위치"><a href="/">홈</a> › <a href="/university/">대학 찾기</a> › <span>${esc(u.n)}</span></nav>
+<h1>${esc(u.n)} 설치학과${deps.length ? ` ${deps.length}개` : ""}</h1>
+<p class="lead">${esc(u.rg)} · ${esc(it)}${u.kd ? ` · ${esc(u.kd)}` : ""}${adm.length ? ` · 공개 입결 ${adm.length}건(${years.map((y) => y + "학년도").join("·")})` : ""}</p>
+<div class="facts">
+<div class="fact"><small>지역</small><b>${esc(u.rg)}</b></div>
+<div class="fact"><small>대학 유형</small><b>${esc(it)}</b></div>
+<div class="fact"><small>설립 구분</small><b>${esc(u.kd || "확인 필요")}</b></div>
+<div class="fact"><small>설치학과</small><b>${deps.length ? deps.length + "개" : "확인 필요"}</b></div>
+${u.home ? `<div class="fact"><small>대학 홈페이지</small><b><a href="${esc(u.home)}" target="_blank" rel="noopener noreferrer nofollow">${esc(u.home.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a></b></div>` : ""}
+${u.admsite ? `<div class="fact"><small>입학처</small><b><a href="${esc(u.admsite)}" target="_blank" rel="noopener noreferrer nofollow">입학처 바로가기</a></b></div>` : ""}
+</div>
+<div class="cta"><span>성적을 넣으면 이 대학의 공개 입결과 비교해 볼 수 있습니다.</span><a class="btn" href="/#/d/${encodeURIComponent(u.n)}">NEXORA에서 ${esc(u.n)} 분석하기</a></div>
+<h2>설치학과 ${deps.length}개</h2>
+${deps.length ? `<ul class="depts">${deptItems}</ul>` : `<p class="note">설치학과 목록은 공식 자료 확인 후 추가합니다.</p>`}
+<h2>공개 입결</h2>
+${cutTable}
+${pvBlock}
+<p class="note">출처 · 대교협 대입정보포털 어디가 「전형 평가기준 및 전년도 결과공개」, 한국전문대학교육협의회 전문대학포털 「전년도 입시결과」. 확인일 ${TODAY}. 전형·모집단위·학년도에 따라 기준이 달라 단순 비교는 피해야 합니다.</p>
+</main>
+${foot()}`;
+}
+
+function deptPage(d) {
+  const name = d.n;
+  const us = (uniHasDept.get(name) || []).slice().sort((a, b) => a.localeCompare(b, "ko"));
+  const info = (meta.deptDetails || {})[name] || null;
+  const adm = (admByDept.get(name) || []).filter((r) => !r.pv && r.c70 != null).slice(0, 40);
+  const canonical = `${BASE}/department/${d.slug}/`;
+  const title = `${name} 설치 대학 ${us.length}곳 · 진로·과목·입결 | NEXORA`;
+  const desc = `${name}이(가) 설치된 대학 ${us.length}곳과 대학별 공개 입결${info ? ", 주요 과목·관련 직업" : ""}을 정리했습니다. ${info ? info.g.slice(0, 60) : "학과 선택 전에 대학별 차이를 확인하세요."}`;
+  const ld = [
+    {
+      "@type": "WebPage",
+      name: `${name} 설치 대학`,
+      url: canonical,
+      about: { "@type": "Thing", name },
+      isPartOf: { "@type": "WebSite", name: "NEXORA", url: `${BASE}/` },
+      inLanguage: "ko",
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "NEXORA", item: `${BASE}/` },
+        { "@type": "ListItem", position: 2, name: "학과 탐색", item: `${BASE}/department/` },
+        { "@type": "ListItem", position: 3, name, item: canonical },
+      ],
+    },
+  ];
+
+  const uniItems = us
+    .map((n) => {
+      const u = uniByName.get(n);
+      const s = uniSlugOf.get(n);
+      const rg = u ? u.rg : "";
+      return `<li><a href="/university/${s}/">${esc(n)}</a>${rg ? ` <span class="tag">${esc(rg)}</span>` : ""}</li>`;
+    })
+    .join("");
+
+  const infoBlock = info
+    ? `<h2>학과 소개</h2><p>${esc(info.g)}</p>
+${info.s && info.s.length ? `<h2>주요 전공 과목</h2><p>${info.s.map(esc).join(" · ")}</p>` : ""}
+${info.k ? `<h2>필요 역량</h2><p>${esc(info.k)}</p>` : ""}
+${info.a ? `<h2>진출 분야</h2><p>${esc(info.a)}</p>` : ""}
+${info.af ? `<h2>졸업 후 진로</h2><p>${esc(info.af)}</p>` : ""}
+${info.c ? `<h2>관련 자격증</h2><p>${esc(info.c)}</p>` : ""}
+${(meta.highSchoolSubjects || {})[name] ? `<h2>고교에서 준비할 과목</h2><p>${esc(meta.highSchoolSubjects[name])}</p>` : ""}`
+    : `<h2>학과 정보</h2><p class="note">이 학과의 소개·교육과정 요약은 아직 정리하지 않았습니다. 확인된 자료만 넣습니다.</p>`;
+
+  const admTable = adm.length
+    ? `<div style="overflow-x:auto"><table><caption class="note" style="text-align:left;padding:0 0 8px">대학별 최근 공개 입결(최대 40건). 학년도·전형이 다르면 직접 비교할 수 없습니다.</caption>
+<thead><tr><th scope="col">대학</th><th scope="col">학년도</th><th scope="col">모집단위</th><th scope="col">전형</th><th scope="col" style="text-align:right">70%컷</th><th scope="col" style="text-align:right">50%컷</th></tr></thead>
+<tbody>${adm
+        .map((r) => {
+          const s = uniSlugOf.get(r.univ);
+          const nm = s ? `<a href="/university/${s}/">${esc(r.univ)}</a>` : esc(r.univ);
+          return `<tr><td>${nm}</td><td>${r.year}</td><td>${esc(r.dept)}</td><td>${esc(r.track)}</td><td class="num">${fmtCut(r.c70)}</td><td class="num">${fmtCut(r.c50)}</td></tr>`;
+        })
+        .join("")}</tbody></table></div>`
+    : `<p class="note">이 학과 이름으로 공개된 입결을 아직 확인하지 못했습니다. 대학별 모집단위 이름이 다르면 같은 학과라도 목록에 없을 수 있습니다.</p>`;
+
+  return `${head({ title, desc, canonical, extra: jsonld({ "@context": "https://schema.org", "@graph": ld }) })}
+<nav class="crumb" aria-label="위치"><a href="/">홈</a> › <a href="/department/">학과 탐색</a> › <span>${esc(name)}</span></nav>
+<h1>${esc(name)} 설치 대학 ${us.length}곳</h1>
+<p class="lead">${esc(name)}이(가) 설치된 대학과 대학별 공개 입결을 모았습니다. 같은 학과라도 대학마다 교육과정과 전형이 다릅니다.</p>
+<div class="cta"><span>내 성적과 이 학과의 공개 입결을 비교해 볼 수 있습니다.</span><a class="btn" href="/#/d/${encodeURIComponent(name)}">NEXORA에서 ${esc(name)} 분석하기</a></div>
+<h2>설치 대학 ${us.length}곳</h2>
+${us.length ? `<ul class="depts">${uniItems}</ul>` : `<p class="note">설치 대학 목록은 공식 자료 확인 후 추가합니다.</p>`}
+${infoBlock}
+<h2>대학별 공개 입결</h2>
+${admTable}
+<p class="note">출처 · 대교협 대입정보포털 어디가, 한국전문대학교육협의회 전문대학포털, 커리어넷. 확인일 ${TODAY}. 학교별 모집단위 명칭이 달라 일부 대학이 빠질 수 있습니다.</p>
+</main>
+${foot()}`;
+}
+
+function hubPage({ kind, items, title, desc, lead }) {
+  const canonical = `${BASE}/${kind}/`;
+  const groups = new Map();
+  for (const it of items) {
+    const k = it.group || "기타";
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(it);
+  }
+  const body = [...groups.entries()]
+    .map(
+      ([g, list]) => `<h2>${esc(g)} <span class="tag">${list.length}</span></h2><ul class="depts">${list
+        .map((x) => `<li><a href="/${kind}/${x.slug}/">${esc(x.n)}</a></li>`)
+        .join("")}</ul>`
+    )
+    .join("");
+  return `${head({ title, desc, canonical, extra: jsonld({
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: title,
+    url: canonical,
+    inLanguage: "ko",
+    isPartOf: { "@type": "WebSite", name: "NEXORA", url: `${BASE}/` },
+  }) })}
+<nav class="crumb" aria-label="위치"><a href="/">홈</a> › <span>${esc(title)}</span></nav>
+<h1>${esc(title)}</h1>
+<p class="lead">${esc(lead)}</p>
+${body}
+</main>
+${foot()}`;
+}
+
+/* ------------------------------------------------------------------ 출력 */
+
+const outputs = new Map(); // 상대경로 → 내용
+for (const u of uniPages) outputs.set(`university/${u.slug}/index.html`, uniPage(u));
+for (const d of deptPages) outputs.set(`department/${d.slug}/index.html`, deptPage(d));
+
+const regionOrder = ["서울", "경기", "인천", "부산", "대구", "광주", "대전", "울산", "세종", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"];
+const regionRank = (rg) => {
+  const i = regionOrder.findIndex((r) => String(rg).startsWith(r));
+  return i < 0 ? 99 : i;
+};
+outputs.set(
+  "university/index.html",
+  hubPage({
+    kind: "university",
+    title: "전국 대학 목록",
+    desc: `NEXORA가 정리한 전국 대학 ${uniPages.length}곳 목록입니다. 지역별로 대학을 찾고 설치학과와 공개 입결을 확인하세요.`,
+    lead: `전국 대학 ${uniPages.length}곳을 지역별로 모았습니다. 대학 이름을 누르면 설치학과 전체 목록과 공개 입결을 볼 수 있습니다.`,
+    items: uniPages
+      .slice()
+      .sort((a, b) => regionRank(a.rg) - regionRank(b.rg) || a.n.localeCompare(b.n, "ko"))
+      .map((u) => ({ n: u.n, slug: u.slug, group: u.rg })),
+  })
+);
+outputs.set(
+  "department/index.html",
+  hubPage({
+    kind: "department",
+    title: "학과 목록",
+    desc: `학과별로 어느 대학에 설치되어 있는지, 대학별 공개 입결은 어떤지 모아 봅니다. NEXORA 학과 ${deptPages.length}개.`,
+    lead: `학과를 고르면 설치된 대학과 대학별 공개 입결을 볼 수 있습니다. 학과 상세 정보가 있거나 10개 이상 대학에 설치된 학과를 정리했습니다.`,
+    items: deptPages.map((d) => ({ n: d.n, slug: d.slug, group: "학과" })),
+  })
+);
+
+const urls = [
+  { loc: `${BASE}/`, pr: "1.0", cf: "daily" },
+  { loc: `${BASE}/university/`, pr: "0.9", cf: "weekly" },
+  { loc: `${BASE}/department/`, pr: "0.8", cf: "weekly" },
+  ...uniPages.map((u) => ({ loc: `${BASE}/university/${u.slug}/`, pr: "0.8", cf: "weekly" })),
+  ...deptPages.map((d) => ({ loc: `${BASE}/department/${d.slug}/`, pr: "0.7", cf: "weekly" })),
+  { loc: `${BASE}/privacy.html`, pr: "0.3", cf: "monthly" },
+  { loc: `${BASE}/terms.html`, pr: "0.3", cf: "monthly" },
+];
+outputs.set(
+  "sitemap.xml",
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls
+  .map(
+    (u) => `  <url>
+    <loc>${u.loc}</loc>
+    <lastmod>${TODAY}</lastmod>
+    <changefreq>${u.cf}</changefreq>
+    <priority>${u.pr}</priority>
+  </url>`
+  )
+  .join("\n")}
+</urlset>
+`
+);
+
+/* ------------------------------------------------------------------ 저장 */
+
+async function main() {
+  if (CHECK) {
+    const stale = [];
+    for (const [rel, content] of outputs) {
+      const abs = path.join(ROOT, rel);
+      if (!existsSync(abs)) {
+        stale.push(`${rel} (없음)`);
+        continue;
+      }
+      if ((await readFile(abs, "utf8")) !== content) stale.push(`${rel} (내용 다름)`);
+    }
+    // 자료에서 사라진 페이지
+    for (const dir of ["university", "department"]) {
+      const abs = path.join(ROOT, dir);
+      if (!existsSync(abs)) continue;
+      for (const e of await readdir(abs, { withFileTypes: true })) {
+        if (!e.isDirectory()) continue;
+        const rel = `${dir}/${e.name}/index.html`;
+        if (!outputs.has(rel)) stale.push(`${rel} (대상 아님)`);
+      }
+    }
+    if (stale.length) {
+      console.error(`정적 SEO 페이지가 자료와 다릅니다 ${stale.length}건:`);
+      for (const s of stale.slice(0, 20)) console.error("  - " + s);
+      console.error("node scripts/build-seo.mjs 로 다시 만드세요.");
+      process.exit(1);
+    }
+    console.log(`정적 SEO 페이지 최신 상태 · 대학 ${uniPages.length} · 학과 ${deptPages.length} · sitemap ${urls.length} URL`);
+    return;
+  }
+
+  const keep = new Set(outputs.keys());
+  for (const dir of ["university", "department"]) {
+    const abs = path.join(ROOT, dir);
+    if (existsSync(abs)) {
+      for (const e of await readdir(abs, { withFileTypes: true })) {
+        if (!e.isDirectory()) continue;
+        const rel = `${dir}/${e.name}/index.html`;
+        if (!keep.has(rel)) await rm(path.join(abs, e.name), { recursive: true, force: true });
+      }
+    }
+  }
+  let bytes = 0;
+  for (const [rel, content] of outputs) {
+    const abs = path.join(ROOT, rel);
+    await mkdir(path.dirname(abs), { recursive: true });
+    await writeFile(abs, content, "utf8");
+    bytes += Buffer.byteLength(content);
+  }
+  console.log(
+    `생성 완료 · 대학 ${uniPages.length} · 학과 ${deptPages.length} · 페이지 ${outputs.size} · ${(bytes / 1024 / 1024).toFixed(2)}MB · sitemap URL ${urls.length}`
+  );
+}
+
+await main();

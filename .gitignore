@@ -2,3 +2,11 @@
 Thumbs.db
 desktop.ini
 *.log
+
+node_modules/
+tests/node_modules/
+tests/package.json
+tests/package-lock.json
+node_modules
+tests/node_modules
+.nexora-state.json

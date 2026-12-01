@@ -1,0 +1,163 @@
+#!/usr/bin/env node
+/**
+ * NEXORA 자료 무결성 검사 (CI용, 외부 네트워크 없이 저장소 파일만 검사)
+ *
+ *   node scripts/verify-data.mjs
+ *
+ * 검사 항목
+ *   1. data/*.json 파싱과 _meta 기재 수치 일치
+ *   2. 입결 행의 참조 범위·학년도·등급 범위·50%컷/70%컷 역전·중복 키
+ *   3. 설치학과·전공심화 자료의 합계와 구조
+ *   4. seo-meta.json 과 실제 대학 목록의 일치, index.html 과의 이름 일치
+ *   5. 정적 SEO 페이지·sitemap 이 자료와 맞는지(build-seo --check)
+ *   6. index.html 의 필수 SEO·보안 설정
+ *
+ * 값이 없을 때 '오류'로 만들지 않습니다(자료가 없는 것은 오류가 아님).
+ * 원자료와 어긋나는 값, 참조가 깨진 값, 계산이 맞지 않는 값만 오류로 셉니다.
+ */
+import { readFile, readdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+
+const ROOT = path.resolve(import.meta.dirname, "..");
+const errors = [];
+const warns = [];
+const info = [];
+const err = (m) => errors.push(m);
+const warn = (m) => warns.push(m);
+const say = (m) => info.push(m);
+
+const readJSON = async (p) => JSON.parse(await readFile(path.join(ROOT, p), "utf8"));
+const readText = (p) => readFile(path.join(ROOT, p), "utf8");
+
+/* 1. 자료 파일 ------------------------------------------------------------ */
+const uniDepts = await readJSON("data/uni-depts.json");
+const deep = await readJSON("data/deep-programs.json");
+const adm = await readJSON("data/adm-rows.json");
+const seo = await readJSON("data/seo-meta.json");
+const indexHtml = await readText("index.html");
+
+/* 2. 입결 ---------------------------------------------------------------- */
+const AUNI = [...adm.univ, ...adm.univ6];
+const ATRK = [...adm.track, ...adm.track6];
+const ADPT = [...adm.dept, ...adm.dept6];
+const rows = [
+  ...adm.row,
+  ...adm.row6.map((r) => [r[0] + adm.univ.length, r[1], r[2] + adm.track.length, r[3] + adm.dept.length, ...r.slice(4)]),
+];
+const meta = adm._meta || {};
+if (meta.row != null && meta.row !== adm.row.length) err(`adm-rows _meta.row=${meta.row} 이지만 실제 ${adm.row.length}행`);
+if (meta.row6 != null && meta.row6 !== adm.row6.length) err(`adm-rows _meta.row6=${meta.row6} 이지만 실제 ${adm.row6.length}행`);
+if (meta.univ != null && meta.univ !== adm.univ.length) err(`adm-rows _meta.univ=${meta.univ} 이지만 실제 ${adm.univ.length}곳`);
+
+const seen = new Set();
+let badRef = 0, badYear = 0, badGrade = 0, inverted = 0, dup = 0, sameCut = 0, pvRows = 0;
+for (const r of rows) {
+  const [ui, year, ti, di, quota, comp, fill, c50, c70] = r;
+  if (!AUNI[ui] || !ATRK[ti] || !ADPT[di]) { badRef++; continue; }
+  if (!(year >= 2024 && year <= 2028)) badYear++;
+  for (const v of [c50, c70]) if (v != null && v > 0 && (v < 1 || v > 9)) badGrade++;
+  if (c50 > 0 && c70 > 0 && c50 > c70) inverted++;
+  if (c50 > 0 && c70 > 0 && c50 === c70) sameCut++;
+  if (/전문대/.test(ATRK[ti] || "") || r[14] === "pc") pvRows++;
+  const k = [year, AUNI[ui], ADPT[di], ATRK[ti]].join("|");
+  if (seen.has(k)) dup++; else seen.add(k);
+  if (quota < 0 || comp < 0) badRef++;
+}
+if (badRef) err(`입결 행의 대학·전형·모집단위 참조가 깨졌거나 음수 값: ${badRef}건`);
+if (badYear) err(`입결 학년도가 2024~2028 범위 밖: ${badYear}건`);
+if (badGrade) err(`입결 등급 값이 1~9 범위 밖: ${badGrade}건`);
+if (inverted) err(`50%컷이 70%컷보다 나쁜(숫자가 큰) 행: ${inverted}건 — 파싱 오류 가능성`);
+if (dup) err(`대학·모집단위·전형·학년도가 같은 중복 입결: ${dup}건`);
+say(`입결 ${rows.length.toLocaleString()}행 · 대학 ${AUNI.length} · 전형 ${ATRK.length} · 모집단위 ${ADPT.length}`);
+say(`50%컷 = 70%컷인 행 ${sameCut}건(오류 아님: 한 값만 공개됐거나 소수 선발로 두 지점이 같게 공개) · 백분위/전문대 표기 ${pvRows}건`);
+
+/* 3. 설치학과 ------------------------------------------------------------- */
+let deptTotal = 0, deptUni = 0, emptyVal = 0, dupInUni = 0;
+const deptOwners = new Map();
+for (const [u, raw] of Object.entries(uniDepts)) {
+  if (typeof raw !== "string") { err(`uni-depts ${u} 값이 문자열이 아님`); continue; }
+  const list = raw.split("|").filter(Boolean);
+  if (!list.length) { emptyVal++; continue; }
+  deptUni++;
+  deptTotal += list.length;
+  if (new Set(list).size !== list.length) dupInUni++;
+  for (const d of new Set(list)) {
+    if (!deptOwners.has(d)) deptOwners.set(d, []);
+    deptOwners.get(d).push(u);
+  }
+}
+if (deptTotal !== 7373) err(`설치학과 합계가 ${deptTotal}개(기대 7,373개)`);
+if (deptUni !== 162) warn(`설치학과가 있는 대학이 ${deptUni}곳(기대 162곳)`);
+if (dupInUni) warn(`같은 대학 안에 같은 학과명이 중복된 곳: ${dupInUni}곳`);
+say(`설치학과 ${deptTotal.toLocaleString()}개 · 대학 ${deptUni}곳 · 학과명 ${deptOwners.size.toLocaleString()}종`);
+
+/* 4. 전공심화 ------------------------------------------------------------- */
+let deepRows = 0, badDeep = 0;
+for (const [u, list] of Object.entries(deep)) {
+  if (!Array.isArray(list)) { badDeep++; continue; }
+  for (const r of list) {
+    deepRows++;
+    if (!Array.isArray(r) || r.length < 7) badDeep++;
+  }
+}
+if (badDeep) err(`전공심화 행 구조 오류: ${badDeep}건`);
+if (deepRows !== 282) warn(`전공심화 ${deepRows}행(기대 282행)`);
+say(`전공심화 ${Object.keys(deep).length}곳 · ${deepRows}행`);
+
+/* 5. 대학 목록 일치 ------------------------------------------------------- */
+const seoUnis = seo.unis || [];
+if (seoUnis.length !== 169) err(`seo-meta 대학이 ${seoUnis.length}곳(기대 169곳)`);
+const seoNames = new Set(seoUnis.map((u) => u.n));
+for (const u of Object.keys(uniDepts)) if (!seoNames.has(u)) err(`uni-depts의 ${u}가 seo-meta에 없음`);
+for (const u of seoNames) if (!indexHtml.includes(`"${u}"`)) warn(`index.html에서 ${u} 이름을 찾지 못함(자료 기준 변경 여부 확인)`);
+const noMeta = seoUnis.filter((u) => !u.rg || !u.it);
+if (noMeta.length) err(`seo-meta에 지역·유형이 없는 대학: ${noMeta.length}곳`);
+say(`대학 ${seoUnis.length}곳 · 홈페이지 ${seoUnis.filter((u) => u.home).length}곳 · 입학처 ${seoUnis.filter((u) => u.admsite).length}곳`);
+
+/* 6. 정적 SEO 페이지 ------------------------------------------------------ */
+if (!existsSync(path.join(ROOT, "university")) || !existsSync(path.join(ROOT, "department"))) {
+  err("정적 SEO 페이지 폴더(university/, department/)가 없습니다. node scripts/build-seo.mjs 실행 필요");
+} else {
+  const uniDirs = (await readdir(path.join(ROOT, "university"), { withFileTypes: true })).filter((d) => d.isDirectory()).length;
+  const depDirs = (await readdir(path.join(ROOT, "department"), { withFileTypes: true })).filter((d) => d.isDirectory()).length;
+  if (uniDirs !== seoUnis.length) err(`대학 페이지 ${uniDirs}개(대학 ${seoUnis.length}곳과 다름)`);
+  const sitemap = await readText("sitemap.xml");
+  const locs = (sitemap.match(/<loc>/g) || []).length;
+  if (locs < uniDirs + depDirs) err(`sitemap URL ${locs}개가 페이지 수(${uniDirs + depDirs})보다 적음`);
+  say(`정적 페이지 대학 ${uniDirs} · 학과 ${depDirs} · sitemap ${locs} URL`);
+  try {
+    const out = execFileSync(process.execPath, [path.join(ROOT, "scripts/build-seo.mjs"), "--check"], { encoding: "utf8" });
+    say(out.trim());
+  } catch (e) {
+    err(`정적 SEO 페이지가 자료와 다릅니다: ${String(e.stdout || e.message).split("\n")[0]}`);
+  }
+}
+
+/* 7. index.html 필수 설정 ------------------------------------------------- */
+const need = [
+  [/<link rel="canonical" href="https:\/\/nexora-blue-eight\.vercel\.app\/">/, "canonical"],
+  [/<meta property="og:image"/, "og:image"],
+  [/"@type":"Organization"/, "구조화 데이터 Organization"],
+  [/<meta name="robots" content="index,follow">/, "robots 메타"],
+];
+for (const [re, name] of need) if (!re.test(indexHtml)) err(`index.html에 ${name} 항목이 없습니다`);
+const swText = await readText("sw.js");
+const swV = (swText.match(/const V = "([^"]+)"/) || [])[1];
+if (!swV) err("sw.js에서 캐시 버전을 찾지 못했습니다");
+else say(`서비스워커 캐시 ${swV}`);
+if (indexHtml.includes("nexora-v14")) err("index.html에 이전 서비스워커 버전 표기가 남아 있습니다");
+
+/* 결과 ------------------------------------------------------------------- */
+for (const s of info) console.log("· " + s);
+if (warns.length) {
+  console.log(`\n경고 ${warns.length}건`);
+  for (const w of warns) console.log("  ! " + w);
+}
+if (errors.length) {
+  console.log(`\n오류 ${errors.length}건`);
+  for (const e of errors) console.log("  x " + e);
+  process.exit(1);
+}
+console.log("\n자료 무결성 검사 통과 · 오류 0");
