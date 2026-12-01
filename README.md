@@ -25,6 +25,15 @@
 - 데이터 보강: 공식 홈페이지 접속으로 이름을 확인한 대학 15곳 추가(금오공과대·한국기술교육대·공주대·순천대·한밭대·광주교대·전주교대·청주교대·춘천교대·대구교대·한동대·전주대·수원대·경남대·부산외대), 교육대 5곳을 교육대 유형으로 표시
 - Supabase 표: `profiles` · `user_saved_data` · `dev_audit_logs` · `nexora_universities` · `nexora_departments` · `nexora_cutoffs` · `nexora_schedules` · `nexora_notices`
 
+## 3단계(2026-12-01) 추가 내용 — SEO·운영 자동화·후원/제휴 준비
+
+- 검색 설정: `canonical`, `meta description`(대학 105곳 기준)을 정리하고 JSON-LD를 `Organization` + `WebSite` + `SearchAction` 구조로 보강
+- `sitemap.xml`에 홈·`privacy.html`·`terms.html`의 `lastmod` 2026-12-01 유지, `robots.txt`에 `Disallow: /archive/` 추가(옛 버전 검색 노출 차단)
+- `scripts/check-nexora.mjs`: 서비스 응답(홈·privacy·terms·sitemap·robots·sw.js·매니페스트·오프라인·로고 53개), SEO 설정, 데이터 무결성(깨진 로고 참조·공모전 마감률·2028 일정), 4개 대학(서울시립대·경희대·동국대·국민대) 입학처 공지 제목을 점검. 외부 의존성 없음(Node 18+)
+- `.github/workflows/nexora-monitor.yml`: 매일 08:00(KST) 점검 실행, 결과 JSON을 아티팩트로 보관
+- `#/about`에 「서비스 운영·후원·제휴」 항목과 푸터 안내 링크 추가. 광고·후원은 아직 넣지 않았고, 도입 시 개인정보 처리방침을 먼저 고친다는 원칙만 적음
+- `privacy.html` 8항목과 `terms.html` 7항목에 광고·후원·제휴 조항 정리, `sw.js` 캐시 버전 `nexora-v10`
+
 - 서비스 주소: https://nexora-career9.netlify.app/
 - 배포: Netlify `nexora-career9` — 이 저장소 `main` 브랜치와 연결되어 자동 배포(Continuous Deployment)
 
