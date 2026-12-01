@@ -48,8 +48,19 @@
 - `#/about`에 「서비스 운영·후원·제휴」 항목과 푸터 안내 링크 추가. 광고·후원은 아직 넣지 않았고, 도입 시 개인정보 처리방침을 먼저 고친다는 원칙만 적음
 - `privacy.html` 8항목과 `terms.html` 7항목에 광고·후원·제휴 조항 정리, `sw.js` 캐시 버전 `nexora-v10`
 
-- 서비스 주소: https://nexora-career9.netlify.app/
-- 배포: Netlify `nexora-career9` — 이 저장소 `main` 브랜치와 연결되어 자동 배포(Continuous Deployment)
+## 5단계(2026-12-01) — Vercel로 운영 이전
+
+- 운영 호스팅을 **Vercel**(프로젝트 `zxyne9/nexora`, Hobby 무료 플랜)로 이전. 이 저장소 `main`에 push하면 프로덕션 자동 배포
+- `canonical`·`og:url`·`og:image`·`twitter:image`·JSON-LD(`Organization`/`WebSite`/`SearchAction`)·`sitemap.xml`·`robots.txt`·`privacy.html`·`terms.html`·`scripts/check-nexora.mjs`의 기준 주소를 새 Vercel 주소로 교체
+- Supabase Auth Redirect URLs에 `https://nexora-blue-eight.vercel.app/**` 추가(기존 Netlify·localhost 유지). 로그인 인증 메일 복귀 주소는 `location.origin` 기준이라 새 주소에서도 그대로 동작
+- `sw.js` 캐시 버전 `nexora-v12`(주소가 바뀐 뒤 옛 캐시가 남지 않도록)
+- `_headers`·`_redirects`는 Netlify 전용 설정이라 Vercel에서는 쓰이지 않음. Vercel은 `manifest.webmanifest`를 `application/manifest+json`으로 응답하고 없는 경로에 `404.html`을 돌려주는 것을 실서버에서 확인
+
+## 배포 정보
+
+- 서비스 주소(운영): https://nexora-blue-eight.vercel.app/
+- 배포(Vercel): 프로젝트 `nexora` · 팀 `zxyne9` · Hobby 플랜 — 이 저장소 `main` 연결, push 시 자동 배포
+- 이전 배포(Netlify): `nexora-career9` — https://nexora-career9.netlify.app/ 는 계속 열려 있음
 
 ## 구성
 

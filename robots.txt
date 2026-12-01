@@ -3,4 +3,4 @@ Allow: /
 Disallow: /docs/
 Disallow: /archive/
 Disallow: /sql/
-Sitemap: https://nexora-career9.netlify.app/sitemap.xml
+Sitemap: https://nexora-blue-eight.vercel.app/sitemap.xml

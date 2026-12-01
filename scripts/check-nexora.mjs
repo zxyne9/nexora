@@ -21,7 +21,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const DEFAULT_BASE = "https://nexora-career9.netlify.app";
+const DEFAULT_BASE = "https://nexora-blue-eight.vercel.app";
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122 Safari/537.36 NexoraMonitor/1.0";
 
