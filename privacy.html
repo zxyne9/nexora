@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>개인정보 처리방침 · NEXORA</title>
-<meta name="description" content="NEXORA(넥스로라) 개인정보 처리방침. 회원가입·로그인·결제가 없고 개인정보를 서버로 수집하지 않으며, 입력 정보는 이용자 기기의 브라우저에만 저장됩니다. 운영자 문의 kimjy4068@gmail.com.">
+<meta name="description" content="NEXORA(넥스로라) 개인정보 처리방침. 결제를 받지 않고 로그인은 선택이며, 로그인하지 않으면 입력 정보는 이용자 기기의 브라우저에만 저장됩니다. 로그인한 경우 성적·관심 목록은 본인 계정에만 저장됩니다. 운영자 문의 kimjy4068@gmail.com.">
 <link rel="canonical" href="https://nexora-career9.netlify.app/privacy.html">
 <meta property="og:title" content="개인정보 처리방침 · NEXORA">
 <meta property="og:description" content="수집 항목 없음 · 브라우저 localStorage만 사용 · 제3자 제공 없음 · 쿠키/로그 안내">
@@ -35,7 +35,7 @@ footer{border-top:1px solid #e2e5ea;background:#f4f5f7;margin-top:56px;padding:2
 <header><div class="wrap"><a class="logo" href="/">NEXORA</a><a href="/">사이트로 돌아가기</a></div></header>
 <main class="wrap">
 <h1>개인정보 처리방침</h1><p class="sub">시행 2026-12-01 · 최종 개정 2026-12-01</p>
-<div class="notice"><b>한 줄 요약</b> · NEXORA는 회원가입·로그인·결제가 없고, 이용자의 개인정보를 서버로 수집하지 않습니다. 입력한 진학 정보는 이용자 기기의 브라우저(localStorage)에만 저장됩니다.</div>
+<div class="notice"><b>한 줄 요약</b> · NEXORA는 결제를 받지 않고, 로그인은 선택입니다. 로그인하지 않으면 입력한 진학 정보는 기기의 브라우저(localStorage)에만 저장되고 서버로 보내지 않습니다. 로그인한 경우에만 성적·관심 목록이 본인 계정의 클라우드(Supabase)에 저장되며, 본인만 읽고 쓸 수 있습니다.</div>
 <div class="box">
 <div><small>서비스</small><b>NEXORA (넥스로라)</b>대입·진로 정보 탐색 웹사이트</div>
 <div><small>운영자</small><b>김지윤</b>개인 운영</div>
@@ -43,7 +43,10 @@ footer{border-top:1px solid #e2e5ea;background:#f4f5f7;margin-top:56px;padding:2
 </div>
 
 <h2 id="p1">1. 수집하는 개인정보</h2>
-<p>없습니다. NEXORA는 회원가입, 로그인, 결제 기능을 제공하지 않으며 이름·연락처·주민등록번호·주소·생년월일·학교명을 요구하거나 서버에 저장하지 않습니다. 검색 기록과 관심 설정도 서버로 보내지 않습니다.</p>
+<p>로그인하지 않으면 없습니다. NEXORA는 결제를 받지 않으며, 이름·연락처·주민등록번호·주소·생년월일·학교명을 요구하지 않습니다. 로그인을 선택한 경우에만 이메일 주소와 비밀번호(Supabase Auth가 암호화해 보관)로 계정을 만들고, 아래 성적·관심 정보를 본인 계정에 저장합니다. 검색 기록은 서버로 보내지 않습니다.</p>
+
+<h2>1-1. 로그인 시 저장되는 정보</h2>
+<p>로그인은 선택 사항이며, 하지 않아도 대학·학과·입결 검색과 내신 계산 등 모든 기능을 쓸 수 있습니다. 로그인한 경우 <code>user_saved_data</code> 표에 본인의 계정 ID·성적(내신·모의고사)·관심 대학과 학과·비교 목록·로드맵 진행 상태·갱신 시각이 저장됩니다. 서버의 행 수준 보안(RLS) 정책이 본인 계정의 행만 읽고 쓸 수 있게 제한하며, 운영자 화면에서도 다른 회원의 저장 내용은 열람하지 않습니다(통계는 건수만 집계). 계정 탈퇴를 누르면 계정과 저장된 행이 함께 삭제됩니다.</p>
 
 <h2 id="p2">2. 브라우저에 저장되는 정보</h2>
 <p>이용 편의를 위해 아래 정보가 이용자 기기의 브라우저 저장소(localStorage)에만 저장됩니다. 운영자가 열람할 수 없고 외부로 전송되지 않습니다.</p>
@@ -58,6 +61,7 @@ footer{border-top:1px solid #e2e5ea;background:#f4f5f7;margin-top:56px;padding:2
 <h2 id="p3">3. 쿠키와 로그</h2>
 <p><b>자체 쿠키를 사용하지 않습니다.</b> 광고·분석·추적 쿠키도 사용하지 않습니다. 다만 사이트가 Netlify 호스팅과 Google Fonts를 이용하므로, 접속 시 아래 정보가 해당 사업자에게 자동으로 전달될 수 있습니다.</p>
 <ul>
+<li><b>회원 기능(Supabase)</b>: 로그인·클라우드 저장을 선택한 경우 이메일 주소, 계정 식별자, 저장 요청 시각과 접속 IP가 Supabase(Auth·Database)로 전달됩니다.</li>
 <li><b>호스팅(Netlify)</b>: 접속 IP, 브라우저 정보, 접속 시각, 요청 주소 등 일반적인 서버 접속 로그가 서비스 제공·보안 목적으로 자동 기록될 수 있습니다. 운영자는 이 로그를 별도로 수집·이용하지 않습니다.</li>
 <li><b>글꼴(Google Fonts)</b>: 글꼴을 불러오는 과정에서 접속 IP 등 접속 정보가 Google 서버로 전달될 수 있습니다.</li>
 </ul>
@@ -67,7 +71,7 @@ footer{border-top:1px solid #e2e5ea;background:#f4f5f7;margin-top:56px;padding:2
 <p><b>제3자에게 제공하거나 처리를 위탁하는 개인정보가 없습니다.</b> 판매·광고·제휴 목적의 정보 이전도 하지 않습니다. 외부 사이트(어디가, 대학알리미, 커리어넷, 각 대학 입학처 등)로 이동하는 링크는 단순 연결이며, 이동한 사이트의 개인정보 처리는 해당 기관의 방침을 따릅니다.</p>
 
 <h2 id="p5">5. 보관 기간과 파기</h2>
-<p>브라우저에 저장된 정보는 이용자가 직접 삭제할 때까지 기기에 남습니다. 서버에 보관하는 개인정보가 없으므로 운영자가 별도로 파기할 대상도 없습니다. 브라우저 데이터를 삭제하면 함께 사라지며 복구되지 않습니다.</p>
+<p>브라우저에 저장된 정보는 이용자가 직접 삭제할 때까지 기기에 남습니다. 로그인해 저장한 정보는 계정 탈퇴(내 계정 화면) 시 계정과 함께 삭제됩니다. 브라우저 데이터를 삭제하면 기기에 저장된 정보는 함께 사라지며 복구되지 않습니다.</p>
 
 <h2 id="p6">6. 이용자의 권리와 삭제 방법</h2>
 <p>언제든지 사이트의 <b>관심 대학·학과 → 저장 정보 전체 삭제</b>를 눌러 저장된 정보와 검색 기록을 한 번에 지울 수 있습니다. 브라우저 설정에서 이 사이트의 데이터를 삭제해도 됩니다. 운영자에게 이메일로 삭제를 요청할 경우, 서버에 보관된 정보가 없음을 확인해 안내합니다.</p>
