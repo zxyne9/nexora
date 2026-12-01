@@ -329,9 +329,18 @@ async function checkPhase6(indexHtml, termsHtml) {
   const r6s = r6i >= 0 ? indexHtml.slice(r6i, indexHtml.indexOf("];", r6i)) : "";
   p6.rows6 = r6s ? (r6s.match(/\],\[/g) || []).length + 1 : 0;
 
-  const p7i = indexHtml.indexOf("const P7={");
-  const p7s = p7i >= 0 ? indexHtml.slice(p7i, indexHtml.indexOf("};", p7i)) : "";
-  p6.p7Univs = (p7s.match(/"[^"]+":\[\["/g) || []).length;
+  let p6Univs = 0;
+  const p7i = indexHtml.indexOf("const P7=");
+  if (p7i >= 0) {
+    const st = indexHtml.indexOf("{", p7i);
+    const en = indexHtml.indexOf("};", st);
+    try {
+      p6Univs = Object.keys(JSON.parse(indexHtml.slice(st, en) + "}")).length;
+    } catch {
+      p6Univs = 0;
+    }
+  }
+  p6.p7Univs = p6Univs;
   p6.p7 = p6.p7Univs > 0;
   p6.deep7 = /function deep7\(e\)/.test(indexHtml) && indexHtml.includes("확인 항목 7가지");
   p6.pcolSrc = /procollege\.kr/.test(indexHtml);
