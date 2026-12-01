@@ -321,6 +321,34 @@ async function checkData(indexHtml) {
   if (!has2028Text) warn("2028학년도 수시 원서접수 일정 항목을 찾지 못했습니다.");
 }
 
+/* ------------------------------------ 3-2. 6단계: 입결 확충·전공심화 7항목·법률 고지 */
+
+async function checkPhase6(indexHtml, termsHtml) {
+  const p6 = {};
+  const r6i = indexHtml.indexOf("const R6=[");
+  const r6s = r6i >= 0 ? indexHtml.slice(r6i, indexHtml.indexOf("];", r6i)) : "";
+  p6.rows6 = r6s ? (r6s.match(/\],\[/g) || []).length + 1 : 0;
+
+  const p7i = indexHtml.indexOf("const P7={");
+  const p7s = p7i >= 0 ? indexHtml.slice(p7i, indexHtml.indexOf("};", p7i)) : "";
+  p6.p7Univs = (p7s.match(/"[^"]+":\[\["/g) || []).length;
+  p6.p7 = p6.p7Univs > 0;
+  p6.deep7 = /function deep7\(e\)/.test(indexHtml) && indexHtml.includes("확인 항목 7가지");
+  p6.pcolSrc = /procollege\.kr/.test(indexHtml);
+  p6.logoLegal = indexHtml.includes("대학 로고·상표는 각 대학 소유");
+  p6.termsRights = /id="rights"/.test(termsHtml || "") && indexHtml.includes("terms.html#rights");
+  p6.archiveNoindex = indexHtml.includes("noindex") ? true : null; // index.html에는 없고 archive 파일에만 있음
+  result.data.phase6 = p6;
+
+  if (!p6.rows6) critical("6단계 입결 데이터(R6)를 찾지 못했습니다.");
+  else if (p6.rows6 < 2000) warn(`6단계 입결 행이 ${p6.rows6}건뿐입니다(기대 2,600건 이상).`);
+  if (!p6.deep7) critical("전문대학 전공심화 확인 항목(deep7·7가지)이 빠졌습니다.");
+  if (!p6.p7) critical("전공심화 모집단위 자료(P7)가 없습니다.");
+  else if (p6.p7Univs < 18) warn(`전공심화 모집단위 자료가 ${p6.p7Univs}곳뿐입니다(전문대 20곳 기준).`);
+  if (!p6.logoLegal) critical("푸터에 대학 로고·상표 고지가 없습니다.");
+  if (!p6.termsRights) warn("이용약관 자료 출처·저작권 항목(terms.html#rights)을 확인하세요.");
+}
+
 /* -------------------------------------------------- 4. 입학처 공지 모니터링 */
 
 /**
@@ -513,6 +541,12 @@ function printSummary() {
     for (const x of c.soon || []) line(`    · ${x.name} (${x.start}~${x.end})`);
   }
   line(`  2028학년도 일정 ${result.data.schedule2028?.count ?? 0}건`);
+  const p6 = result.data.phase6;
+  if (p6) {
+    line(
+      `  [6단계] 추가 입결 ${p6.rows6.toLocaleString()}건 · 전공심화 모집단위 ${p6.p7Univs}곳 · 7항목 ${p6.deep7 ? "적용" : "누락"} · 로고 고지 ${p6.logoLegal ? "적용" : "누락"}`
+    );
+  }
 
   line("");
   line("[입학처 공지]");
@@ -545,6 +579,8 @@ function printSummary() {
     await checkSeo(home.body || "");
     await checkLogos(home.body || "");
     await checkData(home.body || "");
+    const terms = await text(`${BASE}/terms.html`);
+    await checkPhase6(home.body || "", terms.status === 200 ? terms.body : "");
     await checkNotices();
 
     result.exitCode = result.critical.length ? 1 : 0;
