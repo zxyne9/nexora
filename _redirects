@@ -1,4 +1,8 @@
-/docs/*  /404.html  404
-/sql/*   /404.html  404
-/        /index.html  200
-/*       /404.html  404
+# 넷리파이 주소는 Vercel 운영 주소로 301 리다이렉트 (도메인 단위)
+https://nexora-career9.netlify.app/*  https://nexora-blue-eight.vercel.app/:splat  301!
+
+# 그 외 호스트(배포 프리뷰·브랜치 배포)는 기존 동작 유지
+/docs/*   /404.html  404
+/sql/*    /404.html  404
+/         /index.html  200
+/*        /404.html  404
