@@ -1681,9 +1681,11 @@ async function loadRemote(){if(!SBC)return;
   const s=await SBC.from("nexora_schedules").select("id,title,description,event_date,end_date,source_name,source_url,year_label,published").eq("published",true).order("event_date");
   const n=await SBC.from("nexora_notices").select("id,title,body,pinned,created_at").eq("published",true).order("pinned",{ascending:false}).order("created_at",{ascending:false}).limit(10);
   REMOTE.ud=ud;REMOTE.ntc=s.error?[]:n.error?[]:(n.data||[]);
-  REMOTE.sch=(s.error?[]:s.data||[]);
+  REMOTE.sch=(s.error?[]:s.data||[]);injectUni();
   REMOTE.adm=(a.data||[]).filter(r=>["5-grade","9-grade"].includes(r.grade_system)&&r.nexora_universities).map(r=>({year:r.admission_year+"학년도",univ:r.nexora_universities.name_ko,dept:(r.nexora_departments&&r.nexora_departments.name_ko)||"모집단위 확인 필요",track:r.admission_name,quota:r.quota==null?"":String(r.quota),comp:r.competition_rate==null?"":String(r.competition_rate),fill:r.additional_acceptance_rank==null?"":String(r.additional_acceptance_rank),scale:r.grade_system==="5-grade"?"5":"9",c50:r.registered_50_cut,c70:r.registered_70_cut,avg:r.registered_average,basis:r.score_method||"",min:r.minimum_csats||"",iv:r.interview||"",qual:"",doc:"",src:r.source_url,date:r.checked_at,base2:r.metric_unit||"",kind:KM[r.verification_status]||"",conv:r.converted_score_70==null?"":String(r.converted_score_70),type:r.admission_type==="교과"?"교과":r.admission_type==="종합"?"종합":"기타",ex:0}))
  }catch(e){AMSG="공개 데이터 불러오기 실패: "+e.message}}
+function injectUni(){for(let i=D.length-1;i>=0;i--)if(D[i].rm)D.splice(i,1);
+ Object.keys(REMOTE.ud).forEach(n=>{if(D.some(e=>e.n===n))return;const u=REMOTE.ud[n]||{};D.push({t:"대학",rm:1,n,f:"",d:`${u.rg?u.rg+" 소재 ":""}대학. 학과·전형은 공식 입학처와 대학알리미에서 확인.`,s:"Developer Console 등록",u:"https://www.academyinfo.go.kr",k:[n,"대학"],r:[],c:"",rg:u.rg||"",kd:"",home:u.home||"",admsite:u.admsite||"",hv:u.hv,av:u.av,udsrc:"Developer Console 등록"+(u.src?" · "+u.src:""),udate:u.date||""})})}
 function injectSch(){for(let i=D.length-1;i>=0;i--)if(D[i].sch)D.splice(i,1);
  (REMOTE.sch||[]).forEach(r=>D.push({t:"일정",sch:1,n:r.title,f:"",d:r.description||"",s:r.source_name||"",u:r.source_url||"",k:[],r:[],c:"일정 변동 가능. 공식 공고 확인.",ds:r.event_date,de:r.end_date||r.event_date,yr:r.year_label||"2028학년도",tg:"",pr:r.source_name||"출처 확인"}))}
 const amsg=()=>AMSG?`<div class="warn">${esc(AMSG)}</div>`:"";
