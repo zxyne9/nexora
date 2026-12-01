@@ -259,36 +259,59 @@ async function checkLogos(indexHtml) {
 async function checkData(indexHtml) {
   const todayStr = ymd(todayKST());
 
-  // 공모전·대외활동: B("기회"|"체험"|"지원"|"자기계발", ...) 호출 중 날짜가 있는 항목. unv:1 은 ACT()와 같이 제외.
-  const calls = [...indexHtml.matchAll(/B\("(기회|체험|지원|자기계발)"[\s\S]*?\);/g)].map((m) => m[0]);
+  // 공모전·대외활동: 화면 노출 기준은 '지금 참여할 수 있는 것만'(상시 · 접수 중 · 접수 예정).
+  // 마감된 회차가 데이터에 남아 있으면 화면 필터가 가려 주더라도 정리 대상으로 알린다.
+  // 데이터는 한 줄에 한 항목씩 B("종류", ...) 형태로 적혀 있다. 줄 단위로 읽어 섞이지 않게 한다.
+  const calls = indexHtml
+    .split("\n")
+    .filter((l) => /^\s*[AB]\("(?:기회|체험|지원|자기계발)",/.test(l))
+    .map((l) => l.trim());
   let total = 0;
+  let always = 0;
+  let open = 0;
   let closed = 0;
-  let upcoming = 0;
-  let noDate = 0;
-  const soon = [];
+  const closedNames = [];
+  const upcoming = [];
   for (const c of calls) {
     if (/unv:\s*1/.test(c)) continue;
-    const de = (c.match(/de:"([\d-]+)"/) || [])[1];
-    const ds = (c.match(/ds:"([\d-]+)"/) || [])[1];
-    const name = (c.match(/^B\("[^"]+","([^"]+)"/) || [])[1] || "";
+    total++;
+    const name = (c.match(/^[AB]\("[^"]+","([^"]+)"/) || [])[1] || "";
+    const ds = (c.match(/ds:"([\d-]+)"/) || [])[1] || "";
+    const de = (c.match(/de:"([\d-]+)"/) || [])[1] || "";
     if (!de) {
-      noDate++;
+      always++;
       continue;
     }
-    total++;
     if (de < todayStr) {
       closed++;
+      if (closedNames.length < 5) closedNames.push(name);
     } else {
-      upcoming++;
-      soon.push({ name, start: ds || de, end: de });
+      open++;
+      upcoming.push({ name, start: ds || de, end: de });
     }
   }
-  soon.sort((a, b) => a.end.localeCompare(b.end));
-  const ratio = total ? Math.round((closed / total) * 1000) / 10 : 0;
-  result.data.contests = { total, closed, upcoming, noDate, closedRatio: ratio, soon: soon.slice(0, 5) };
+  upcoming.sort((a, b) => a.end.localeCompare(b.end));
+  const gate =
+    /const actLive=e=>\{const k=actPhase\(e\)\.k;return k===0\|\|k===1\|\|k===2\};/.test(indexHtml) &&
+    /const ACT=\(\)=>D\.filter\([\s\S]{0,240}actLive\(e\)\)/.test(indexHtml);
+  const labelLeft = /2026 마감|2026년 회차 마감/.test(indexHtml);
+  result.data.contests = {
+    total,
+    always,
+    open,
+    closed,
+    visible: always + open,
+    closedNames,
+    gate,
+    labelLeft,
+    soon: upcoming.slice(0, 5),
+  };
   if (!total) warn("공모전·대외활동 데이터를 찾지 못했습니다. 원본 구조가 바뀌었는지 확인하세요.");
-  else if (!upcoming) warn(`공모전·대외활동 ${total}건이 모두 마감입니다(마감률 ${ratio}%). 새 모집 일정을 확인해 채워 넣으세요.`);
-  else if (ratio >= 80) warn(`공모전·대외활동 마감률이 ${ratio}%입니다. 접수 중인 항목이 ${upcoming}건뿐입니다.`);
+  if (!gate) critical("공모전 화면 노출 필터(actLive)를 찾지 못했습니다. 마감된 회차가 그대로 노출될 수 있습니다.");
+  if (labelLeft) critical("'2026 마감' 표기가 남아 있습니다. 마감된 회차를 화면에 다시 넣은 것으로 보입니다.");
+  if (closed) warn(`마감된 공모전 ${closed}건이 데이터에 남아 있습니다(화면 노출 0건 · 정리 대상): ${closedNames.join(", ")}`);
+  if (!open) warn("접수 기간이 남은 공모전이 0건입니다. 새 모집 공고를 확인해 채워 넣으세요.");
+  else if (always + open < 8) warn(`지금 참여할 수 있는 공모전·활동이 ${always + open}건뿐입니다(상시 ${always} · 접수 중 ${open}).`);
 
   // 2028학년도 일정
   const b28 = (indexHtml.match(/B28\(/g) || []).length;
@@ -484,7 +507,9 @@ function printSummary() {
   line(`[데이터] 로고 ${l.ok}/${l.referenced} 정상${l.broken.length ? ` · 깨짐 ${l.broken.length}` : ""}`);
   const c = result.data.contests || {};
   if (c.total) {
-    line(`  공모전·대외활동 ${c.total}건 중 마감 ${c.closed}건(${c.closedRatio}%) · 접수 예정·진행 ${c.upcoming}건`);
+    line(
+      `  공모전·대외활동 ${c.total}건 = 화면 노출 ${c.visible}건(상시 ${c.always} · 접수 중 ${c.open}) + 마감 ${c.closed}건(노출 0건)`
+    );
     for (const x of c.soon || []) line(`    · ${x.name} (${x.start}~${x.end})`);
   }
   line(`  2028학년도 일정 ${result.data.schedule2028?.count ?? 0}건`);
