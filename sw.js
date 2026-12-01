@@ -1,0 +1,19 @@
+/* Nexora service worker. 같은 출처 GET만 처리: 네트워크 우선, 실패 시 캐시.
+   서버(Supabase)·글꼴 등 외부 요청과 POST는 건드리지 않아 회원 데이터가 캐시되지 않음. */
+const V = "nexora-v7";
+const SHELL = ["./", "index.html", "offline.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
+self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); });   // 자동 skipWaiting 없음: 화면의 '새 버전 적용' 버튼으로 갱신
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener("message", e => { if (e.data === "skipWaiting") self.skipWaiting(); });
+self.addEventListener("fetch", e => {
+  const r = e.request;
+  if (r.method !== "GET") return;
+  const u = new URL(r.url);
+  if (u.origin !== self.location.origin) return;
+  e.respondWith(
+    fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; })
+      .catch(() => caches.match(r).then(x => x || (r.mode === "navigate" ? caches.match("index.html") : null) || caches.match("offline.html")))
+  );
+});
