@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "Nexora - 대입 입시·진로 정보 플랫폼",
+  "short_name": "Nexora",
+  "description": "학과·대학·입결을 한곳에서. 대교협 어디가 공식 자료 기준 전형별 70%컷, 내신 분석, 대학 비교",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#0e2354",
+  "categories": ["education"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "나의 진학 분석", "url": "/#/analysis"},
+    {"name": "대학 피라미드", "url": "/#/pyramid"},
+    {"name": "입시 정보", "url": "/#/admission"}
+  ]
+}

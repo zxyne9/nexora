@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /docs/
+Disallow: /sql/
+Sitemap: https://nexora-career9.netlify.app/sitemap.xml
