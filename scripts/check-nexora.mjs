@@ -117,6 +117,9 @@ const KEY_PATHS = [
   ["서비스워커", "/sw.js"],
   ["웹 앱 매니페스트", "/manifest.webmanifest"],
   ["오프라인 안내", "/offline.html"],
+  ["설치학과 자료", "/data/uni-depts.json"],
+  ["전공심화 자료", "/data/deep-programs.json"],
+  ["입결 원자료", "/data/adm-rows.json"],
 ];
 
 async function checkHttp() {
@@ -321,41 +324,97 @@ async function checkData(indexHtml) {
   if (!has2028Text) warn("2028학년도 수시 원서접수 일정 항목을 찾지 못했습니다.");
 }
 
-/* ------------------------------------ 3-2. 6단계: 입결 확충·전공심화 7항목·법률 고지 */
+/* ------------------------------------ 3-2. 6~7단계: 입결 확충·전공심화·분리 자료 */
 
-async function checkPhase6(indexHtml, termsHtml) {
-  const p6 = {};
-  const r6i = indexHtml.indexOf("const R6=[");
-  const r6s = r6i >= 0 ? indexHtml.slice(r6i, indexHtml.indexOf("];", r6i)) : "";
-  p6.rows6 = r6s ? (r6s.match(/\],\[/g) || []).length + 1 : 0;
-
-  let p6Univs = 0;
-  const p7i = indexHtml.indexOf("const P7=");
-  if (p7i >= 0) {
-    const st = indexHtml.indexOf("{", p7i);
-    const en = indexHtml.indexOf("};", st);
+async function loadCoreData() {
+  const out = {};
+  for (const [key, p] of [["ud", "/data/uni-depts.json"], ["p7", "/data/deep-programs.json"], ["adm", "/data/adm-rows.json"]]) {
+    const r = await text(BASE + p);
+    if (r.status !== 200) {
+      critical(`${p} 를 받지 못했습니다(${r.status || r.error}).`);
+      out[key] = null;
+      continue;
+    }
     try {
-      p6Univs = Object.keys(JSON.parse(indexHtml.slice(st, en) + "}")).length;
-    } catch {
-      p6Univs = 0;
+      out[key] = JSON.parse(r.body);
+      out[key + "Bytes"] = Buffer.byteLength(r.body, "utf-8");
+    } catch (e) {
+      critical(`${p} JSON 문법 오류: ${e.message}`);
+      out[key] = null;
     }
   }
+  return out;
+}
+
+function checkPhase6(indexHtml, termsHtml, core) {
+  const p6 = {};
+  p6.rows6 = core.adm ? core.adm.row6.length : 0;
+
+  let p6Univs = 0;
+  if (core.p7) p6Univs = Object.keys(core.p7).length;
   p6.p7Univs = p6Univs;
   p6.p7 = p6.p7Univs > 0;
   p6.deep7 = /function deep7\(e\)/.test(indexHtml) && indexHtml.includes("확인 항목 7가지");
   p6.pcolSrc = /procollege\.kr/.test(indexHtml);
   p6.logoLegal = indexHtml.includes("대학 로고·상표는 각 대학 소유");
   p6.termsRights = /id="rights"/.test(termsHtml || "") && indexHtml.includes("terms.html#rights");
-  p6.archiveNoindex = indexHtml.includes("noindex") ? true : null; // index.html에는 없고 archive 파일에만 있음
   result.data.phase6 = p6;
 
-  if (!p6.rows6) critical("6단계 입결 데이터(R6)를 찾지 못했습니다.");
-  else if (p6.rows6 < 2000) warn(`6단계 입결 행이 ${p6.rows6}건뿐입니다(기대 2,600건 이상).`);
+  if (!p6.rows6) critical("6단계 입결 데이터(data/adm-rows.json의 row6)를 찾지 못했습니다.");
+  else if (p6.rows6 < 2600) warn(`6단계 입결 행이 ${p6.rows6}건뿐입니다(기대 2,700건 이상).`);
   if (!p6.deep7) critical("전문대학 전공심화 확인 항목(deep7·7가지)이 빠졌습니다.");
-  if (!p6.p7) critical("전공심화 모집단위 자료(P7)가 없습니다.");
+  if (!p6.p7) critical("전공심화 모집단위 자료(data/deep-programs.json)가 없습니다.");
   else if (p6.p7Univs < 18) warn(`전공심화 모집단위 자료가 ${p6.p7Univs}곳뿐입니다(전문대 20곳 기준).`);
   if (!p6.logoLegal) critical("푸터에 대학 로고·상표 고지가 없습니다.");
   if (!p6.termsRights) warn("이용약관 자료 출처·저작권 항목(terms.html#rights)을 확인하세요.");
+}
+
+/* ---------------------------------------- 3-3. 7단계: 자료 분리·미수록 대학 보강 */
+
+function checkPhase7(indexHtml, privacyHtml, swText, core) {
+  const p7 = {};
+  p7.files = {
+    ud: !!core.ud, p7: !!core.p7, adm: !!core.adm,
+    bytes: { ud: core.udBytes || 0, p7: core.p7Bytes || 0, adm: core.admBytes || 0 },
+  };
+  p7.htmlKB = Math.round([...indexHtml].length / 1024);
+
+  if (core.ud) {
+    p7.udUnivs = Object.keys(core.ud).length;
+    p7.udDepts = Object.keys(core.ud).reduce((n, k) => n + String(core.ud[k]).split("|").length, 0);
+  } else {
+    p7.udUnivs = 0;
+    p7.udDepts = 0;
+  }
+  if (core.adm) {
+    p7.rows = core.adm.row.length + core.adm.row6.length;
+    const us = new Set();
+    core.adm.row.forEach((r) => us.add(core.adm.univ[r[0]]));
+    core.adm.row6.forEach((r) => us.add(core.adm.univ6[r[0]]));
+    p7.univsWithRows = us.size;
+    p7.univsTotal = core.adm.univ.length + core.adm.univ6.length;
+    p7.rows2025 = core.adm.row6.filter((r) => r[1] === 2025).length;
+  } else {
+    p7.rows = 0; p7.univsWithRows = 0; p7.univsTotal = 0; p7.rows2025 = 0;
+  }
+  p7.lazy = /async function loadCore\(/.test(indexHtml) && /data\/adm-rows\.json/.test(indexHtml);
+  p7.privacyRights = /terms\.html#rights/.test(privacyHtml || "");
+  p7.weddingKeyword = indexHtml.includes("웨딩");
+  p7.swVersion = (swText?.match(/const\s+V\s*=\s*["']([^"']+)["']/) || [])[1] || "";
+  p7.swHasData = /data\/adm-rows\.json/.test(swText || "");
+  result.data.phase7 = p7;
+
+  if (!p7.files.ud || !p7.files.p7 || !p7.files.adm) critical("data/ 자료 파일 세 개 중 받지 못한 것이 있습니다.");
+  if (!p7.lazy) critical("index.html이 자료를 data/에서 불러오지 않습니다(7단계 분리 누락).");
+  if (p7.htmlKB > 700) warn(`index.html이 ${p7.htmlKB}KB입니다. 자료 분리가 되지 않았을 수 있습니다.`);
+  if (p7.udUnivs < 160) warn(`설치학과 자료가 ${p7.udUnivs}곳뿐입니다(기대 162곳).`);
+  if (p7.udDepts < 7300) warn(`설치학과 수가 ${p7.udDepts}개입니다(기대 7,373개).`);
+  if (p7.rows < 5300) warn(`입결이 ${p7.rows}건입니다(7단계 기대 5,410건).`);
+  if (p7.univsWithRows < 150) warn(`입결이 있는 대학이 ${p7.univsWithRows}곳입니다(7단계 기대 155곳).`);
+  if (p7.swVersion !== "nexora-v14") warn(`서비스워커 캐시 버전이 ${p7.swVersion || "확인 실패"}입니다(기대 nexora-v14).`);
+  if (!p7.swHasData) warn("서비스워커가 data/ 자료를 미리 저장하지 않습니다(오프라인에서 입결이 비어 보일 수 있음).");
+  if (!p7.privacyRights) warn("privacy.html에 terms.html#rights 안내가 없습니다.");
+  if (!p7.weddingKeyword) warn("실무 검색 키워드(예: 뷰티디자인과 웨딩)를 찾지 못했습니다.");
 }
 
 /* -------------------------------------------------- 4. 입학처 공지 모니터링 */
@@ -550,6 +609,13 @@ function printSummary() {
     for (const x of c.soon || []) line(`    · ${x.name} (${x.start}~${x.end})`);
   }
   line(`  2028학년도 일정 ${result.data.schedule2028?.count ?? 0}건`);
+  const p7 = result.data.phase7;
+  if (p7) {
+    line(
+      `  [7단계] index.html ${p7.htmlKB}KB · 설치학과 ${p7.udUnivs}곳 ${p7.udDepts.toLocaleString()}개 · 입결 ${p7.rows.toLocaleString()}건/${p7.univsWithRows}곳 · 2025학년도 ${p7.rows2025}건 · 지연 로딩 ${p7.lazy ? "적용" : "누락"}`
+    );
+    line(`    자료 파일 ${Math.round((p7.files.bytes.ud + p7.files.bytes.p7 + p7.files.bytes.adm) / 1024)}KB · 서비스워커 ${p7.swVersion || "-"} · privacy 저작권 안내 ${p7.privacyRights ? "적용" : "누락"}`);
+  }
   const p6 = result.data.phase6;
   if (p6) {
     line(
@@ -589,7 +655,11 @@ function printSummary() {
     await checkLogos(home.body || "");
     await checkData(home.body || "");
     const terms = await text(`${BASE}/terms.html`);
-    await checkPhase6(home.body || "", terms.status === 200 ? terms.body : "");
+    const privacy = await text(`${BASE}/privacy.html`);
+    const swFile = await text(`${BASE}/sw.js`);
+    const core = await loadCoreData();
+    await checkPhase6(home.body || "", terms.status === 200 ? terms.body : "", core);
+    checkPhase7(home.body || "", privacy.status === 200 ? privacy.body : "", swFile.body || "", core);
     await checkNotices();
 
     result.exitCode = result.critical.length ? 1 : 0;
