@@ -137,6 +137,7 @@ button,.btn,select{min-height:40px}.chip{display:inline-flex;align-items:center;
 ul.pl{margin:0;padding-left:18px}.pl li{margin:5px 0}
 .cmpw{overflow-x:auto}table.cmp{border-collapse:collapse;min-width:560px;width:100%;font-size:14px}.cmp th,.cmp td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
 .cmp th{background:var(--g);font-weight:500}
+.cmp th>a{display:inline-block;min-height:24px;line-height:24px}
 .cmp.mini td{padding:6px 8px;font-size:13px}
 .cmp.mini th{padding:6px 8px;font-size:13px}
 .cmp.mini td:first-child,.cmp.mini th:first-child{width:auto;background:#fff;color:var(--ink)}
@@ -251,6 +252,14 @@ textarea{min-height:96px;resize:vertical}
 .pycard{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
 @media(max-width:760px){.pycard{grid-template-columns:1fr}}
 
+/* 수시 6장 · 대학 상세 학과 검색 · 자료 출처 (2026-12-02) */
+.dfind{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:12px 0 4px}
+.dfind .fl{flex:1 1 200px;min-width:0}
+.ex .chip.off,tr.off{display:none!important}
+.scard{border:1px solid var(--line);border-top:3px solid var(--n);border-radius:4px;padding:14px 16px;margin:10px 0;background:#fff}
+.scard h3{margin:0;font-size:17px;color:var(--n)}
+.scard .gchips{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 0}
+@media(max-width:600px){.scard{padding:12px}}
 </style>
 </head>
 <body>
@@ -1098,7 +1107,7 @@ function detail(n){
  return `${sbox()}<p class="meta" style="margin-top:24px"><a href="javascript:history.back()">← 뒤로</a></p>${cover(e)}<div class="dh"><h1 style="margin:4px 0;font-size:30px">${esc(e.n)}</h1>${star(e)}</div><div>${badge(e)}${sbadge(e)}</div><p style="font-size:17px">${esc(e.d)}</p>
  ${rows.length?`<h2>기본 정보</h2><div class="box">${rows.map(r=>`<div style="display:flex;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)"><span class="meta" style="min-width:78px">${r[0]}</span><span>${esc(r[1])}</span></div>`).join("")}</div>`:""}
  ${e.c?`<h2>${e.t==="일정"?"안내":"자격·진로 경로"} <i>참고용</i></h2><p>${esc(e.c)}</p>`:""}${!e.ds&&stat(e)?`<p class="meta">상시 운영. 모집 일정은 공식 사이트 확인.</p>`:""}
- <h2>주요 키워드</h2>${kws(e)}<h2>출처</h2><p>${esc(e.s)}${e.unv?" (비공식)":""} · 업데이트 ${UPD}</p><a class="btn" href="${e.u}" target="_blank" rel="noopener noreferrer">원본 사이트</a>${ex}
+ <h2>주요 키워드</h2>${kws(e)}<h2>출처</h2><p>${esc(e.s)}${e.unv?" (비공식)":""} · 업데이트 ${UPD}${/커리어넷/.test(e.s)?" · 공공누리 제1유형 조건에 따른 출처 표시":""} · <a href="#/sources">자료 출처·이용 조건</a></p><a class="btn" href="${e.u}" target="_blank" rel="noopener noreferrer">원본 사이트</a>${ex}
  <h2>관련 정보</h2><div class="box">${mini(relFor(e))}</div><p class="note">요약은 참고용. 정확한 내용은 공식 출처 확인.</p>`;
 }
 const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join(""),ext=(u,t,c="btn s")=>`<a class="${c}" href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
@@ -1128,7 +1137,7 @@ function deptDetail(e){const d=DP[e.n],cur=DR===null?(pf().rg[0]||""):DR,us=D.fi
  ${(()=>{const O=UDOF(e.n);return O.length?`<h2>이 학과 이름을 쓰는 모집단위가 있는 대학 <i>${O.length}곳</i></h2><p class="meta">학과명에 ‘${esc(e.n)}’이(가) 들어가는 모집단위를 둔 대학입니다(어디가 학과정보 2027). 이름이 비슷해도 실제 교육 내용은 다를 수 있으니 대학 페이지에서 확인하세요.</p><div class="ex" style="margin-top:0">${O.slice(0,24).map(([u,d])=>`<a class="chip" href="#/d/${enc(u)}">${esc(u)}</a>`).join("")}</div>${O.length>24?`<p class="meta">외 ${O.length-24}곳은 대학 찾기에서 학과명으로 검색하세요.</p>`:""}`:""})()}
  <h2>유사 · 관련 학과</h2><div class="ex" style="margin-top:0">${d.sim.map(x=>byN(x)?`<a class="chip" href="#/d/${enc(x)}">${x}</a>`:ext(gs(x+" 학과"),x+" ↗","chip")).join("")}</div>
  <h2>함께 보면 좋은 서비스</h2><div class="box">${mini(["커리어넷 진로심리검사","커리어넷 진로상담","대학알리미"].map(byN).filter(Boolean))}</div>
- <h2>출처</h2><p>참고 요약 · 출처 ${esc(e.s)} · 업데이트 ${UPD}</p>${NOTE}</div></div>`}
+ <h2>출처</h2><p>참고 요약 · 출처 ${esc(e.s)} · 업데이트 ${UPD}${/커리어넷/.test(e.s)?" · 공공누리 제1유형 조건에 따른 출처 표시":""} · <a href="#/sources">자료 출처·이용 조건</a></p>${NOTE}</div></div>`}
 /* ===== 용어 풀이(툴팁) ===== */
 const GLT={"70%컷":"최종 등록자 성적을 좋은 순으로 세웠을 때 70% 지점의 등급. 대학마다 산출 기준이 달라요.","50%컷":"같은 방식으로 50% 지점(중간)의 등급.","수능최저":"수시 합격에 필요한 수능 최소 조건. 못 채우면 다른 평가가 좋아도 불합격.","환산점수":"대학이 자체 기준으로 교과·수능 성적을 점수로 바꾼 값.","충원":"합격자가 등록하지 않아 생긴 빈자리를 예비 순위로 채우는 추가 합격.","반영교과":"교과 성적 계산에 넣는 과목군(예: 국영수사과, 전 교과).","모집단위":"대학이 학생을 뽑는 단위. 학과·학부·전공으로 나뉘어요.","경쟁률":"지원자 수 ÷ 모집인원.","교과전형":"학생부 교과 성적 중심으로 뽑는 전형.","종합전형":"교과+활동 기록을 서류·면접으로 종합 평가하는 전형.","논술":"대학이 낸 문제를 글로 풀어 평가하는 전형.","정시":"수능 성적 중심으로 뽑는 전형.","입결":"전년도 합격자 성적 결과.","학종":"학생부종합전형의 줄임말.","미커":"미디어커뮤니케이션의 줄임말. 학과명에 미디어커뮤니케이션이 들어간 학과·학부."};
 const TM=(label,key)=>{const t=GLT[key]||"";return `<span class="tm" tabindex="0" role="note" aria-label="${esc(label)}: ${esc(t)}">${esc(label)}<span class="tp" role="tooltip">${esc(t)}</span></span>`};
@@ -1168,13 +1177,13 @@ function focusBlock(e){const f=FOCUS[e.n];if(!f)return "";
   <dt>특징</dt><dd>${esc(x.f)}</dd></dl></div>`).join("");
  const hasCut=f.cuts.some(c=>c[4]!=null||c[5]!=null);
  const rows=f.cuts.map(c=>{const avg=c[6];
-  return `<tr><td data-l="모집단위">${esc(c[0])}</td><td data-l="모집">${c[1]||"–"}</td><td data-l="경쟁률">${esc(c[2])}</td><td data-l="충원">${c[3]||"–"}</td><td data-l="50%컷">${c[4]!=null?f2(c[4]):"–"}</td><td data-l="70%컷">${c[5]!=null?f2(c[5]):"–"}</td><td data-l="최종등록자 평균">${avg!=null?f2(avg):"–"}</td></tr>`}).join("");
+  return `<tr data-dept="${esc(c[0])}"><td data-l="모집단위">${esc(c[0])}</td><td data-l="모집">${c[1]||"–"}</td><td data-l="경쟁률">${esc(c[2])}</td><td data-l="충원">${c[3]||"–"}</td><td data-l="50%컷">${c[4]!=null?f2(c[4]):"–"}</td><td data-l="70%컷">${c[5]!=null?f2(c[5]):"–"}</td><td data-l="최종등록자 평균">${avg!=null?f2(avg):"–"}</td></tr>`}).join("");
  return `<h2 id="focus">2027학년도 전형 심층 <i>입학처·어디가 확인</i></h2>
  <div class="notice"><b>${esc(e.n)} 2027 전형 요약</b> · 교과·종합·논술·정시의 반영비율과 수능최저 기준을 정리했습니다. ${f.adm?`<a href="${esc(f.adm)}" target="_blank" rel="noopener noreferrer">${esc(f.admN)} 바로가기 ↗</a>`:""}</div>
  <div class="tgrid">${cards}</div>
  <h3 style="font-size:16px;margin:22px 0 6px">주요 모집단위 입결 <i style="font-style:normal;font-size:12px;color:var(--sub)">2025학년도 공개 결과</i></h3>
  <div class="cmpw cardify"><table class="cmp mini cardify"><thead><tr><th scope="col">모집단위</th><th scope="col">모집</th><th scope="col">경쟁률</th><th scope="col">충원</th><th scope="col">${TM("50%컷","50%컷")}</th><th scope="col">${TM("70%컷","70%컷")}</th><th scope="col">평균</th></tr></thead><tbody>${rows}</tbody></table></div>
- <p class="meta">${hasCut?"50%·70%컷은 최종등록자 환산등급 기준.":"이 대학은 50%·70%컷 대신 최종등록자 평균등급만 공개합니다."} 출처 · ${esc(FOCUSSRC)}</p>
+ <p class="meta">${hasCut?"50%·70%컷은 최종등록자 환산등급 기준.":"이 대학은 50%·70%컷 대신 최종등록자 평균등급만 공개합니다."} 출처 · ${esc(FOCUSSRC)} · <a href="#/sources">이용 조건</a></p>
  ${e.n==="서울시립대학교"?`<div class="warn"><b>참고</b> · 서울시립대는 미디어커뮤니케이션 학과를 개설하지 않습니다(입학처 전공안내 확인). 미디어 계열은 다른 대학에서 찾아보세요. <a href="#/media">미커 개설 대학 보기</a></div>`:""}`}
 
 const uniDepts=u=>Object.keys(DEPTOF).reduce((a,d)=>a.concat(DEPTOF[d].filter(r=>r.u===u).map(r=>({d:d,u:r.u,n:r.n,dur:r.dur,deg:r.deg,deep:r.deep,dy:r.dy,dk:r.dk,rm:r.rm}))),[]);
@@ -1208,7 +1217,7 @@ function deep7(e){const L=uniDepts(e.n),ps=P7[e.n]||[],d2=+e.d2||0,d3=+e.d3||0,d
  ${rw("⑥ 지원 자격 · 선발 조건",(noExp||yesExp)?`산업체 경력 없이 지원 가능 ${noExp}개 · 관련 분야 경력 9개월 이상 필요 ${yesExp}개. 동일계열 전문대학 졸업이 기본 요건이고, 성적·면접 등 선발 기준은 대학 모집요강 확인.`:"동일계열 전문대학 졸업과 관련 분야 재직경력 9개월 이상이 원칙. 재직경력 없이 지원할 수 있는 과정은 해당 과·관련 과 졸업 등 요건을 갖춘 경우.","고등교육법 시행령 제58조의2·제58조의3")}
  ${rw("⑦ 해당 연도 모집 여부",ps.length?`공개 자료에 모집단위 ${ps.length}개·정원 ${cap}명이 확인됨. 연도별로 바뀌므로 지원 연도 공고 확인.`:"확인 필요 · 대학 입학처 공고","한국전문대학교육협의회 · 대학 입학처")}
  </tbody></table></div>
- <p class="meta">출처 · 한국전문대학교육협의회 학사학위 전공심화과정 모집단위 검색 · 공공데이터포털 표준데이터 · 각 대학 공식 홈페이지 · 국가법령정보센터(고등교육법 제50조의2, 같은 법 시행령 제58조의2~제58조의4) · 기준일 ${UPD}.${e.deepnote?" "+esc(e.deepnote):""}</p>
+ <p class="meta">출처 · 한국전문대학교육협의회 학사학위 전공심화과정 모집단위 검색 · 공공데이터포털 표준데이터 · 각 대학 공식 홈페이지 · 국가법령정보센터(고등교육법 제50조의2, 같은 법 시행령 제58조의2~제58조의4) · 기준일 ${UPD} · <a href="#/sources">자료 출처·이용 조건</a>.${e.deepnote?" "+esc(e.deepnote):""}</p>
  ${list}
  <div>${ext(gs(e.n+" 입학처 학사학위 전공심화과정"),"입학처에서 모집 여부 확인","chip")}${ext(P7SRC,"전문대학포털 모집단위 검색","chip")}</div>`}
 function uTypeBlock(e){const L=uniDepts(e.n).sort((a,b)=>a.deep===b.deep?a.d.localeCompare(b.d,"ko"):a.deep==="운영"?-1:1);
@@ -1219,10 +1228,16 @@ function uTypeBlock(e){const L=uniDepts(e.n).sort((a,b)=>a.deep===b.deep?a.d.loc
  ${L.length?`<h2>개설 학과 · 수업연한${e.it==="col"?" · 전공심화 운영":""} <i>${L.length}개</i></h2>`:""}${L.length?`<div class="cmpw"><table class="cmp narrow"><thead><tr><th>학과</th><th>모집단위 표기</th><th>수업연한</th><th>졸업 학위</th><th>학사학위 전공심화</th></tr></thead><tbody>${L.map(r=>`<tr><td><a href="#/d/${enc(r.d)}">${esc(r.d)}</a></td><td>${esc(r.n)}${r.rm?' <span class="bd o">원격</span>':""}</td><td>${esc(r.dur)}</td><td>${esc(r.deg)}</td><td>${r.deep==="운영"?`운영 · ${esc(r.dy)} 과정${r.dk?" ("+esc(r.dk)+")":""}`:r.deep==="해당 없음"?"해당 없음":esc(r.deep)}</td></tr>`).join("")}</tbody></table></div><p class="meta">NEXORA가 정리한 대학별 학과 일부입니다. 전체 학과·모집단위는 대학 입학처의 모집요강과 학과 안내를 확인하세요.</p>`:""}
  <div>${ext(e.home||gs(e.n+" 공식 홈페이지"),"대학 홈페이지")}${ext(gs(e.n+" 입학처"),"입학처")}${ext("https://www.adiga.kr","어디가")}</div>`}
 function uDeptBlock(e){const L=UDL(e.n);if(!L.length)return "";
- const chips=a=>a.map(x=>`<a class="chip" href="#/s/${enc(x)}/">${esc(x)}</a>`).join("");
+ const ty=n=>/학부|계열|군$/.test(n)?"학부·계열":/전공/.test(n)?"전공":/학과|과$/.test(n)?"학과":"기타";
+ const chips=a=>a.map((x,i)=>`<a class="chip" data-ud="${esc(x)}" href="#/s/${enc(x)}/"${i>=30?' data-extra':''}>${esc(x)}</a>`).join("");
  return `<h2>설치학과 · 전공 <i>${L.length}개</i></h2><p class="meta">대교협 대입정보포털 어디가 「학과정보」(2027학년도)에 공시된 모집단위 이름 그대로입니다. 학부·계열 단위 모집단위도 들어 있습니다. 학과명을 누르면 같은 이름의 학과를 다른 대학에서도 찾아봅니다.</p>
- <div class="ex" style="margin-top:0">${chips(L.slice(0,30))}</div>${L.length>30?`<details style="margin-top:10px"><summary class="btn s">나머지 ${L.length-30}개 더 보기</summary><div class="ex">${chips(L.slice(30))}</div></details>`:""}
- <p class="meta">출처 · 대교협 어디가 학과정보 2027학년도(2026-12-01 확인). 모집단위는 학과 개편으로 매년 바뀔 수 있어 지원 전 입학처 모집요강을 확인하세요.</p>`}
+ <div class="dfind"><label class="fl"><span>이 대학 학과·모집단위 검색</span><input id="udq" type="search" placeholder="예: 경영, 컴퓨터, ㄱㅇ" aria-label="이 대학 학과·모집단위 검색" autocomplete="off"></label>
+ <label class="fl"><span>모집단위 유형</span><select id="udt"><option value="">전체</option>${["학과","학부·계열","전공","기타"].map(x=>`<option>${x}</option>`).join("")}</select></label></div>
+ <p class="meta" id="udqmsg" role="status" aria-live="polite">${L.length}개 학과·모집단위 · 아래 입결 표도 함께 걸러집니다.</p>
+ <p class="meta" id="udempty" hidden>일치하는 학과가 없습니다. 검색어를 줄이거나 초성(예: ㄱㅇ)으로 다시 찾아보세요.</p>
+ <div class="ex" id="udlist" style="margin-top:0">${chips(L)}${L.length>30?`<button class="chip" data-chipmore="${L.length-30}">+${L.length-30}개 더 보기</button>`:""}</div>
+ <p class="meta">출처 · 대교협 어디가 학과정보 2027학년도(2026-12-01 확인). 모집단위는 학과 개편으로 매년 바뀔 수 있어 지원 전 입학처 모집요강을 확인하세요. · <a href="#/sources">자료 출처·이용 조건</a></p>
+ <div><a class="btn s" href="#/susi/${enc(e.n)}">이 대학을 수시 6장에 담기</a><a class="btn s" href="#/compare">대학 비교</a></div>`}
 function uhero(e){const A=adm().filter(r=>r.univ===e.n),u=udAll()[e.n]||{},ys=[...new Set(A.map(r=>r.year))].sort(),sc=US||prof().sc||"9",v=A.filter(r=>r.scale===sc).map(cutOf).filter(x=>x!=null),same=D.filter(x=>x.t==="대학"&&x!==e&&x.rg===e.rg).length;
  return `<div class="uhero"><h1>${esc(e.n)}</h1><p class="meta" style="margin:0">${u.eng?esc(u.eng)+" · ":""}${esc(e.rg)} · ${esc(e.kd)}</p><div class="row2">${A.length?`<div><small>공개 입결</small><b>${A.length}건</b><small class="meta" style="display:inline"> ${ys.map(y=>String(y).replace("학년도","")).join("·")}학년도</small></div><div><small>${A.some(r=>r.c70!=null)?sc+"등급제 70%컷 범위":(A.every(pvRow)?"수능 백분위(합격자 평균) 범위":"학생부 합격자 등급 범위")}</small><b>${(()=>{const w=A.every(pvRow)?A.map(r=>r.avg).filter(x=>x!=null):v;return w.length?f2(Math.min(...w))+"~"+f2(Math.max(...w)):"–"})()}</b></div>`:`<div><small>공개 입결</small><b>없음</b></div>`}<div><small>${A.filter(r=>r.type==="교과").length&&A.filter(r=>r.type==="교과").every(pvRow)?"수능 백분위 입결":"학생부교과 입결"}</small><b>${A.filter(r=>r.type==="교과").length}건</b></div></div></div>`}
 function udesc(e){const A=adm().filter(r=>r.univ===e.n);if(!A.length)return `${esc(e.rg)} 소재 ${esc(itLab(e))}입니다${e.it==="col"&&durTxt(e)?" · "+durTxt(e):""}. ${e.it==="col"?"전문대학포털에 등급(학생부) 기준 전년도 결과가 공개된 학과가 없습니다. 수능 백분위로 공개한 대학은 포털에서 확인하세요.":"공개된 입결 자료는 아직 없습니다."}`;
@@ -1231,7 +1246,7 @@ function udesc(e){const A=adm().filter(r=>r.univ===e.n);if(!A.length)return `${e
  return `${esc(e.rg)} 소재 ${esc(e.kd)} 대학 · ${src} · ${ys.map(y=>String(y).replace("학년도","")).join("·")}학년도 ${dts.length}개 모집단위`}
 function univDetail(e){const sim=D.filter(x=>x.t==="대학"&&x!==e&&(x.rg===e.rg||x.kd===e.kd)).sort((a,b)=>(b.rg===e.rg)-(a.rg===e.rg)).slice(0,6);
  return `${sbox()}<nav class="bc" aria-label="경로"><a href="#/">홈</a> › <a href="#/t/${enc(e.t)}">${e.t==="학과"?"학과 정보":"대학 정보"}</a> › ${esc(e.n)}</nav><div class="dl"><aside id="toc" class="toc" aria-label="목차"></aside><div class="dm">${uhero(e)}
- ${ulogo(e)}<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px">${star(e)}${cmpBtn(e)}${shr}</div><p style="font-size:16px">${udesc(e)}</p>
+ ${ulogo(e)}<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px">${star(e)}${cmpBtn(e)}<a class="btn s" href="#/susi/${enc(e.n)}">수시 6장에 담기</a>${shr}</div><p style="font-size:16px">${udesc(e)}</p>
  ${uTypeBlock(e)}${uDeptBlock(e)}
  ${tsCard(e)}${focusBlock(e)}
  ${uprof(e)}${uadm(e)}
@@ -1258,6 +1273,7 @@ function about(){return `<h1 style="margin-top:36px">서비스 안내</h1>
  <h2>업데이트</h2><p>정보 기준일 ${UPD}. 입시 일정은 변경될 수 있어 공식 공고 확인. 90일이 지난 정보는 "오래된 정보"로 표시.</p>
  <h2>운영자·문의</h2><p>NEXORA는 김지윤이 개인 운영하는 무료 정보 서비스입니다. 개인정보 보호책임자도 운영자가 겸합니다. 문의·오류 제보·저작권·정보 정정·개인정보 열람·삭제 요청: <a href="mailto:nexora.help.kr@gmail.com">nexora.help.kr@gmail.com</a> (확인 후 10일 이내 답변).</p>
  <h2 id="support">서비스 운영 · 후원 · 제휴</h2><p>서버·도메인 같은 운영 비용은 운영자가 부담합니다. 아래 세 가지에는 지금 상태와 도입할 때 지킬 기준을 함께 적었습니다.</p><div class="box"><div style="padding:10px 0;border-bottom:1px solid var(--line)"><span class="bd o">광고</span> 지금은 광고를 넣지 않았습니다. 광고를 도입하면 광고 영역을 화면에서 구분해 표시하고, 개인정보 처리방침을 먼저 고친 뒤에 시작합니다.</div><div style="padding:10px 0;border-bottom:1px solid var(--line)"><span class="bd o">후원</span> 후원 링크도 아직 열지 않았습니다. 열게 되면 이 화면에서 먼저 알리고, 후원금은 서비스 운영에만 씁니다. 후원 여부로 이용에 차이가 생기지 않습니다.</div><div style="padding:10px 0"><span class="bd o">제휴</span> 기관·업체 제휴 문의는 이메일로 받습니다. 내용을 확인한 뒤 답장합니다. 정보의 출처와 표시 방식은 제휴와 관계없이 그대로 둡니다.</div></div><p class="meta">문의 <a href="mailto:nexora.help.kr@gmail.com?subject=NEXORA%20%EC%9A%B4%EC%98%81%C2%B7%ED%9B%84%EC%9B%90%C2%B7%EC%A0%9C%ED%9C%B4%20%EB%AC%B8%EC%9D%98">nexora.help.kr@gmail.com</a></p>
+ <h2>자료 출처와 저작권</h2><p>대학·입결 자료는 대교협 어디가와 한국전문대학교육협의회 전문대학포털의 공개 화면에서 확인한 참고 수치이고, 학과·직업 요약은 커리어넷 자료를 공공누리 제1유형(출처표시) 조건에 따라 정리했습니다. 대학알리미·입학처·교육부 같은 기관은 원문을 복제하지 않고 공식 페이지로 연결합니다. 어디가·전문대학포털 자료의 이용 범위는 두 기관에 문의하는 중이며, 권리자가 요청하면 바로 고치거나 내립니다. 출처별 이용 조건과 표기 방법은 <a href="#/sources">자료 출처·저작권</a>과 <a href="terms.html#rights">이용약관 9항</a>에 있습니다.</p>
  <h2>개인정보</h2><p>로그인은 선택입니다. 로그인하지 않으면 관심 설정·저장·비교·최근 본 정보가 이 기기의 브라우저에만 저장됩니다. 로그인하면 성적과 관심 목록이 본인 계정(Supabase)에 저장되어 다른 기기에서도 불러올 수 있고, 본인만 읽고 쓸 수 있습니다. 글꼴은 Google Fonts에서 불러오므로 접속 시 글꼴 서버로 접속 정보가 전달될 수 있습니다. 자세한 내용은 <a href="/privacy.html">개인정보 처리방침</a>에 있습니다.</p>
  <h2>대학 유형과 학위 경로</h2><p>대학을 4년제 일반대·교육대·전문대학·특성화·사이버·방통대로 나눠 보여줍니다. 전문대학 화면에는 학사학위 전공심화과정 확인 항목 7가지(운영 여부, 2·3년제, 진학 경로, 추가 이수 연수, 최종 학위, 지원 자격·선발 조건, 해당 연도 모집 여부)를 표로 정리합니다. 운영 여부와 모집단위·정원은 한국전문대학교육협의회 공개 자료, 자격과 학위는 고등교육법과 같은 법 시행령 기준이고, 확인되지 않은 값은 확인 필요로 둡니다. 전공심화과정은 4년제 편입과 다른 경로입니다.</p>
  <h2>성적 입력과 초기화</h2><p>성적은 5등급제·9등급제를 골라 입력하고 모의고사 등급·백분위도 함께 넣습니다. 5등급제와 9등급제는 서로 환산하지 않습니다. 같은 등급제 자료끼리만 비교합니다. 입력한 성적과 관심 정보는 '성적 초기화'로 한 번에 지울 수 있고, 지운 값은 새로고침 후에도 복구되지 않습니다.</p>
@@ -1268,9 +1284,175 @@ function compare(){const c=cp();if(!c[CT].length&&c[CT==="학과"?"대학":"학�
  if(!es.length)return `<h1 style="margin-top:36px">비교</h1>${tabs}<div class="notice">비교 목록 없음. 학과·대학의 "비교 담기"로 최대 3개 선택. 마이페이지에서 저장 항목 일괄 비교 가능.</div>`;
  const R0=CT==="학과"?[["계열",e=>e.f+" 계열"],["소개",e=>esc(e.d)],["교육 목표",e=>esc(DP[e.n].g)],["핵심 과목",e=>esc(DP[e.n].s.slice(0,5).join(", "))],["필요 역량",e=>esc(DP[e.n].k)],["고교 준비 과목",e=>esc(HS[e.n]||"-")],["진출 분야",e=>esc(DP[e.n].a)],["졸업 후 진로",e=>esc(DP[e.n].af)],["자격증",e=>esc(DP[e.n].c)],["관련 직업",e=>esc(e.r.join(", "))]]
  :UROWS();
- const EMPTY=/^(공식 자료 확인 필요|-|확인 필요|희망 학과 미설정|인재상 키워드 정보 없음|겹치는 키워드 없음|없음)$/;
+ const EMPTY=/^(공식 자료 확인 필요|-|확인 필요|희망 학과 미설정|인재상 키워드 정보 없음|겹치는 키워드 없음|없음|모집요강 확인)$/;
  const R=R0.filter(r=>es.some(e=>{const v=String(r[1](e)||"").replace(/<[^>]+>/g,"").trim();return v&&!EMPTY.test(v)}));
- return `<h1 style="margin-top:36px">비교</h1>${tabs}<div class="cmpw"><table class="cmp"><thead><tr><th scope="col"><span class="sr-only">비교 항목</span></th>${es.map(e=>`<th scope="col"><a href="#/d/${id(e)}">${esc(e.n)}</a><br><button class="chip" data-cmp="${esc(e.n)}">제거</button></th>`).join("")}</tr></thead><tbody>${R.map(r=>`<tr><td>${r[0]}</td>${es.map(e=>`<td>${r[1](e)}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="note" style="margin-top:20px"><button class="btn s" data-cmpclr>비교 목록 비우기</button> 출처 ${esc(es[0].s)} · 업데이트 ${UPD}</p>`}
+ return `<h1 style="margin-top:36px">비교</h1>${tabs}<div class="cmpw"><table class="cmp"><thead><tr><th scope="col"><span class="sr-only">비교 항목</span></th>${es.map(e=>`<th scope="col"><a href="#/d/${id(e)}">${esc(e.n)}</a><br><button class="chip" data-cmp="${esc(e.n)}">제거</button></th>`).join("")}</tr></thead><tbody>${R.map(r=>`<tr><td>${r[0]}</td>${es.map(e=>`<td>${r[1](e)}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="note" style="margin-top:20px"><button class="btn s" data-cmpclr>비교 목록 비우기</button> 출처 ${esc(es[0].s)} · 업데이트 ${UPD}</p><p class="meta">전형 조건(교과·종합 방법, 수능최저, 면접, 반영교과·진로선택)은 대교협 어디가 「2027학년도 전형별 주요사항」 기준입니다. 정리하지 않은 대학은 ‘모집요강 확인’으로 표기했고, 모든 대학이 미정리인 항목은 표에서 뺐습니다. 지원 전 각 대학 입학처 모집요강을 확인하세요. <a href="#/sources">자료 출처·이용 조건</a></p>`}
+/* ===== 수시 6장 조합 설계 (2026-12-02) ===== */
+const SUSI_MAX=6,SUSI_YR="2028학년도",SUSI_DISC="참고용 시뮬레이션이며 실제 원서 접수 전 대학별 최종 모집요강과 고사 일정을 직접 확인해야 합니다.";
+const susiRows=()=>{const a=ls.get("susi",[]);return Array.isArray(a)?a.filter(x=>x&&x.u).slice(0,SUSI_MAX):[]};
+const susiSet=a=>ls.set("susi",a.slice(0,SUSI_MAX));
+const susiId=()=>"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+/* 일정 문구에서 날짜·시기를 읽습니다. 예: 2027-11-20 / 11/20 / 11월 / 11월 중순 */
+function susiParse(txt){
+ let rest=String(txt||"");const out=[],seen=new Set();
+ const add=(y,m,d)=>{if(!(m>=1&&m<=12))return;if(d!=null&&!(d>=1&&d<=31))return;const k=d!=null?y+"-"+m+"-"+d:y+"-"+m;if(seen.has(k))return;seen.add(k);out.push({y,m,d:d==null?null:d})};
+ rest=rest.replace(/(\d{4})\s*[.\/\-년]\s*(\d{1,2})\s*[.\/\-월]\s*(\d{1,2})\s*일?/g,(a,y,m,d)=>{add(+y,+m,+d);return " "});
+ rest=rest.replace(/(^|[^\d])(\d{1,2})\s*[.\/]\s*(\d{1,2})(?!\d)/g,(a,p,m,d)=>{add(2027,+m,+d);return p+" "});
+ rest=rest.replace(/(^|[^\d])(\d{1,2})\s*월/g,(a,p,m)=>{add(2027,+m,null);return p+" "});
+ return out;
+}
+const susiFmt=o=>o.d==null?o.y+". "+o.m+"월":o.y+"."+String(o.m).padStart(2,"0")+"."+String(o.d).padStart(2,"0");
+/* 카드 사이 겹침과 국가 일정(2028학년도 수시 전형기간 2027.9.24~12.20, 수능 2027.11.18)을 확인합니다. */
+function susiCheck(list){
+ const W=[],cs=list.map(c=>({c,ds:susiParse(c.dt)}));
+ const seen={};list.forEach(c=>{if(seen[c.u])W.push({level:"high",msg:c.u+"를 두 번 담았습니다. 수시는 원칙적으로 대학별 1회 지원입니다(특별전형 등 예외는 모집요강 확인).",ids:[seen[c.u],c.id]});else seen[c.u]=c.id});
+ for(let i=0;i<cs.length;i++)for(let j=i+1;j<cs.length;j++){
+  const a=cs[i],b=cs[j];let hit=null;
+  for(const x of a.ds)for(const y of b.ds){
+   if(x.d!=null&&y.d!=null&&x.y===y.y&&x.m===y.m&&x.d===y.d)hit={lvl:"high",t:"같은 날("+susiFmt(x)+")에 두 카드의 전형이 있습니다."};
+   else if(x.d!=null&&y.d!=null&&x.y===y.y&&x.m===y.m&&Math.abs(x.d-y.d)===1)hit=hit||{lvl:"mid",t:susiFmt(x)+"·"+susiFmt(y)+" 이틀 연속입니다. 이동과 준비 시간을 확인하세요."};
+   else if(x.y===y.y&&x.m===y.m&&(x.d==null||y.d==null))hit=hit||{lvl:"low",t:(x.d==null?x.m:y.m)+"월로 시기가 겹칩니다. 정확한 날짜는 모집요강에서 확인하세요."};
+  }
+  if(hit)W.push({level:hit.lvl,msg:hit.t+" ("+a.c.u+" · "+b.c.u+")",ids:[a.c.id,b.c.id]});
+ }
+ cs.forEach(({c,ds})=>ds.forEach(x=>{
+  if(x.y===2027&&x.m===11&&x.d===18)W.push({level:"high",msg:c.u+" 일정이 2028학년도 수능일(2027.11.18)과 같습니다. 입력한 날짜를 확인하세요.",ids:[c.id]});
+  if(x.y===2027&&(x.m<9||(x.m===9&&x.d!=null&&x.d<24)))W.push({level:"mid",msg:c.u+" 일정("+susiFmt(x)+")이 수시 전형기간(2027.09.24~12.20) 시작 전입니다. 날짜를 확인하세요.",ids:[c.id]});
+  if(x.y===2027&&(x.m>12||(x.m===12&&x.d!=null&&x.d>20)))W.push({level:"mid",msg:c.u+" 일정("+susiFmt(x)+")이 수시 전형기간(2027.09.24~12.20) 뒤입니다. 날짜를 확인하세요.",ids:[c.id]});
+ }));
+ return{W,noDate:list.filter(c=>!susiParse(c.dt).length)};
+}
+/* 카드 한 장의 내신 참고값: 같은 대학·모집단위의 공개 입결 가운데 최근 학년도 교과 자료를 씁니다. */
+function susiRef(c){
+ const p=prof(),S=stats(p),mg=+ls.get("mg",0.3)||0.3;
+ let rs=adm().filter(r=>r.univ===c.u&&dmatch(r,c.d));
+ if(!rs.length)rs=adm().filter(r=>r.univ===c.u);
+ const cand=rs.filter(r=>r.c70!=null||r.avg!=null);
+ if(!cand.length)return{t:"공개 입결 없음 · 모집요강 확인",k:""};
+ const yr=Math.max(...cand.map(r=>yrNum(r.year))),top=cand.filter(r=>yrNum(r.year)===yr);
+ top.sort((a,b)=>(b.type==="교과")-(a.type==="교과")||(dmatch(b,c.d)?1:0)-(dmatch(a,c.d)?1:0));
+ const r=top[0],j=judge(r,p,S,mg),cut=r.c70!=null?r.c70:r.avg;
+ return{r,j,cut,k:["상향","적정","안정"].includes(j.k)?j.k:"",t:r.year+" "+r.dept+" · "+r.track+" · "+(r.c70!=null?"70%컷":"최종등록자 평균")+" "+f2(cut)+(j.my!=null?" · 내 "+f2(j.my):"")+(j.d!=null?" (차이 "+(j.d>0?"+":"")+f2(j.d)+")":"")+(j.k&&j.k!=="보류"&&j.k!=="종합"?" · "+j.k:"")}
+}
+const susiG=c=>c.g||susiRef(c).k||"미정";
+function susiSum(list){
+ const g=["상향","적정","안정"].map(k=>[k,list.filter(c=>susiG(c)===k).length]);
+ const {W,noDate}=susiCheck(list);
+ return `<div class="facts"><div><small>담은 카드</small>${list.length} / ${SUSI_MAX}장</div><div><small>구분</small>${g.map(x=>x[0]+" "+x[1]).join(" · ")}${list.length>g.reduce((a,b)=>a+b[1],0)?" · 미정 "+(list.length-g.reduce((a,b)=>a+b[1],0)):""}</div><div><small>일정 겹침</small>${W.filter(w=>w.level==="high").length}건 겹침 · ${W.filter(w=>w.level!=="high").length}건 확인 · 미입력 ${noDate.length}장</div></div>`;
+}
+function susiWarn(list){
+ if(!list.length)return `<div class="notice">아직 담은 카드가 없습니다. 아래에서 대학·모집단위를 골라 6장까지 담아 보세요.</div>`;
+ const {W,noDate}=susiCheck(list);let h="";
+ if(W.length)h+=W.map(w=>`<div class="${w.level==="high"?"warn":"notice"}">${w.level==="high"?"<b>겹침</b> · ":w.level==="mid"?"<b>주의</b> · ":"<b>확인</b> · "}${esc(w.msg)}</div>`).join("");
+ else h+=`<div class="notice"><b>날짜가 겹치는 카드가 없습니다.</b> 입력한 일정끼리 같은 날이나 같은 달이 겹치지 않습니다. 날짜를 넣지 않은 카드는 겹침을 확인할 수 없습니다.</div>`;
+ if(noDate.length)h+=`<p class="meta">일정 미입력 ${noDate.length}장: ${noDate.map(c=>esc(c.u)).join(", ")} — 2028학년도 대학별 고사·면접·논술 일정은 모집요강이 나온 뒤 확인해 넣으세요.</p>`;
+ return h;
+}
+function susiCard(c,i){
+ const r=susiRef(c),g=susiG(c);
+ const gb=["상향","적정","안정"].map(k=>`<button class="chip ${g===k?"on":""}" data-susig="${c.id}:${k}" aria-pressed="${g===k}">${k}</button>`).join("");
+ return `<div class="scard" id="sc-${c.id}">
+ <div class="dh"><h3>${i+1}. <a href="#/d/${enc(c.u)}">${esc(c.u)}</a>${c.d?` · ${esc(c.d)}`:""}</h3><button class="btn s" data-susidel="${c.id}">빼기</button></div>
+ <div>${c.t?`<span class="bd">${esc(c.t)}</span>`:""}${c.n?`<span class="bd o">${esc(c.n)}</span>`:""}<span class="bd o">${esc(c.u)} 공개 자료 기준 참고</span></div>
+ <p class="meta" style="margin:6px 0 2px"><b>내신 참고</b> · ${esc(r.t)}</p>
+ ${r.j&&r.j.why&&r.j.k==="보류"?`<p class="meta">${esc(r.j.why)}</p>`:""}
+ <p class="lab" style="margin:10px 0 0">구분</p><div class="gchips">${gb}<span class="meta" style="align-self:center">${r.k?`공개 입결로 본 제안 ${r.k}`:"제안 없음"}</span></div>
+ <div class="fg" style="margin-top:8px"><label class="fl"><span>전형 이름(선택)</span><input data-susif="${c.id}:n" value="${esc(c.n||"")}" placeholder="예: 지역균형전형"></label><label class="fl"><span>모집단위(학과)</span><input data-susif="${c.id}:d" value="${esc(c.d||"")}" placeholder="예: 경영학부"></label></div>
+ <label class="fl" style="margin-top:8px"><span>고사·면접·논술 일정(모집요강에서 확인한 날짜)</span><input data-susif="${c.id}:dt" value="${esc(c.dt||"")}" placeholder="예: 2027-11-20, 2027-11-21 또는 11월 중순"></label>
+ <p class="meta" style="margin:4px 0 0">${c.dt?`입력한 일정 · ${esc(c.dt)}`:"일정을 넣으면 다른 카드와 겹치는지 확인합니다."}</p></div>`;
+}
+function susiPage(u0){
+ const list=susiRows(),pre=(u0||"").trim();
+ const unis=[...new Set(D.filter(e=>e.t==="대학").map(e=>e.n))].sort((a,b)=>a.localeCompare(b,"ko"));
+ const dl=[pre,...unis.filter(n=>n!==pre)];
+ const dlist=[...new Set(Object.values(UD).flatMap(s=>String(s).split("|")).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ko"));
+ return `<h1 style="margin-top:36px">수시 6장 설계 <i>${SUSI_YR}</i></h1>
+ <div class="notice"><b>${SUSI_DISC}</b><br>담은 카드는 이 기기 브라우저에 먼저 저장되고, 로그인하면 본인 계정에도 저장됩니다. 합격 가능성을 예측하지 않습니다.</div>
+ <div id="susisum">${susiSum(list)}</div>
+ <h2>일정 겹침 점검</h2><div id="susiwarn">${susiWarn(list)}</div>
+ <p class="meta">확인한 국가 일정 · 2028학년도 수시 원서접수 2027.09.20~23(대학별 3일 이상) · 수시 전형기간 2027.09.24~12.20 · 수능 2027.11.18. 대학별 고사·면접·논술 날짜는 대학이 모집요강에서 공개하며, NEXORA는 확인되지 않은 날짜를 넣지 않습니다.</p>
+ <h2>담은 카드 <i>${list.length}/${SUSI_MAX}</i></h2>
+ ${list.length?list.map(susiCard).join(""):""}
+ <h2>카드 담기</h2>
+ <div class="box" style="padding:14px"><div class="fg">
+ <label class="fl"><span>대학</span><input id="susi_u" list="susi_ul" value="${esc(pre)}" placeholder="예: 경희대학교" autocomplete="off"></label>
+ <label class="fl"><span>모집단위(학과)</span><input id="susi_d" list="susi_dl" placeholder="예: 경영학부" autocomplete="off"></label>
+ <label class="fl"><span>전형</span><select id="susi_t">${["교과","종합","논술","실기"].map(t=>`<option>${t}</option>`).join("")}</select></label>
+ <label class="fl"><span>전형 이름(선택)</span><input id="susi_n" placeholder="예: 지역균형전형"></label></div>
+ <label class="fl" style="margin-top:8px"><span>고사·면접·논술 일정(확인한 날짜만)</span><input id="susi_dt" placeholder="예: 2027-11-20, 2027-11-21 또는 11월 중순"></label>
+ <div><button class="btn" data-susiadd>카드 담기</button><button class="btn s" data-susiclr>카드 전체 빼기</button><button class="btn s" data-print>인쇄</button></div>
+ <p class="meta">대학 이름은 NEXORA 대학 목록에서 골라 주세요. 모집단위를 비워 두어도 됩니다. 같은 대학을 두 번 담으면 수시 6장 규칙에 맞지 않는다는 안내가 나옵니다.</p></div>
+ <datalist id="susi_ul">${dl.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+ <datalist id="susi_dl">${dlist.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+ <h2>담을 때 보는 기준</h2><ul class="pl">
+ <li><b>6장</b> · 수시는 원칙적으로 대학별 1회, 6개 대학까지 지원합니다. 특별전형·예체능 등 예외는 모집요강을 확인하세요.</li>
+ <li><b>상향·적정·안정</b> · 같은 대학·모집단위의 공개 입결(최근 학년도 70%컷 또는 최종등록자 평균)과 내신 평균을 비교한 참고값입니다. 반영 교과와 환산 방식이 다르면 결과가 달라집니다.</li>
+ <li><b>일정</b> · 고사·면접·논술 날짜를 넣으면 카드끼리, 그리고 수능일·수시 전형기간과 겹치는지 확인합니다. 날짜를 모르면 '11월 중순'처럼 시기만 넣어도 같은 달인지 봅니다.</li>
+ <li><b>자료</b> · 대학별 2028학년도 전형 일정은 2027년 상반기 모집요강에서 확정됩니다. NEXORA는 확인되지 않은 날짜를 추측해 채우지 않습니다.</li></ul>`;
+}
+/* ===== 자료 출처 · 저작권 (2026-12-02) ===== */
+function sourcesPage(){
+ const S=SRC||{},L=S.licenses||[],A=S.sources||[];
+ if(!A.length)return `<h1 style="margin-top:36px">자료 출처 · 저작권</h1><div class="notice">출처 정보를 불러오지 못했습니다. 잠시 뒤 새로고침하거나 <a href="mailto:nexora.help.kr@gmail.com">nexora.help.kr@gmail.com</a>으로 문의해 주세요.</div>`;
+ const lm={};(L||[]).forEach(x=>lm[x.id]=x);
+ const badge=l=>l==="kogl1"?`<span class="bd">공공누리 1유형</span>`:l==="kogl0"?`<span class="bd">공공누리 0유형</span>`:l==="check"?`<span class="bd w">이용 조건 확인 중</span>`:l==="link"?`<span class="bd o">링크만 연결</span>`:`<span class="bd o">${esc((lm[l]||{}).name||"확인 필요")}</span>`;
+ return `<h1 style="margin-top:36px">자료 출처 · 저작권</h1>
+ <p class="meta">기준일 ${esc((S._meta||{}).updated||UPD)}. NEXORA가 어떤 자료를 어디서 가져와 어떻게 쓰는지, 이용 조건과 표기 방법을 정리했습니다. 법률 자문이 아니며, 확인되지 않은 이용 조건을 추측해 적지 않습니다.</p>
+ <div class="notice"><b>원칙</b><br>① 원자료의 권리는 각 기관에 있습니다. ② NEXORA가 정리한 표·요약·화면은 NEXORA가 만들었습니다. ③ 이용 조건이 확인되지 않은 자료는 '확인 중'으로 표시하고, 권리자가 요청하면 즉시 고치거나 내립니다.</div>
+ <h2>출처별 정리 <i>${A.length}곳</i></h2>
+ <div class="cmpw cardify"><table class="cmp cardify"><thead><tr><th scope="col">출처</th><th scope="col">쓰는 자료</th><th scope="col">이용 방식</th><th scope="col">이용 조건</th><th scope="col">근거 · 표기</th></tr></thead><tbody>
+ ${A.map(s=>`<tr><td data-l="출처"><b>${esc(s.name)}</b>${s.org?`<br><span class="meta">${esc(s.org)}</span>`:""}<br><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">공식 페이지</a></td><td data-l="쓰는 자료">${esc(s.used||"")}</td><td data-l="이용 방식">${esc(s.how||"")}</td><td data-l="이용 조건">${badge(s.license)}${s.status?`<br><span class="meta">${esc(s.status)}</span>`:""}<br><span class="meta">${esc((lm[s.license]||{}).terms||"")}</span></td><td data-l="근거 · 표기"><span class="meta">${esc(s.evidence||"")}</span>${s.rightsUrl?`<br><a href="${esc(s.rightsUrl)}" target="_blank" rel="noopener noreferrer">권리자 안내</a>`:""}${s.note?`<br><span class="meta">${esc(s.note)}</span>`:""}</td></tr>`).join("")}
+ </tbody></table></div>
+ <h2>공공누리(공공저작물 자유이용허락표시) 유형</h2>
+ <div class="cmpw"><table class="cmp narrow"><thead><tr><th scope="col">유형</th><th scope="col">조건</th><th scope="col">NEXORA 이용</th></tr></thead><tbody>
+ ${(L||[]).filter(x=>/^kogl/.test(x.id)).map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.terms)}</td><td>${/^kogl[01]$/.test(x.id)?"출처를 표시하고 이용":"해당 자료는 쓰지 않음"}</td></tr>`).join("")}
+ </tbody></table></div>
+ <p class="meta">공공누리 유형과 출처 표시 방법은 <a href="https://www.kogl.or.kr" target="_blank" rel="noopener noreferrer">공공누리(kogl.or.kr)</a> 안내를 기준으로 적었습니다. 출처 표시에는 기관명과 홈페이지 주소, 자료가 작성된 연도를 함께 적습니다.</p>
+ <h2>대교협 어디가 · 전문대학포털 자료</h2>
+ <p>두 기관의 저작권 정책은 콘텐츠의 무단 변경·복제·배포를 금지하고, 수익을 얻는 이용은 사전 협의를 받도록 하고 있습니다. NEXORA는 공개 화면에서 확인한 전형·입결 수치를 <b>출처를 밝혀 참고용으로</b> 보여 주고 있으며, 이용 범위는 두 기관에 문의해 확인하는 중입니다. 협의 결과에 따라 표시 범위를 조정하고, 권리자가 요청하면 해당 자료를 바로 삭제하거나 표시를 멈춥니다. 정정·삭제 요청: <a href="mailto:nexora.help.kr@gmail.com">nexora.help.kr@gmail.com</a> (확인 후 10일 이내 답변).</p>
+ <h2>대학 이름 · 상표</h2>
+ <p>대학은 NEXORA가 직접 만든 이름 배지로 표시하며 외부 로고 이미지를 쓰지 않습니다. 대학 이름과 상표는 각 대학의 소유이고, NEXORA는 어느 대학과도 제휴·후원·보증 관계가 없습니다.</p>
+ <h2>정정 · 게재 중단 요청</h2>
+ <p>수치가 원자료와 다르거나 게재를 멈춰야 하는 자료가 있으면 알려 주세요. 확인 후 10일 이내에 고치거나 내리겠습니다. <a href="mailto:nexora.help.kr@gmail.com?subject=NEXORA%20%EC%9E%90%EB%A3%8C%20%EC%B6%9C%EC%B2%98%C2%B7%EC%A0%80%EC%9E%91%EA%B6%8C%20%EB%AC%B8%EC%9D%98">nexora.help.kr@gmail.com</a> · <a href="/terms.html#rights">이용약관 9. 자료 출처와 저작권</a></p>`;
+}
+
+/* 대학 상세: 설치학과 검색(부분·초성·유형)과 입결 표 함께 거르기 */
+function initUniSearch(){
+ const q=$("#udq");if(!q)return;
+ const wrap=$("#udlist"),msg=$("#udqmsg"),typ=$("#udt"),emp=$("#udempty");
+ if(!wrap)return;
+ const chips=[...wrap.querySelectorAll("[data-ud]")],rows=[...document.querySelectorAll("#app tr[data-dept]")];
+ const ty=n=>/학부|계열|군$/.test(n)?"학부·계열":/전공/.test(n)?"전공":/학과|과$/.test(n)?"학과":"기타";
+ const hit=(name,raw)=>{if(!raw)return true;const v=norm(raw);if(isCho(v))return cho(name).includes(v);return norm(name).includes(v)||cho(name).includes(v)};
+ const run=()=>{const raw=(q.value||"").trim(),t=typ?typ.value:"";let n=0,rn=0;
+  chips.forEach(c=>{const nm=c.getAttribute("data-ud")||c.textContent;const ok=(!t||ty(nm)===t)&&hit(nm,raw);c.classList.toggle("off",!ok);if(ok)n++});
+  if(raw||t){if(!wrap.classList.contains("open")){wrap.classList.add("open");wrap.dataset.auto="1"}}
+  else if(wrap.dataset.auto){wrap.classList.remove("open");delete wrap.dataset.auto}
+  rows.forEach(tr=>{const ok=!raw||hit(tr.getAttribute("data-dept")||"",raw);tr.classList.toggle("off",!ok);if(ok)rn++});
+  if(msg)msg.innerHTML=`<b>${n}</b> / ${chips.length}개 학과·모집단위${rows.length?` · 입결 표 ${rn}건 표시`:""}${raw?` · “${esc(raw)}”`:""}`;
+  if(emp)emp.hidden=!!n};
+ q.addEventListener("input",run);if(typ)typ.addEventListener("change",run);run();
+}
+/* 수시 6장: 담기 */
+function susiAdd(){
+ const g=id=>{const e=$("#"+id);return e?String(e.value||"").trim():""};
+ const u=g("susi_u"),d=g("susi_d"),t=g("susi_t")||"교과",n=g("susi_n"),dt=g("susi_dt");
+ if(!u){toast("대학 이름을 넣어 주세요");return}
+ if(!byN(u)){toast("NEXORA 대학 목록에 있는 이름으로 골라 주세요");return}
+ const list=susiRows();
+ if(list.length>=SUSI_MAX){toast("수시는 6장까지 담을 수 있습니다");return}
+ if(list.some(c=>c.u===u)){toast("이미 담은 대학입니다. 수시는 대학별 1회 지원이 원칙입니다");return}
+ list.push({id:susiId(),u,d,t,n,dt,g:""});susiSet(list);KEEP=true;route();toast("수시 카드에 담았습니다 ("+list.length+"/6)");
+}
+/* 수시 6장: 모집단위 추천 목록 */
+function initSusiForm(){
+ const u=$("#susi_u"),dl=$("#susi_dl");if(!u||!dl)return;
+ const fill=()=>{const L=UDL(String(u.value||"").trim());dl.innerHTML=L.map(x=>`<option value="${esc(x)}">`).join("")};
+ u.addEventListener("input",fill);u.addEventListener("change",fill);fill();
+}
+let _susiT=null;
+function susiRefresh(){const list=susiRows();const a=$("#susisum");if(a)a.innerHTML=susiSum(list);const b=$("#susiwarn");if(b)b.innerHTML=susiWarn(list)}
+const susiLater=()=>{clearTimeout(_susiT);_susiT=setTimeout(susiRefresh,350)};
 function chips(k,items,l){const a=pf()[k],LIM=8;return `<p class="lab" style="margin-top:18px">${l}</p><div class="ex" style="margin-top:0">${items.map((x,i)=>`<button class="chip ${a.includes(x)?"on":""}" data-pf="${k}:${esc(x)}" aria-pressed="${a.includes(x)}"${i>=LIM?" data-extra":""}>${esc(x)}</button>`).join("")}${items.length>LIM?`<button class="chip" data-chipmore="${items.length-LIM}">+${items.length-LIM}개 더</button>`:""}</div>`}
 function saved(){const sl=sv().map(byN).filter(Boolean),r=recsW();
  return `<h1 style="margin-top:36px">관심 대학 · 학과</h1><h2>관심 설정</h2>${chips("fi",FI,"관심 계열")}${chips("dp",D.filter(e=>e.t==="학과").map(e=>e.n),"관심 학과")}${chips("rg",RG,"희망 대학 지역")}${chips("jb",D.filter(e=>e.t==="직업").map(e=>e.n),"관심 직업")}${chips("ac",["공모전·대외활동","진로 체험","자기계발","장학금·지원"],"관심 활동")}${(()=>{const mine=pf().in||[],all=ACT(),l=(mine.length?all.filter(actMatch):all).slice(0,6);return `<h2><a href="#/act">맞춤 공모전 · 대외활동</a></h2><div class="kwrow" style="margin-bottom:10px"><span>관심 분야</span>${AF.map(x=>`<button class="chip ${mine.includes(x)?"on":""}" data-pf="in:${esc(x)}" aria-pressed="${mine.includes(x)}">${esc(x)}</button>`).join("")}</div>${l.map(actCard).join("")}<p class="meta"><a href="#/act">전체 ${all.length}건 보기</a> · 관심 분야를 고르면 이 화면과 홈 맨 위에 맞춤 활동이 먼저 나옵니다.</p>`})()}
@@ -1282,21 +1464,21 @@ function saved(){const sl=sv().map(byN).filter(Boolean),r=recsW();
 let FB={t:"오류"};
 function feedbackPage(){const recs=ls.get("fb",[])||[],types=[["오류","정보가 틀렸어요"],["누락","찾는 정보가 없어요"],["불편","화면이 불편해요"],["제안","이런 기능이 있으면 좋겠어요"]];
  return `<h1 style="margin-top:36px">오류 신고 · 의견</h1><p class="meta">보내는 내용은 운영자 메일(nexora.help.kr@gmail.com)로만 전달됩니다. 이름·성적·연락처는 적지 않아도 됩니다. 회신을 원할 때만 이메일을 적어 주세요.</p><div class="box"><p class="lab">어떤 문제인가요</p><div class="ex">${types.map(x=>`<button class="chip ${FB.t===x[0]?"on":""}" data-fbt="${x[0]}" aria-pressed="${FB.t===x[0]}">${x[1]}</button>`).join("")}</div><label class="fl"><span>화면 주소</span><input id="fb_url" value="${esc(location.href)}" readonly></label><label class="fl"><span>내용</span><textarea id="fb_body" rows="6" placeholder="예: OO대학교 2026학년도 70%컷이 2.4로 나오는데 입학처 공지와 달라요."></textarea></label><label class="fl"><span>회신 받을 이메일(선택)</span><input id="fb_mail" type="email" autocomplete="email" placeholder="비워 두어도 됩니다"></label><div><button class="btn" data-fbsend>메일로 보내기</button><button class="btn s" data-fbcopy>내용 복사</button></div><p class="meta">메일 앱이 열리지 않으면 '내용 복사'로 본문을 복사해 nexora.help.kr@gmail.com 으로 보내 주세요. 신고 내용은 서버에 저장하지 않습니다.</p></div><h2>최근 보낸 내용 <i>이 기기</i></h2>${recs.length?recs.map(r=>`<div class="res"><b>${esc(r.type)}</b> <span class="meta">${esc(String(r.at||"").slice(0,16).replace("T"," "))}</span><p class="meta">${esc(String(r.body||"").slice(0,160))}</p></div>`).join(""):`<div class="notice">보낸 기록이 없습니다. 보낸 내용은 이 기기의 브라우저에만 남습니다.</div>`}`}
-const NAV=[["홈","#/",""],["대학 피라미드","#/pyramid","pyramid"],["진학 분석","#/analysis","analysis"],["대학 찾기","#/t/"+enc("대학"),"대학"],["학과 탐색","#/t/"+enc("학과"),"학과"],["대학 비교","#/compare","compare"],["학생부 분석","#/record","record"],["내신 분석","#/grades","grades"],["진학 로드맵","#/roadmap","roadmap"],["입시 정보","#/admission","admission"],["공모전·활동","#/act","act"],["미커 학과","#/media","media"],["관심 대학","#/saved","saved"]];
+const NAV=[["홈","#/",""],["대학 피라미드","#/pyramid","pyramid"],["진학 분석","#/analysis","analysis"],["수시 6장","#/susi","susi"],["대학 찾기","#/t/"+enc("대학"),"대학"],["학과 탐색","#/t/"+enc("학과"),"학과"],["대학 비교","#/compare","compare"],["학생부 분석","#/record","record"],["내신 분석","#/grades","grades"],["진학 로드맵","#/roadmap","roadmap"],["입시 정보","#/admission","admission"],["공모전·활동","#/act","act"],["미커 학과","#/media","media"],["관심 대학","#/saved","saved"]];
 const LOGO=`<a class="logo" href="#/" aria-label="NEXORA 홈"><svg width="24" height="24" viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="4" fill="#0e2354"/><path d="M6 16V6l10 10V6" fill="none" stroke="#fff" stroke-width="2"/></svg><span class="wm">NEXORA</span><small class="tg">더 넓게, 더 깊게.</small></a>`;
-const FT=`<div class="fi"><div><b class="wm">NEXORA</b><br>더 넓게, 더 깊게.<br><br>학과 · 대학 · 직업 · 활동 정보 통합 검색</div><div><p class="lab">탐색</p><div class="kwrow" style="margin:0;flex-direction:column;gap:6px">${CATS.map(c=>`<a href="${c[3]}">${c[1]}</a>`).join("")}<a href="#/act">공모전·대외활동</a><a href="#/media">미커 개설 대학</a><a href="#/compare">비교</a><a href="#/f/예체능/">예체능 계열</a><a href="#/grade">5등급제·9등급제 안내</a><a href="#/saved">마이페이지</a><a href="#/about">서비스 안내</a><a href="#/feedback">오류 신고·의견</a><a href="/university/">대학 전체 목록</a><a href="/department/">학과 전체 목록</a><a href="privacy.html">개인정보 처리방침</a><a href="terms.html">이용약관</a></div></div><div><p class="lab">공식 사이트</p><div class="kwrow" style="margin:0;flex-direction:column;gap:6px"><a href="https://www.career.go.kr" target="_blank" rel="noopener noreferrer">커리어넷</a><a href="https://www.adiga.kr" target="_blank" rel="noopener noreferrer">어디가</a><a href="https://www.academyinfo.go.kr" target="_blank" rel="noopener noreferrer">대학알리미</a><a href="https://www.kosaf.go.kr" target="_blank" rel="noopener noreferrer">한국장학재단</a></div></div><div>공식 출처 우선 표시. 참고 요약과 비공식 출처는 별도 표시.<br>모든 대학 표시는 NEXORA가 직접 만든 이름 배지를 쓰며 외부 대학 로고 이미지를 사용하지 않습니다. 대학 이름·상표는 각 대학 소유이며 제휴 관계 없음.<br>정보 출처 · 대교협 어디가 · 대학알리미 · 한국전문대학교육협의회 · 커리어넷 · 공공데이터포털 · 교육부·한국교육과정평가원<br>정보 기준일 ${UPD}<br>로그인하지 않으면 저장 정보는 이 기기에만 보관<br>광고·후원 없이 운영 · <a href="#/about">운영·후원·제휴 안내</a> · <a href="terms.html#rights">자료 출처·저작권</a><br>운영자 문의 <a href="mailto:nexora.help.kr@gmail.com">nexora.help.kr@gmail.com</a></div></div>`;
+const FT=`<div class="fi"><div><b class="wm">NEXORA</b><br>더 넓게, 더 깊게.<br><br>학과 · 대학 · 직업 · 활동 정보 통합 검색</div><div><p class="lab">탐색</p><div class="kwrow" style="margin:0;flex-direction:column;gap:6px">${CATS.map(c=>`<a href="${c[3]}">${c[1]}</a>`).join("")}<a href="#/act">공모전·대외활동</a><a href="#/media">미커 개설 대학</a><a href="#/compare">비교</a><a href="#/f/예체능/">예체능 계열</a><a href="#/grade">5등급제·9등급제 안내</a><a href="#/saved">마이페이지</a><a href="#/about">서비스 안내</a><a href="#/feedback">오류 신고·의견</a><a href="/university/">대학 전체 목록</a><a href="/department/">학과 전체 목록</a><a href="privacy.html">개인정보 처리방침</a><a href="terms.html">이용약관</a></div></div><div><p class="lab">공식 사이트</p><div class="kwrow" style="margin:0;flex-direction:column;gap:6px"><a href="https://www.career.go.kr" target="_blank" rel="noopener noreferrer">커리어넷</a><a href="https://www.adiga.kr" target="_blank" rel="noopener noreferrer">어디가</a><a href="https://www.academyinfo.go.kr" target="_blank" rel="noopener noreferrer">대학알리미</a><a href="https://www.kosaf.go.kr" target="_blank" rel="noopener noreferrer">한국장학재단</a></div></div><div>공식 출처 우선 표시. 참고 요약과 비공식 출처는 별도 표시.<br>모든 대학 표시는 NEXORA가 직접 만든 이름 배지를 쓰며 외부 대학 로고 이미지를 사용하지 않습니다. 대학 이름·상표는 각 대학 소유이며 제휴 관계 없음.<br>정보 출처 · 대교협 어디가 · 대학알리미 · 한국전문대학교육협의회 · 커리어넷 · 공공데이터포털 · 교육부·한국교육과정평가원<br>정보 기준일 ${UPD}<br>로그인하지 않으면 저장 정보는 이 기기에만 보관<br>광고·후원 없이 운영 · <a href="#/about">운영·후원·제휴 안내</a> · <a href="#/sources">출처별 이용 조건</a> · <a href="terms.html#rights">자료 출처·저작권</a><br>운영자 문의 <a href="mailto:nexora.help.kr@gmail.com">nexora.help.kr@gmail.com</a></div></div>`;
 function buildToc(){const t=$("#toc");if(!t||!document.querySelectorAll)return;const hs=[...document.querySelectorAll("#app .dm h2")];t.innerHTML=`<p>목차</p>`+hs.map((h,i)=>{h.id="h"+i;return `<button data-sc="h${i}">${esc(h.childNodes[0].textContent.trim())}</button>`}).join("")}
 function parts(){return location.hash.slice(1).split("/").map(x=>{try{return decodeURIComponent(x)}catch(e){return x}})}
-const PAGES=new Set(["grade","act","media","a","","s","t","g","f","compare","login","account","admin","dev","notice","privacy","terms","pyramid","grp","dr","analysis","profile","sim","record","roadmap","admission","glossary","data","about","i","d","saved","feedback","grades","teacher"]);
+const PAGES=new Set(["susi","sources","grade","act","media","a","","s","t","g","f","compare","login","account","admin","dev","notice","privacy","terms","pyramid","grp","dr","analysis","profile","sim","record","roadmap","admission","glossary","data","about","i","d","saved","feedback","grades","teacher"]);
 const notFound=()=>`<div class="empty" style="margin-top:56px"><h1 style="font-size:22px;margin:0 0 6px">페이지를 찾을 수 없습니다</h1><p class="meta" style="margin:8px 0 14px">주소가 바뀌었거나 없는 화면입니다.</p><a class="btn" href="#/">홈으로</a><a class="btn s" href="#/t/${enc("대학")}">대학 찾기</a><a class="btn s" href="#/t/${enc("학과")}">학과 탐색</a></div>`;
-const LOADV=new Set(["d","analysis","sim","roadmap","admission","pyramid","grp","dr","data","compare","record","grades"]);
+const LOADV=new Set(["susi","sources","d","analysis","sim","roadmap","admission","pyramid","grp","dr","data","compare","record","grades"]);
 const loadingPage=()=>`<div class="empty" style="margin-top:56px" aria-busy="true"><p>자료를 불러오는 중입니다.</p><p class="meta">대학 설치학과와 입결 자료를 받아 오고 있습니다.</p></div>`;
 function view(p){const v=p[1]||"";
  if(!PAGES.has(v))return notFound();
  if(!DATAOK&&LOADV.has(v))return loadingPage();
  if(v==="act")return actPage(p[2]||"");if(v==="media")return mediaPage(p[2]||"");if(v==="s")return results(p[2]||"",p[3]||"");if(v==="t")return results("",p[2]||"");
  if(v==="g")return results("",p[3]||"",p[2]);if(v==="f")return results("",p[3]||"","",p[2]);
- if(v==="compare")return compare();if(v==="login")return loginPage();if(v==="account")return accountPage();if(v==="dev"||v==="admin")return devPage();if(v==="notice")return noticePage();if(v==="privacy")return redir("/privacy.html","개인정보 처리방침");if(v==="terms")return redir("/terms.html","이용약관");if(v==="pyramid")return pyramidPage();if(v==="grp")return grpPage(p[2]||"");if(v==="dr")return drPage(p[2]||"");if(v==="analysis")return analysis();if(v==="grades")return gradesPage();if(v==="teacher")return teacherPage();if(v==="profile")return profile();if(v==="sim")return simPage();if(v==="record")return recordPage();if(v==="roadmap")return roadmap();if(v==="admission"||v==="glossary")return admission();if(v==="data")return dataPage();if(v==="about")return about();if(v==="feedback")return feedbackPage();if(v==="grade")return gradePage();if(v==="i"){const it=INT.find(x=>x[0]===p[2]);return it?results(it[1],p[3]||"","","",it[0]+" 관련 학과·직업"):home()}if(v==="d")return detail(p[2]||"");if(v==="saved")return saved();return home()}
+ if(v==="compare")return compare();if(v==="susi")return susiPage(p[2]||"");if(v==="sources")return sourcesPage();if(v==="login")return loginPage();if(v==="account")return accountPage();if(v==="dev"||v==="admin")return devPage();if(v==="notice")return noticePage();if(v==="privacy")return redir("/privacy.html","개인정보 처리방침");if(v==="terms")return redir("/terms.html","이용약관");if(v==="pyramid")return pyramidPage();if(v==="grp")return grpPage(p[2]||"");if(v==="dr")return drPage(p[2]||"");if(v==="analysis")return analysis();if(v==="grades")return gradesPage();if(v==="teacher")return teacherPage();if(v==="profile")return profile();if(v==="sim")return simPage();if(v==="record")return recordPage();if(v==="roadmap")return roadmap();if(v==="admission"||v==="glossary")return admission();if(v==="data")return dataPage();if(v==="about")return about();if(v==="feedback")return feedbackPage();if(v==="grade")return gradePage();if(v==="i"){const it=INT.find(x=>x[0]===p[2]);return it?results(it[1],p[3]||"","","",it[0]+" 관련 학과·직업"):home()}if(v==="d")return detail(p[2]||"");if(v==="saved")return saved();return home()}
 function route(){
  const app=$("#app"),p=parts(),v=p[1]||"";
  $("#nav").innerHTML=LOGO+NAV.map(m=>`<a class="m ${(m[2]===""&&!v)||v===m[2]||(v==="t"&&p[2]===m[2])||((v==="profile"||v==="sim")&&m[2]==="analysis")||((v==="data"||v==="glossary")&&m[2]==="admission")||((v==="grp"||v==="dr")&&m[2]==="pyramid")||(v==="act"&&m[2]==="act")?"on":""}" href="${m[1]}">${m[2]==="compare"&&cn()?`비교 (${cn()})`:m[0]}</a>`).join("");
@@ -1308,7 +1490,7 @@ function route(){
  $("#mp").innerHTML=`<div class="inner">${NAV.map(m=>`<a class="${_mo(m)?"on":""}" href="${m[1]}">${m[0]}</a>`).join("")}</div>`;
  $("#mp").classList.remove("on");const _mb=$("#mnavb");if(_mb)_mb.setAttribute("aria-expanded","false");
  if(!KEEP&&!document.getElementById("ssrhero"))app.innerHTML=`<div style="padding-top:36px" aria-busy="true"><div class="sk" style="width:40%"></div><div class="sk"></div><div class="sk" style="width:80%"></div></div>`;$("#ft").innerHTML=FT+pwaBox();
- setTimeout(()=>{try{app.innerHTML=view(p);[...app.querySelectorAll("table thead th")].forEach(th=>{if(!th.getAttribute("scope"))th.setAttribute("scope","col")});if($("#sq"))initSearch();buildToc();if(KEEP)KEEP=false;else window.scrollTo(0,0);const nm=!PAGES.has(v)?"페이지를 찾을 수 없습니다":{s:p[2],g:p[2],f:p[2]&&p[2]+" 계열",d:p[2],t:p[2],saved:"관심 대학·학과",about:"서비스 안내",grade:"등급제 안내",compare:"대학 비교",i:p[2],analysis:"나의 진학 분석",feedback:"오류 신고·의견",pyramid:"대학 피라미드",login:"로그인",account:"내 계정",dev:"개발자 콘솔",admin:"개발자 콘솔",notice:"공지",privacy:"개인정보 처리방침",terms:"이용약관",grp:"대학군 비교",dr:"학과별 입결",profile:"진학 프로필",sim:"내신 시뮬레이션",record:"학생부 분석",roadmap:"진학 로드맵",admission:"입시 정보",act:"공모전·대외활동",media:"미디어커뮤니케이션",data:"데이터 관리",glossary:"입시 용어",grades:"내신 분석",teacher:"교사용 내신 관리"}[v];document.title=nm?nm+" · NEXORA":"NEXORA · 대입 입결·교과·면접·진학 분석";const _lv=$("#srlive");if(_lv)_lv.textContent=(nm||"NEXORA")+" 화면으로 이동했습니다"}catch(err){app.innerHTML=`<div class="empty" style="margin-top:32px">오류 발생 <button class="btn s" data-retry>다시 시도</button> <a href="#/">홈</a></div>`;console.error(err)}},60);
+ setTimeout(()=>{try{app.innerHTML=view(p);[...app.querySelectorAll("table thead th")].forEach(th=>{if(!th.getAttribute("scope"))th.setAttribute("scope","col")});if($("#sq"))initSearch();initUniSearch();initSusiForm();buildToc();if(KEEP)KEEP=false;else window.scrollTo(0,0);const nm=!PAGES.has(v)?"페이지를 찾을 수 없습니다":{s:p[2],g:p[2],f:p[2]&&p[2]+" 계열",d:p[2],t:p[2],saved:"관심 대학·학과",susi:"수시 6장 설계",sources:"자료 출처·저작권",about:"서비스 안내",grade:"등급제 안내",compare:"대학 비교",i:p[2],analysis:"나의 진학 분석",feedback:"오류 신고·의견",pyramid:"대학 피라미드",login:"로그인",account:"내 계정",dev:"개발자 콘솔",admin:"개발자 콘솔",notice:"공지",privacy:"개인정보 처리방침",terms:"이용약관",grp:"대학군 비교",dr:"학과별 입결",profile:"진학 프로필",sim:"내신 시뮬레이션",record:"학생부 분석",roadmap:"진학 로드맵",admission:"입시 정보",act:"공모전·대외활동",media:"미디어커뮤니케이션",data:"데이터 관리",glossary:"입시 용어",grades:"내신 분석",teacher:"교사용 내신 관리"}[v];document.title=nm?nm+" · NEXORA":"NEXORA · 대입 입결·교과·면접·진학 분석";const _lv=$("#srlive");if(_lv)_lv.textContent=(nm||"NEXORA")+" 화면으로 이동했습니다"}catch(err){app.innerHTML=`<div class="empty" style="margin-top:32px">오류 발생 <button class="btn s" data-retry>다시 시도</button> <a href="#/">홈</a></div>`;console.error(err)}},60);
 }
 const csvCell=v=>{let s=v==null?"":String(v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;s=s.replace(/"/g,'""');return '"'+s+'"'};
 const csvUnq=s=>String(s==null?"":s).trim().replace(/^"(.*)"$/,"$1").replace(/^'+/, "");
@@ -1327,6 +1509,10 @@ function initSearch(){
 document.addEventListener("click",e=>{const t=e.target;
  if(t.closest("#mnavb")){const mp=$("#mp"),b=t.closest("#mnavb"),on=!mp.classList.contains("on");mp.classList.toggle("on",on);b.setAttribute("aria-expanded",on?"true":"false");return}
  const cm2=t.closest("[data-chipmore]");if(cm2){const ex=cm2.closest(".ex"),open=ex.classList.toggle("open");cm2.textContent=open?"접기":"+"+cm2.dataset.chipmore+"개 더";return}
+ if(t.closest("[data-susiadd]")){susiAdd();return}
+ const sdel=t.closest("[data-susidel]");if(sdel){susiSet(susiRows().filter(c=>c.id!==sdel.dataset.susidel));KEEP=true;route();toast("카드를 뺐습니다");return}
+ const sg2=t.closest("[data-susig]");if(sg2){const [sid,k]=sg2.dataset.susig.split(":");susiSet(susiRows().map(c=>c.id===sid?Object.assign({},c,{g:k}):c));KEEP=true;route();return}
+ if(t.closest("[data-susiclr]")){if(!susiRows().length){toast("담은 카드가 없습니다");return}if(confirm("수시 카드를 모두 뺄까요? 이 기기에서 지워집니다.")){susiSet([]);KEEP=true;route();toast("카드를 모두 뺐습니다")}return}
  if(t.closest("[data-skip]")){e.preventDefault();$("#app").focus();return}
  if(t.closest("#up")){window.scrollTo({top:0});return}
  if(t.closest("[data-more]")){F.n+=20;KEEP=true;route();return}
@@ -1524,7 +1710,7 @@ function tsCard(e){const t=tsOf(e.n);if(!t)return "";
  const j=t.j?`<div class="tcard"><p class="tl">학생부종합</p><dl>${tsRow(t.j)}</dl></div>`:"";
  if(!g&&!j)return "";
  const jn=j?"":(t.g?` 이 대학의 학생부종합(면접·평가) 요약은 아직 정리하지 않았습니다.`:"");
- return `<h2 id="tsum">전형 요약 <i>2027학년도 기준</i></h2><div class="tgrid${(!g||!j)?" one":""}">${g}${j}</div><p class="meta">출처 · ${esc(tsSrc)} (확인일 2026-12-01).${jn} 전형은 매년 바뀌므로 지원 전 모집요강으로 다시 확인하세요.</p>`}
+ return `<h2 id="tsum">전형 요약 <i>2027학년도 기준</i></h2><div class="tgrid${(!g||!j)?" one":""}">${g}${j}</div><p class="meta">출처 · ${esc(tsSrc)} (확인일 2026-12-01) · <a href="#/sources">이용 조건</a>.${jn} 전형은 매년 바뀌므로 지원 전 모집요강으로 다시 확인하세요.</p>`}
 const VC={"상향":"u","적정":"p","안정":"g","보류":"x","종합":"s"};
 function admCard(r,j){const rg=URG(r.univ),u=byN(r.univ),old=!r.ex&&r.date&&dday(r.date,TODAY)>365,hp=deptHit(r),ud=udAll()[r.univ];
  const fit=[hp===true?"희망 학과와 일치":hp===false?"희망 학과와 다른 학과":"희망 학과 미설정",rg&&pf().rg.includes(rg)?"희망 지역("+rg+")":"",ud&&(ud.talent||[]).length?"공식 인재상 연계(학생부 분석)":""].filter(Boolean).join(" · ");
@@ -1534,7 +1720,7 @@ function admCard(r,j){const rg=URG(r.univ),u=byN(r.univ),old=!r.ex&&r.date&&dday
  <div class="meta">${[r.quota?"모집 "+esc(r.quota):"",r.comp?"경쟁률 "+esc(r.comp):"",r.fill?"충원 "+esc(r.fill):"",r.c50!=null?"50%컷 "+f2(r.c50):"",r.c70!=null?"70%컷 "+f2(r.c70):"",r.avg!=null?"평균 "+f2(r.avg):"",r.scale+"등급제"].filter(Boolean).join(" · ")}${r.basis||r.min||r.iv||r.qual||r.doc||tsMin(r)||tsIv(r)?`<br>${[r.basis?"반영 "+esc(r.basis):"",tsMin(r)?"수능최저 "+esc(tsMin(r)):"",tsIv(r)?"면접 "+esc(tsIv(r)):"",r.qual?"자격 "+esc(r.qual):"",r.doc?"제출서류 "+esc(r.doc):""].filter(Boolean).join(" · ")}`:""}<br>${kindB(r)}${r.base2?" · 지표 "+esc(r.base2):""} · 출처 ${srcLbl(r)} · 확인일 ${esc(r.date)}</div></div>`}
 function pSummary(p,S){return `<div class="facts"><div><small>학년 · 교육과정 · 등급제</small>${p.yr?"고"+p.yr:"학년 미입력"} · ${p.cur?p.cur+" 개정":"교육과정 미입력"} · ${p.sc?p.sc+"등급제":"등급제 미선택"}</div><div><small>전체 내신 평균 (${S.n}개 학기)</small>${f2(S.all)}</div><div><small>주요 교과 평균 (국·수·영·사·과)</small>${S.main==null?"5개 교과 입력 시 계산":f2(S.main)}</div></div>`}
 function analysis(){const p=prof(),S=stats(p),g=gaps(p,S),A=adm(),mg=+ls.get("mg",0.3)||0.3,dps=pf().dp;
- let h=`<h1 style="margin-top:36px">나의 진학 분석</h1><div>${ext("#/profile","프로필 입력·수정","btn").replace(' target="_blank" rel="noopener noreferrer"',"")}<a class="btn s" href="#/sim">내신 시뮬레이션</a><a class="btn s" href="#/record">학생부 분석</a><a class="btn s" href="#/roadmap">진학 로드맵</a></div>`;
+ let h=`<h1 style="margin-top:36px">나의 진학 분석</h1><div>${ext("#/profile","프로필 입력·수정","btn").replace(' target="_blank" rel="noopener noreferrer"',"")}<a class="btn s" href="#/sim">내신 시뮬레이션</a><a class="btn s" href="#/record">학생부 분석</a><a class="btn s" href="#/roadmap">진학 로드맵</a><a class="btn s" href="#/susi">수시 6장 설계</a></div>`;
  h+=pSummary(p,S);
  h+=`<div class="notice"><b>등급제</b> · ${p.sc?esc(p.sc)+"등급제로 입력됨":"등급제 미선택(<a href=\"#/profile\">프로필</a>에서 선택)"} · ${S.moN?`모의고사 ${S.moN}과목 입력(${MOA.filter(k=>S.mo[k]!=null).map(k=>k+" "+S.mo[k]+"등급").join(" · ")})`:"모의고사 성적 미입력(<a href=\"#/profile\">입력</a>)"} · <a href="#/grade">5등급제·9등급제 기준</a> · <button class="btn s" data-resetscore>성적 초기화</button></div>`;
  if(SPERT)h+=`<div class="warn"><b>예시 성적(가상 값)으로 보고 있습니다.</b> 실제 성적은 <a href="#/profile">프로필</a>에서 입력하세요. <button class="btn s" data-spertx>예시 지우기</button></div>`;
@@ -1809,7 +1995,7 @@ function roadmap(){const p=prof(),S=stats(p),y=+p.yr||0,dps=pf().dp,dp=dps[0],d=
  ["r9","원서 접수 전 확인",y===3?"2027학년도 일정: 수능 2026.11.19, 성적 통지 2026.12.11, 정시 원서접수 2027.01.04~07. 일정은 변경될 수 있어 공식 공고 확인. 지원 자격과 제출서류는 모집요강 확인.":(y===2?"2028학년도 일정이 확정되었습니다: 수능 2027.11.18., 수시 원서접수 2027.9.20.~23., 정시 원서접수 2028.1.3.~6., 정시 합격자 발표 2028.2.10.":"해당 학년도 일정은 발표 후 확인. 입시 정보 메뉴에 학년도별 일정을 정리해 두었습니다.")]];
  const pri={1:["r1","r2"],2:["r1","r3"],3:["r3","r9"]}[y]||[];
  const done=st.filter(x=>ck[x[0]]).length;
- return `<h1 style="margin-top:36px">진학 로드맵</h1>${y?"":`<div class="warn">현재 학년 미입력 · 학년에 맞춰 우선 단계가 달라짐. <a href="#/profile">프로필 입력</a></div>`}<p class="meta">진행 ${done}/${st.length}</p><div class="pgb"><i style="width:${done/st.length*100}%"></i></div>
+ return `<h1 style="margin-top:36px">진학 로드맵</h1>${y?"":`<div class="warn">현재 학년 미입력 · 학년에 맞춰 우선 단계가 달라짐. <a href="#/profile">프로필 입력</a></div>`}<p class="meta">진행 ${done}/${st.length} · <a href="#/susi">수시 6장 설계</a> · <a href="#/compare">대학 비교</a></p><div class="pgb"><i style="width:${done/st.length*100}%"></i></div>
  ${st.map(x=>`<label class="ck"><input type="checkbox" data-rm="${x[0]}" ${ck[x[0]]?"checked":""}><span><b>${x[1]}</b>${pri.includes(x[0])?` <span class="stt s">지금 우선</span>`:""}<small>${esc(x[2])}</small></span></label>`).join("")}
  <p class="note">입력한 프로필과 입결 데이터 기준의 참고 안내. 개인 상담과 공식 모집요강을 함께 확인.</p>`}
 const GL=[["70% 컷","최종 등록자 성적을 좋은 순서로 세웠을 때 70% 지점의 성적. 산출 기준(등록자·합격자)은 대학마다 다르므로 공시 기준 확인."],["50% 컷","같은 방식으로 50% 지점의 성적. 평균과 다를 수 있음."],["경쟁률","지원자 수를 모집인원으로 나눈 값."],["충원 합격","합격자가 등록하지 않아 생긴 빈자리를 예비 순위 순서로 채우는 추가 합격."],["수능 최저학력기준","수시 전형에서 정한 수능 성적 최소 조건. 충족하지 못하면 다른 평가가 좋아도 불합격."],["학생부교과전형","학생부의 교과 성적 중심 평가. 반영 교과와 학년, 산출 방식은 대학마다 다름."],["학생부종합전형","교과 성적과 함께 학업·진로·공동체 역량, 활동 기록을 서류와 면접으로 종합 평가."],["교과 환산점수","대학이 자체 기준으로 교과 성적을 점수화한 값."],["반영 교과","교과 성적 계산에 포함하는 과목군. 예: 국영수사과, 전 교과."],["5등급제·9등급제","내신 등급 체계. 2015 개정은 보통 9등급, 2022 개정은 일반선택과목 기준 5등급. 서로 단순 환산하지 않음."],["성취도(A~E)","성취평가제에서 과목별 성취 수준. 진로선택과목에 주로 사용."],["진로선택과목","학생의 진로와 적성에 맞춰 선택하는 과목. 성취도로 평가."],["수시·정시","수시는 학생부·논술·실기 등 중심, 정시는 수능 중심 선발."],["모집인원","전형별로 선발하는 인원."]];
@@ -1833,7 +2019,19 @@ function parseAdm(txt,ex){const L=txt.split(/\r?\n/).filter(l=>l.trim()),out=[],
   out.push({year,univ,dept,track,quota,comp,fill,scale:sc,c50:num(c50),c70:num(c70),avg:num(avg),basis,min,iv,qual,doc,src,date,base2,kind,conv,type:/종합/.test(track)?"종합":/교과/.test(track)?"교과":"기타",ex:ex?1:0})});return{out,er}}
 const admSum=(e,dp)=>{const all=adm().filter(x=>x.univ===e.n&&(!dp||x.dept.includes(stem(dp))));const r=all.slice().sort((a,b)=>yrNum(b.year)-yrNum(a.year)).slice(0,3);
  return r.length?r.map(x=>`${esc(x.year)} ${esc(x.dept)} ${esc(x.track)} · 모집 ${V(x.quota)} · 70%컷 ${x.c70==null?"–":f2(x.c70)}${x.ex?" · 가상 예시":""}`).join("<br>")+(all.length>r.length?`<br><span class="meta">외 ${all.length-r.length}건은 대학 상세에서</span>`:""):"공식 자료 확인 필요"};
-const UROWS=()=>{const dp=pf().dp[0],uu=e=>udAll()[e.n]||{};return [["지역",e=>e.rg],["유형",e=>e.kd],["공식 슬로건",e=>uu(e).slogan?esc(uu(e).slogan):"공식 자료 확인 필요"],["공식 인재상",e=>(uu(e).talent||[]).length?esc(uu(e).talent.map(t=>t.name).join(", ")):"공식 자료 확인 필요"],["교육 철학·핵심 가치",e=>uu(e).philosophy?esc(uu(e).philosophy):"공식 자료 확인 필요"],[(dp||"희망 학과")+"와 인재상 키워드 겹침",e=>{if(!dp)return "희망 학과 미설정";const t=(uu(e).talent||[]).flatMap(x=>x.kw||[]);if(!t.length)return "인재상 키워드 정보 없음";const k=dkw(dp),o=t.filter(x=>k.some(y=>y.includes(x)||x.includes(y)));return o.length?esc([...new Set(o)].join(", ")):"겹치는 키워드 없음"}],[(dp||"희망 학과")+" 입결·전형",e=>admSum(e,dp)],["입학처",e=>ext(gs(e.n+" 입학처"),"입학처 검색","chip")],["장학금",e=>ext(gs(e.n+" 장학금"),"장학금 검색","chip")],["학과 개설 확인",e=>ext(gs(e.n+" "+(dp||"학과 안내")),(dp||"학과 안내")+" 확인","chip")],["정보공시",e=>ext(e.u,"대학알리미","chip")]]};
+const TSROWS=()=>{const T=n=>tsOf(n)||{},G=n=>T(n).g||{},J=n=>T(n).j||{};
+ const mmTag=m=>m==="있음"?'<span class="tmin y">있음</span>':m==="없음"?'<span class="tmin n">없음</span>':m==="일부 모집단위"?'<span class="tmin u">일부 모집단위</span>':'<span class="tmin u">모집요강 확인</span>';
+ const min=v=>{const m=v.mm===1?"있음":v.mm===0?"없음":v.mm===2?"일부 모집단위":"모집요강 확인";return mmTag(m)+(v.m?` ${esc(nMin(v.m)||v.m)}`:"")};
+ const way=v=>`${v.n?`<b>${esc(v.n)}</b><br>`:""}${esc(v.w||"전형 방법은 모집요강 확인")}`;
+ const iv=v=>v&&v.i?nIv(v.i):"";
+ return [["교과 전형",e=>{const t=T(e.n),g=G(e.n);return(g.n||g.w)?way(g):(t.g0?esc(t.g0):"모집요강 확인")}],
+ ["교과 수능최저",e=>{const g=G(e.n);return(g.n||g.w||g.m)?min(g):(T(e.n).g0?"해당 없음(교과전형 미운영)":"모집요강 확인")}],
+ ["종합 전형",e=>{const j=J(e.n);return(j.n||j.w)?way(j):"모집요강 확인"}],
+ ["종합 수능최저",e=>{const j=J(e.n);return(j.n||j.w||j.m)?min(j):"모집요강 확인"}],
+ ["면접",e=>{const a=iv(G(e.n)),b=iv(J(e.n)),p=[];if(a)p.push("교과 "+a);if(b)p.push("종합 "+b);return p.length?esc(p.join(" · ")):"모집요강 확인"}],
+ ["반영교과 · 진로선택",e=>{const a=G(e.n).b,b=J(e.n).b,p=[];if(a)p.push("교과 "+a);if(b)p.push("종합 "+b);return p.length?esc(p.join(" · ")):"모집요강 확인"}],
+ ["평가요소",e=>{const a=G(e.n).e,b=J(e.n).e,p=[];if(a)p.push("교과 "+a);if(b)p.push("종합 "+b);return p.length?esc(p.join(" · ")):"모집요강 확인"}]]};
+const UROWS=()=>{const dp=pf().dp[0],uu=e=>udAll()[e.n]||{};return [["지역",e=>e.rg],["유형",e=>e.kd],["공식 슬로건",e=>uu(e).slogan?esc(uu(e).slogan):"공식 자료 확인 필요"],["공식 인재상",e=>(uu(e).talent||[]).length?esc(uu(e).talent.map(t=>t.name).join(", ")):"공식 자료 확인 필요"],["교육 철학·핵심 가치",e=>uu(e).philosophy?esc(uu(e).philosophy):"공식 자료 확인 필요"],[(dp||"희망 학과")+"와 인재상 키워드 겹침",e=>{if(!dp)return "희망 학과 미설정";const t=(uu(e).talent||[]).flatMap(x=>x.kw||[]);if(!t.length)return "인재상 키워드 정보 없음";const k=dkw(dp),o=t.filter(x=>k.some(y=>y.includes(x)||x.includes(y)));return o.length?esc([...new Set(o)].join(", ")):"겹치는 키워드 없음"}],[(dp||"희망 학과")+" 입결·전형",e=>admSum(e,dp)],...TSROWS(),["입학처",e=>ext(gs(e.n+" 입학처"),"입학처 검색","chip")],["장학금",e=>ext(gs(e.n+" 장학금"),"장학금 검색","chip")],["학과 개설 확인",e=>ext(gs(e.n+" "+(dp||"학과 안내")),(dp||"학과 안내")+" 확인","chip")],["정보공시",e=>ext(e.u,"대학알리미","chip")]]};
 function dash(){const p=prof(),S=stats(p);if(!(S.n||S.main!=null||pf().dp.length))return "";
  const A=adm(),mg=+ls.get("mg",0.3)||0.3,res=A.filter(r=>deptHit(r)!==false).map(r=>judge(r,p,S,mg).k),c=k=>res.filter(x=>x===k).length,rm=ls.get("rm",{}),rr=Object.values(rm).filter(Boolean).length,u=sv().map(byN).filter(x=>x&&x.t==="대학"),nx=D.filter(e=>e.t==="일정"&&stat(e).c!=="x").sort((a,b)=>a.ds.localeCompare(b.ds))[0],rc=recsW().slice(0,3);
  return `<section class="sec" style="margin-top:36px"><div class="sh2"><h2>나의 진학 현황</h2><small>이 기기에만 저장</small></div><div class="dash">
@@ -1846,6 +2044,7 @@ function dash(){const p=prof(),S=stats(p);if(!(S.n||S.main!=null||pf().dp.length
 /* 이벤트 */
 document.addEventListener("input",e=>{const t=e.target;
  if(t.dataset.fld!==undefined){setp(t.dataset.fld,t.value);return}
+ if(t.dataset.susif){const [sid,k]=t.dataset.susif.split(":");susiSet(susiRows().map(c=>c.id===sid?Object.assign({},c,{[k]:t.value}):c));susiLater();return}
  if(t.dataset.rec!==undefined){RECMEM[t.dataset.rec]=t.value;if(ls.get("recsave",false))ls.set("rec",RECMEM)}});
 document.addEventListener("change",e=>{const t=e.target;
  if(t.dataset.fld==="cur"||t.dataset.fld==="sc"){KEEP=true;route();return}
@@ -1964,7 +2163,7 @@ function utabs(e){const A=adm().filter(r=>r.univ===e.n),sc=US||prof().sc||"9",ud
  if(!rows.length)h+=`<div class="notice"><b>${sc}등급제 ${isK?"교과":"종합"}전형 입결 자료가 없습니다.</b><br>${sc==="5"?"5등급제 내신은 2022 개정 교육과정이 적용되는 2028학년도 대입부터 쓰이므로, 아직 공개된 5등급제 입결이 없습니다. 9등급제 결과를 5등급제 값으로 환산해 보여주지 않습니다.":"이 대학·전형의 결과가 아직 공개되지 않았거나 NEXORA가 확인하지 못했습니다."}${other?` (다른 등급제 자료 ${other}건은 등급제 버튼을 바꾸면 볼 수 있습니다.)`:""}</div><div>${ext("https://www.adiga.kr","어디가에서 확인")}${ext(gs(e.n+" 입학처 입시결과"),"입학처 검색")}</div>`;
  const tfBar=trks.length>3?`<div class="bar" style="margin-bottom:8px"><label>전형 <select data-tf><option value="">전체 전형 (${allRows.length}건)</option>${trks.map(t=>`<option value="${esc(t)}" ${tfn===t?"selected":""}>${esc(t)} (${allRows.filter(r=>r.track===t).length})</option>`).join("")}</select></label><span class="meta">${tfn?"선택한 전형만 표시":"전형을 고르면 해당 전형만 볼 수 있습니다."}</span></div>`:"";
  if(!rows.length)h+=`<div class="notice">${tfn?"선택한 전형의 자료가 없습니다.":"표시할 입결 자료가 없습니다."} 위 안내에서 공식 자료를 확인하세요.</div>`;
- else h+=tfBar+`<div class="cmpw cardify"><table class="cmp mini cardify"><thead><tr><th>학년도</th><th>모집단위</th><th>전형</th><th>모집</th><th>경쟁률</th><th>충원</th><th>평균</th><th>50%컷</th><th>70%컷</th><th>환산점수</th><th>구분</th><th>지표</th><th>출처 · 확인일</th></tr></thead><tbody>${rows.map(r=>`<tr><td data-l="학년도">${esc(r.year)}</td><td data-l="모집단위">${esc(r.dept)}</td><td data-l="전형">${esc(r.track)}</td><td data-l="모집">${r.quota?esc(r.quota):"–"}</td><td data-l="경쟁률">${r.comp?esc(r.comp):"–"}</td><td data-l="충원">${r.fill?esc(r.fill):"–"}</td><td data-l="평균">${r.mean==null&&r.avg==null?"–":f2(r.mean!=null?r.mean:r.avg)}${r.last!=null?` <span class="meta">(최저 ${f2(r.last)})</span>`:""}</td><td data-l="50%컷">${r.c50==null?"–":f2(r.c50)}</td><td data-l="70%컷">${r.c70==null?"–":f2(r.c70)}</td><td data-l="환산점수">${r.conv?esc(r.conv):"–"}</td><td data-l="구분">${kindB(r)}${/추정/.test(r.kind||"")?` <span class="bd w">추정</span>`:""}</td><td data-l="지표">${r.base2?esc(r.base2):"–"}</td><td data-l="출처 · 확인일">${srcLbl(r)}<br>${esc(r.date||"확인 필요")}</td></tr>`).join("")}</tbody></table></div><p class="meta">출처 · 대교협 대입정보포털 어디가 「전형 평가기준 및 전년도 결과공개」(최종등록자 50%·70%컷, 2026·2025학년도) · 한국전문대학교육협의회 전문대학포털 「전년도 입시결과」(합격자 평균·최저, 2026·2025학년도) · 확인일 2026-12-02. 수능 백분위로 공개한 자료는 지표에 ‘합격자 백분위’로 구분해 표시합니다. <b>–</b>는 공개되지 않았거나 넣지 않은 값. 구분 · 공식 공개 / 대학 환산 / 추정 참고값 / 미확인. 50%컷과 70%컷이 같은 값이면 출처가 한 값만 공개했거나 선발 인원이 적어 두 지점 값이 같게 공개된 경우입니다.</p>`;
+ else h+=tfBar+`<div class="cmpw cardify"><table class="cmp mini cardify"><thead><tr><th>학년도</th><th>모집단위</th><th>전형</th><th>모집</th><th>경쟁률</th><th>충원</th><th>평균</th><th>50%컷</th><th>70%컷</th><th>환산점수</th><th>구분</th><th>지표</th><th>출처 · 확인일</th></tr></thead><tbody>${rows.map(r=>`<tr data-dept="${esc(r.dept)}"><td data-l="학년도">${esc(r.year)}</td><td data-l="모집단위">${esc(r.dept)}</td><td data-l="전형">${esc(r.track)}</td><td data-l="모집">${r.quota?esc(r.quota):"–"}</td><td data-l="경쟁률">${r.comp?esc(r.comp):"–"}</td><td data-l="충원">${r.fill?esc(r.fill):"–"}</td><td data-l="평균">${r.mean==null&&r.avg==null?"–":f2(r.mean!=null?r.mean:r.avg)}${r.last!=null?` <span class="meta">(최저 ${f2(r.last)})</span>`:""}</td><td data-l="50%컷">${r.c50==null?"–":f2(r.c50)}</td><td data-l="70%컷">${r.c70==null?"–":f2(r.c70)}</td><td data-l="환산점수">${r.conv?esc(r.conv):"–"}</td><td data-l="구분">${kindB(r)}${/추정/.test(r.kind||"")?` <span class="bd w">추정</span>`:""}</td><td data-l="지표">${r.base2?esc(r.base2):"–"}</td><td data-l="출처 · 확인일">${srcLbl(r)}<br>${esc(r.date||"확인 필요")}</td></tr>`).join("")}</tbody></table></div><p class="meta">출처 · 대교협 대입정보포털 어디가 「전형 평가기준 및 전년도 결과공개」(최종등록자 50%·70%컷, 2026·2025학년도) · 한국전문대학교육협의회 전문대학포털 「전년도 입시결과」(합격자 평균·최저, 2026·2025학년도) · 확인일 2026-12-02. 수능 백분위로 공개한 자료는 지표에 ‘합격자 백분위’로 구분해 표시합니다. <b>–</b>는 공개되지 않았거나 넣지 않은 값. 구분 · 공식 공개 / 대학 환산 / 추정 참고값 / 미확인. 50%컷과 70%컷이 같은 값이면 출처가 한 값만 공개했거나 선발 인원이 적어 두 지점 값이 같게 공개된 경우입니다. · <a href="#/sources">자료 출처·이용 조건</a></p>`;
  const dm=dgroup(rows),dn=Object.keys(dm),sd=dn.includes(TRD)?TRD:(dn.find(x=>pf().dp.some(p2=>dmatch({dept:x},p2)))||dn[0]);
  if(dn.length){const ser=dm[sd].filter(r=>cutOf(r)!=null).sort((a,b)=>yrNum(a.year)-yrNum(b.year)).slice(-3);
   h+=`<h2>최근 3개년 입결 변화</h2><div class="bar"><label>모집단위 <select data-trd>${dn.map(x=>`<option ${x===sd?"selected":""}>${esc(x)}</option>`).join("")}</select></label></div>`;
@@ -2022,8 +2221,8 @@ function dataPage(){return dataPage2()}
 /* ===== 회원·서버 연동 (Supabase) · Developer Console ===== */
 const VERS={terms:"2026-12-02",privacy:"2026-12-02"};
 const LS_ALL=["prof","pf","sv","cp","rm","tg","mg","rv","adm","ud","fb","tw","rec","recsave","rc","fi","gsub"];
-const CFG=(typeof window!=="undefined"&&window.NEXORA_CONFIG)||{},SYNCK=["prof","pf","sv","cp","rm","tg","mg","rv"];
-const SYNCG={grades:["prof","mg","tg"],favorites:["pf","sv","cp","rm","rv"]};
+const CFG=(typeof window!=="undefined"&&window.NEXORA_CONFIG)||{},SYNCK=["prof","pf","sv","cp","rm","tg","mg","rv","susi"];
+const SYNCG={grades:["prof","mg","tg"],favorites:["pf","sv","cp","rm","rv","susi"]};
 /* ===== 10단계: 개인정보 최소화 클라이언트 오류 모니터링 (2026-12-02) =====
    보내는 것: 시각, 화면 주소(검색어·대학명은 자리표시자), 오류 유형, 300자 이하 요약, 앱 버전, 화면 크기, 브라우저 종류뿐입니다.
    보내지 않는 것: IP(서버가 자동 수집하지 않도록 별도 컬럼 없음), 이메일, 이름, 성적, 검색어. */
@@ -2343,11 +2542,11 @@ document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.dse
 initSB();
 
 /* 7단계: 큰 자료는 HTML과 따로 받아 옵니다. 먼저 화면 틀을 그리고, 자료가 오면 지금 화면을 다시 그립니다. */
-let DATAOK=false;
-const CORE=["data/uni-depts.json","data/deep-programs.json","data/adm-rows.json"];
+let DATAOK=false,SRC={};
+const CORE=["data/uni-depts.json","data/deep-programs.json","data/adm-rows.json","data/sources.json"];
 async function loadCore(){
   const r=await Promise.all(CORE.map(u=>fetch(u).then(x=>{if(!x.ok)throw new Error(u+" "+x.status);return x.json()})));
-  UD=r[0];P7=r[1];buildAdm(r[2]);
+  UD=r[0];P7=r[1];buildAdm(r[2]);SRC=r[3]||{};
   /* 분리 전에는 화면을 만들 때 UD를 읽어 대학 소개 문장에 설치학과 수를 넣었습니다. 그 문장만 다시 채웁니다. */
   D.forEach(e=>{if(e.t==="대학"&&e.d&&e.d.indexOf("설치학과(모집단위) 0개")>0){const n=UDL(e.n).length;if(n)e.d=e.d.replace("설치학과(모집단위) 0개","설치학과(모집단위) "+n+"개")}});
   DATAOK=true;

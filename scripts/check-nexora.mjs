@@ -333,10 +333,10 @@ async function checkData(indexHtml) {
 
 async function loadCoreData() {
   const out = {};
-  for (const [key, p] of [["ud", "/data/uni-depts.json"], ["p7", "/data/deep-programs.json"], ["adm", "/data/adm-rows.json"]]) {
+  for (const [key, p, soft] of [["ud", "/data/uni-depts.json"], ["p7", "/data/deep-programs.json"], ["adm", "/data/adm-rows.json"], ["src", "/data/sources.json", true]]) {
     const r = await text(BASE + p);
     if (r.status !== 200) {
-      critical(`${p} 를 받지 못했습니다(${r.status || r.error}).`);
+      soft ? warn(`${p} 를 받지 못했습니다(출처 정보).`) : critical(`${p} 를 받지 못했습니다(${r.status || r.error}).`);
       out[key] = null;
       continue;
     }
@@ -418,10 +418,44 @@ function checkPhase7(indexHtml, privacyHtml, swText, core) {
   if (p7.udDepts < 7300) warn(`설치학과 수가 ${p7.udDepts}개입니다(기대 7,373개).`);
   if (p7.rows < 5300) warn(`입결이 ${p7.rows}건입니다(7단계 기대 5,410건).`);
   if (p7.univsWithRows < 150) warn(`입결이 있는 대학이 ${p7.univsWithRows}곳입니다(7단계 기대 155곳).`);
-  if (p7.swVersion !== "nexora-v19") warn(`서비스워커 캐시 버전이 ${p7.swVersion || "확인 실패"}입니다(기대 nexora-v19).`);
+  if (p7.swVersion !== "nexora-v20") warn(`서비스워커 캐시 버전이 ${p7.swVersion || "확인 실패"}입니다(기대 nexora-v20).`);
   if (!p7.swHasData) warn("서비스워커가 data/ 자료를 미리 저장하지 않습니다(오프라인에서 입결이 비어 보일 수 있음).");
   if (!p7.privacyRights) warn("privacy.html에 terms.html#rights 안내가 없습니다.");
   if (!p7.weddingKeyword) warn("실무 검색 키워드(예: 뷰티디자인과 웨딩)를 찾지 못했습니다.");
+}
+
+
+/* ------------------------------------- 3-5. 12단계: 학과 검색·수시 6장·전형 비교·출처 */
+function checkPhase12(indexHtml, termsHtml, privacyHtml, swText, core) {
+  const p = {};
+  p.susi = /function susiPage\(/.test(indexHtml) && indexHtml.includes("참고용 시뮬레이션이며 실제 원서 접수 전");
+  p.susiMax = /SUSI_MAX=6/.test(indexHtml);
+  p.susiSync = /"rv","susi"\]/.test(indexHtml);
+  p.uniSearch = /id="udq"/.test(indexHtml) && /function initUniSearch\(/.test(indexHtml);
+  p.tsRows = /const TSROWS=/.test(indexHtml) && indexHtml.includes("교과 수능최저") && indexHtml.includes("반영교과 · 진로선택");
+  p.sources = /function sourcesPage\(/.test(indexHtml) && !!(core.src && (core.src.sources || []).length >= 8);
+  p.sourcesHash = /#\/sources/.test(indexHtml);
+  p.kogl = /kogl\.or\.kr/.test(indexHtml);
+  p.termsKogl = /id="rights"/.test(termsHtml || "") && /공공누리/.test(termsHtml || "") && /이용 조건/.test(termsHtml || "");
+  p.termsInquiry = /(대입정보포털|어디가)[\s\S]{0,600}문의/.test(termsHtml || "");
+  p.privacyKogl = /공공누리/.test(privacyHtml || "");
+  p.sw = (swText.match(/const V = "([^"]+)"/) || [])[1] || "";
+  p.swSources = /data\/sources\.json/.test(swText || "");
+  result.data.phase12 = p;
+
+  if (!p.susi) critical("수시 6장 화면(안내 문구 포함)을 찾지 못했습니다.");
+  if (!p.susiMax) critical("수시 6장 상한(SUSI_MAX=6)이 없습니다.");
+  if (!p.uniSearch) critical("대학 상세 설치학과 검색(udq)이 없습니다.");
+  if (!p.tsRows) critical("대학 비교의 전형 조건 행(TSROWS)이 없습니다.");
+  if (!p.sources) critical("자료 출처 화면 또는 data/sources.json이 없습니다.");
+  if (!p.termsKogl) critical("이용약관 자료 출처 항목에 공공누리·이용 조건 안내가 없습니다.");
+  if (!p.susiSync) warn("수시 카드가 계정 저장(user_saved_data) 목록에 들어 있지 않습니다.");
+  if (!p.sourcesHash) warn("#/sources 링크를 화면에서 찾지 못했습니다.");
+  if (!p.kogl) warn("공공누리 안내 링크(kogl.or.kr)가 없습니다.");
+  if (!p.termsInquiry) warn("이용약관에 어디가·전문대학포털 이용 조건 문의 안내가 없습니다.");
+  if (!p.privacyKogl) warn("privacy.html에 공공누리 표기가 없습니다.");
+  if (p.sw !== "nexora-v20") warn(`서비스워커 캐시 버전이 ${p.sw || "확인 실패"}입니다(기대 nexora-v20).`);
+  if (!p.swSources) warn("서비스워커가 data/sources.json을 미리 저장하지 않습니다.");
 }
 
 /* -------------------------------------------------- 4. 입학처 공지 모니터링 */
@@ -623,6 +657,10 @@ function printSummary() {
     );
     line(`    자료 파일 ${Math.round((p7.files.bytes.ud + p7.files.bytes.p7 + p7.files.bytes.adm) / 1024)}KB · 서비스워커 ${p7.swVersion || "-"} · privacy 저작권 안내 ${p7.privacyRights ? "적용" : "누락"}`);
   }
+  const p12 = result.data.phase12;
+  if (p12) {
+    line(`  [12단계] 학과 검색 ${p12.uniSearch ? "적용" : "누락"} · 수시 6장 ${p12.susi ? "적용" : "누락"}(${p12.susiSync ? "계정 저장 포함" : "로컬만"}) · 전형 비교 ${p12.tsRows ? "적용" : "누락"} · 출처 화면 ${p12.sources ? "적용" : "누락"} · 공공누리 ${p12.termsKogl ? "약관 반영" : "누락"} · 서비스워커 ${p12.sw || "-"}`);
+  }
   const p6 = result.data.phase6;
   if (p6) {
     line(
@@ -667,6 +705,7 @@ function printSummary() {
     const core = await loadCoreData();
     await checkPhase6(home.body || "", terms.status === 200 ? terms.body : "", core);
     checkPhase7(home.body || "", privacy.status === 200 ? privacy.body : "", swFile.body || "", core);
+    checkPhase12(home.body || "", terms.status === 200 ? terms.body : "", privacy.status === 200 ? privacy.body : "", swFile.body || "", core);
     await checkNotices();
 
     result.exitCode = result.critical.length ? 1 : 0;

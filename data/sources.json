@@ -1,0 +1,202 @@
+{
+  "_meta": {
+    "updated": "2026-12-02",
+    "version": "2026-12-02",
+    "note": "NEXORA가 쓰는 공개 자료의 출처와 이용 조건을 적은 파일입니다. 화면(#/sources)과 이용약관 9항·개인정보 처리방침 14항이 이 내용을 따릅니다. 확인되지 않은 이용 조건은 추측해 적지 않고 '확인 중'으로 둡니다."
+  },
+  "licenses": [
+    {
+      "id": "kogl0",
+      "name": "공공누리 제0유형(조건 없이 자유 이용)",
+      "terms": "출처 표시를 포함해 별도 조건 없이 이용할 수 있습니다.",
+      "url": "https://www.kogl.or.kr"
+    },
+    {
+      "id": "kogl1",
+      "name": "공공누리 제1유형(출처표시)",
+      "terms": "출처를 표시하면 상업적 이용과 변경 이용이 가능합니다. 기관이 후원하거나 특수한 관계가 있는 것처럼 표시하면 안 됩니다.",
+      "url": "https://www.kogl.or.kr/info/licenseType1.do"
+    },
+    {
+      "id": "kogl2",
+      "name": "공공누리 제2유형(출처표시 + 상업적 이용금지)",
+      "terms": "출처를 표시하면 이용할 수 있으나 상업적 이용은 금지됩니다.",
+      "url": "https://www.kogl.or.kr"
+    },
+    {
+      "id": "kogl3",
+      "name": "공공누리 제3유형(출처표시 + 변경금지)",
+      "terms": "출처를 표시하면 상업적으로 이용할 수 있으나 내용을 변경할 수 없습니다.",
+      "url": "https://www.kogl.or.kr"
+    },
+    {
+      "id": "kogl4",
+      "name": "공공누리 제4유형(출처표시 + 상업적 이용금지 + 변경금지)",
+      "terms": "출처를 표시해도 상업적 이용과 변경 이용을 할 수 없습니다.",
+      "url": "https://www.kogl.or.kr"
+    },
+    {
+      "id": "check",
+      "name": "이용 조건 확인 중",
+      "terms": "권리자와 이용 범위를 확인하는 동안 출처를 밝혀 참고 수치로만 표시합니다.",
+      "url": ""
+    },
+    {
+      "id": "link",
+      "name": "공식 페이지 링크만 연결",
+      "terms": "NEXORA는 원문을 복제하지 않고 공식 페이지로 연결만 합니다.",
+      "url": ""
+    },
+    {
+      "id": "law",
+      "name": "법령 인용",
+      "terms": "법률·조약·명령 등은 저작권법 제7조에 따라 저작권 보호 대상이 아닙니다.",
+      "url": "https://www.law.go.kr"
+    }
+  ],
+  "sources": [
+    {
+      "id": "adiga",
+      "name": "대교협 대입정보포털 어디가",
+      "org": "한국대학교육협의회",
+      "url": "https://www.adiga.kr",
+      "rightsUrl": "http://www.adiga.kr/mbs/cop/copyrightPolicyView.do?menuId=PCMBSCOP1000",
+      "used": "대학·전형 안내, 전년도 결과공개(50%·70%컷 등), 학과정보(2027학년도 모집단위 이름)",
+      "how": "공개 화면에서 확인한 값을 옮겨 적음(참고)",
+      "license": "check",
+      "status": "이용 범위 문의 중",
+      "evidence": "어디가 저작권정책: 콘텐츠의 무단 변경·복제·배포 금지, 수익을 얻는 이용은 사전 협의, 게재 시 출처(한국대학교육협의회) 명시",
+      "note": "협의 결과에 따라 표시 범위를 조정합니다. 권리자 요청 시 해당 자료를 바로 삭제하거나 표시를 멈춥니다."
+    },
+    {
+      "id": "kcce",
+      "name": "한국전문대학교육협의회 전문대학포털",
+      "org": "한국전문대학교육협의회",
+      "url": "https://www.procollege.kr",
+      "rightsUrl": "https://kcce.or.kr/web/main/webCopyrightPolicy.do",
+      "used": "전문대학 전년도 입시결과(합격자 평균·최저), 학사학위 전공심화과정 모집단위",
+      "how": "공개 화면에서 확인한 값을 옮겨 적음(참고)",
+      "license": "check",
+      "status": "이용 범위 문의 중",
+      "evidence": "한국전문대학교육협의회 저작권정책: 콘텐츠의 무단 복제·배포 금지, 수익을 얻는 이용은 사전 협의, 게재 시 출처(한국전문대학교육협의회) 명시",
+      "note": "협의 결과에 따라 표시 범위를 조정하고, 권리자 요청 시 바로 삭제하거나 표시를 멈춥니다."
+    },
+    {
+      "id": "careernet",
+      "name": "커리어넷",
+      "org": "교육부·한국직업능력연구원",
+      "url": "https://www.career.go.kr",
+      "rightsUrl": "https://www.data.go.kr/data/15056641/openapi.do",
+      "used": "학과·직업 소개 요약(교육과정, 진로, 자격 등)",
+      "how": "요약·정리해 소개",
+      "license": "kogl1",
+      "status": "",
+      "evidence": "공공데이터포털 「교육부_커리어넷 직업정보」(식별자 15056641) 이용허락범위: 제3자 권리 포함 · 공공저작물 출처표시(제1유형)",
+      "note": "제3자 권리가 포함된 사진·도표는 쓰지 않고 요약문만 씁니다. 커리어넷 Open API는 무료이지만 인증키가 필요해 실시간으로 호출하지 않습니다."
+    },
+    {
+      "id": "data",
+      "name": "공공데이터포털",
+      "org": "행정안전부",
+      "url": "https://www.data.go.kr",
+      "rightsUrl": "https://www.data.go.kr",
+      "used": "공개 데이터 목록과 이용 조건 확인, 대학·학과 표준데이터",
+      "how": "목록·이용 조건 확인, 일부 값 참고",
+      "license": "check",
+      "status": "데이터별 조건 확인",
+      "evidence": "공공데이터포털은 데이터마다 이용허락범위(공공누리 유형)를 따로 표시합니다.",
+      "note": "자료마다 조건이 달라 개별 데이터의 이용허락범위를 확인한 뒤 씁니다."
+    },
+    {
+      "id": "academyinfo",
+      "name": "대학알리미",
+      "org": "한국대학교육협의회 대학정보공시센터",
+      "url": "https://www.academyinfo.go.kr",
+      "rightsUrl": "https://m.academyinfo.go.kr/footer/footer1520/footer.do",
+      "used": "대학 정보공시 확인, 공식 페이지 연결",
+      "how": "공식 페이지 링크만 연결(원문 복제 없음)",
+      "license": "link",
+      "status": "",
+      "evidence": "대학알리미 이용약관: 서비스에서 얻은 정보의 복제·출판·제3자 제공, 영리 목적 이용 제한",
+      "note": "NEXORA는 대학알리미의 표·수치를 복제하지 않고 대학별 공식 페이지로 연결합니다."
+    },
+    {
+      "id": "moe",
+      "name": "교육부",
+      "org": "교육부",
+      "url": "https://www.moe.go.kr",
+      "rightsUrl": "https://www.moe.go.kr/sub/infoRenew.do?m=070105&page=070105&s=moe",
+      "used": "교육 정책·대입 공지 연결, 2028학년도 대입 일정 근거",
+      "how": "공식 페이지 링크만 연결",
+      "license": "link",
+      "status": "",
+      "evidence": "교육부 저작권정책: 공공누리 유형별 조건에 따라 이용, 출처 표시 필요",
+      "note": "보도자료 원문을 옮겨 싣지 않고 링크로 연결합니다."
+    },
+    {
+      "id": "kice",
+      "name": "한국교육과정평가원",
+      "org": "한국교육과정평가원",
+      "url": "https://www.suneung.re.kr",
+      "rightsUrl": "",
+      "used": "수능 시행일·성적 통지 일정 확인",
+      "how": "공식 페이지 링크만 연결",
+      "license": "link",
+      "status": "",
+      "evidence": "수능 시행 기본계획 공고로 확인한 날짜만 적습니다.",
+      "note": ""
+    },
+    {
+      "id": "kcue",
+      "name": "한국대학교육협의회",
+      "org": "한국대학교육협의회",
+      "url": "https://www.kcue.or.kr",
+      "rightsUrl": "https://sam.adiga.kr/kcue/ast/cou/por/sitemap/PorCpyrhtPolicy.do",
+      "used": "2028학년도 대입 주요 일정(수시·정시 전형기간)",
+      "how": "공식 발표 자료의 날짜만 인용",
+      "license": "check",
+      "status": "이용 범위 문의 중",
+      "evidence": "한국대학교육협의회 저작권정책: 무단 변경·복제·배포 금지, 출처 명시",
+      "note": "일정 날짜와 출처만 적고 발표 자료 전체를 옮기지 않습니다."
+    },
+    {
+      "id": "law",
+      "name": "국가법령정보센터",
+      "org": "법제처",
+      "url": "https://www.law.go.kr",
+      "rightsUrl": "https://www.law.go.kr",
+      "used": "고등교육법 제50조의2, 같은 법 시행령 제58조의2~제58조의4",
+      "how": "조문 내용을 요약해 안내",
+      "license": "law",
+      "status": "",
+      "evidence": "저작권법 제7조: 법률·조약·명령 등은 보호 대상이 아님",
+      "note": "조문 해석이 아니라 조문에 적힌 내용만 안내합니다."
+    },
+    {
+      "id": "uni",
+      "name": "각 대학 공식 홈페이지·입학처",
+      "org": "각 대학",
+      "url": "https://www.academyinfo.go.kr",
+      "rightsUrl": "",
+      "used": "전형·모집요강·장학금·기숙사 안내 연결, 대학 이름·지역 확인",
+      "how": "공식 페이지 링크만 연결",
+      "license": "link",
+      "status": "",
+      "evidence": "대학 이름과 상표는 각 대학의 소유이며, NEXORA는 제휴·후원·보증 관계가 없습니다.",
+      "note": "대학 로고 이미지는 쓰지 않고 이름 배지로 표시합니다."
+    },
+    {
+      "id": "thinkyou",
+      "name": "씽유(공모전 정보 사이트)",
+      "org": "씽유",
+      "url": "https://thinkyou.co.kr",
+      "rightsUrl": "",
+      "used": "공모전 정보(비공식 출처)",
+      "how": "주최 기관 공고를 확인한 뒤 요약",
+      "license": "check",
+      "status": "비공식 출처로만 표시",
+      "evidence": "NEXORA는 주최 기관 공고를 우선하고, 정보 사이트 내용은 보조로만 씁니다.",
+      "note": "비공식 출처 정보에는 화면에 '비공식 출처' 표시를 붙입니다."
+    }
+  ]
+}
