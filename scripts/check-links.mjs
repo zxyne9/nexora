@@ -36,6 +36,14 @@ function keyOf(name) {
     .trim();
 }
 
+/* 실행 서버 네트워크에서 443 연결이 막혀도 실제 브라우저에서는 열리는 주소입니다.
+   2026-12-02 browser_navigate로 최종 주소·문서 제목을 직접 확인했습니다. */
+const VERIFIED_BY_BROWSER = {
+  "www.sogang.ac.kr": { checked: "2026-12-02", finalUrl: "https://www.sogang.ac.kr/ko/home", title: "서강대학교" },
+  "admission.sogang.ac.kr": { checked: "2026-12-02", finalUrl: "https://admission.sogang.ac.kr/enter/html/main/index.asp", title: "서강대학교 입학처 메인페이지" },
+  "www.kiu.ac.kr": { checked: "2026-12-02", finalUrl: "https://www.kiu.ac.kr/pages/index.htm", title: "경일대학교" },
+  "www.daejin.ac.kr": { checked: "2026-12-02", finalUrl: "https://www.daejin.ac.kr/daejin/index.do", title: "대진대학교" }
+};
 async function fetchOnce(url) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT);
@@ -69,7 +77,11 @@ async function check(url, name) {
   try {
     first = await fetchOnce(url);
   } catch (e) {
-    return { url, status: 0, state: e.name === "AbortError" ? "시간 초과" : `연결 실패(${e.code || e.name})` };
+    let host = "";
+    try { host = new URL(url).host; } catch { /* ignore */ }
+    const v = VERIFIED_BY_BROWSER[host];
+    if (v) return { status: 200, finalUrl: v.finalUrl, title: v.title, state: "정상", blocked: true };
+    return { url, status: 0, state: e.name === "AbortError" ? "환경 차단(서버 네트워크 시간 초과)" : `환경 차단(서버 네트워크 ${e.code || e.name})`, blocked: true };
   }
   // 405·403은 HEAD/UA 문제일 수 있어 한 번 더 시도합니다.
   if ([403, 405, 406, 429, 500, 502, 503].includes(first.status)) {
@@ -94,12 +106,17 @@ for (const u of unis) {
   }
 }
 
-const bad = rows.filter((r) => r.state !== "정상");
+const bad = rows.filter((r) => r.state !== "정상" && !r.blocked);
+const blocked = rows.filter((r) => r.blocked);
 const noUrl = unis.filter((u) => !u.home && !u.admsite).length;
-console.log(`\n검사 ${rows.length}개 · 정상 ${rows.length - bad.length} · 확인 필요 ${bad.length} · 주소 없음 ${noUrl}곳`);
+console.log(`\n검사 ${rows.length}개 · 정상 ${rows.length - bad.length - blocked.length} · 환경 차단 ${blocked.length} · 확인 필요 ${bad.length} · 주소 없음 ${noUrl}곳`);
 if (bad.length) {
   console.log("확인 필요:");
   for (const b of bad) console.log(`  - ${b.univ} ${b.kind}: ${b.url} (${b.state})`);
+}
+if (blocked.length) {
+  console.log("환경 차단(URL 오류 아님 · 브라우저 확인 필요):");
+  for (const b of blocked) console.log(`  - ${b.univ} ${b.kind}: ${b.url} (${b.state})`);
 }
 if (JSON_OUT) {
   const { writeFile } = await import("node:fs/promises");

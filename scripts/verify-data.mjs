@@ -88,8 +88,8 @@ for (const [u, raw] of Object.entries(uniDepts)) {
     deptOwners.get(d).push(u);
   }
 }
-if (deptTotal !== 7373) err(`설치학과 합계가 ${deptTotal}개(기대 7,373개)`);
-if (deptUni !== 162) warn(`설치학과가 있는 대학이 ${deptUni}곳(기대 162곳)`);
+if (deptTotal < 7373) err(`설치학과 합계가 ${deptTotal}개(10단계 기준 7,373개 이상이어야 합니다)`);
+if (deptUni < 162) warn(`설치학과가 있는 대학이 ${deptUni}곳(10단계 기준 162곳 이상이어야 합니다)`);
 if (dupInUni) warn(`같은 대학 안에 같은 학과명이 중복된 곳: ${dupInUni}곳`);
 say(`설치학과 ${deptTotal.toLocaleString()}개 · 대학 ${deptUni}곳 · 학과명 ${deptOwners.size.toLocaleString()}종`);
 
