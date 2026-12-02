@@ -150,6 +150,43 @@ for (const [hash, label] of [["#/d/서울대학교", "대학 상세"], ["#/d/행
   r.h1 && r.len > 2000 ? ok(`${label} 렌더("${r.h1.trim().slice(0, 24)}", ${r.len}B)`) : bad(`${label} 렌더 실패`);
 }
 
+/* 3-2. 대학 상세 설치학과 검색(부분·초성·입결 표 연동) -------------------- */
+await go("#/d/경희대학교", 2200);
+const udq = await page.evaluate(() => ({
+  input: !!document.querySelector("#udq"),
+  chips: document.querySelectorAll("#udlist [data-ud]").length,
+  rows: document.querySelectorAll("#app tr[data-dept]").length,
+  msg: (document.querySelector("#udqmsg") || {}).textContent || "",
+}));
+udq.input && udq.chips > 30
+  ? ok(`대학 상세 학과 검색창(학과 ${udq.chips}개 · 입결 표 ${udq.rows}행)`)
+  : bad(`대학 상세 학과 검색창 이상 ${JSON.stringify(udq)}`);
+await page.fill("#udq", "경영");
+await page.waitForTimeout(350);
+const udq2 = await page.evaluate(() => ({
+  chips: [...document.querySelectorAll("#udlist [data-ud]")].filter((x) => !x.classList.contains("off")).length,
+  rows: [...document.querySelectorAll("#app tr[data-dept]")].filter((x) => !x.classList.contains("off")).length,
+  msg: (document.querySelector("#udqmsg") || {}).textContent || "",
+}));
+udq2.chips > 0 && udq2.chips < udq.chips && /경영/.test(udq2.msg)
+  ? ok(`학과 검색 "경영" → ${udq2.chips}개 · 입결 ${udq2.rows}행 표시`)
+  : bad(`학과 검색 "경영" 결과 이상 ${JSON.stringify(udq2)}`);
+await page.fill("#udq", "ㄱㅇ");
+await page.waitForTimeout(300);
+const udq3 = await page.evaluate(() => [...document.querySelectorAll("#udlist [data-ud]")].filter((x) => !x.classList.contains("off")).map((x) => x.getAttribute("data-ud")));
+udq3.length && udq3.every((n) => n.slice(0, 2).length && /[가-힣A-Za-z]/.test(n))
+  ? ok(`초성 검색 "ㄱㅇ" → ${udq3.length}개(${udq3.slice(0, 3).join(", ")})`)
+  : bad('초성 검색 "ㄱㅇ" 결과 없음');
+await page.fill("#udq", "없는학과명테스트");
+await page.waitForTimeout(300);
+const udq4 = await page.evaluate(() => ({
+  chips: [...document.querySelectorAll("#udlist [data-ud]")].filter((x) => !x.classList.contains("off")).length,
+  empty: document.querySelector("#udempty") ? !document.querySelector("#udempty").hidden : false,
+}));
+udq4.chips === 0 && udq4.empty ? ok("학과 검색 결과 없음 안내") : bad(`학과 검색 없음 안내 이상 ${JSON.stringify(udq4)}`);
+await page.fill("#udq", "");
+await page.waitForTimeout(200);
+
 /* 4. 비교 ---------------------------------------------------------------- */
 await page.goto(base + "/#/compare", { waitUntil: "load" });
 await page.evaluate(() => {
@@ -160,6 +197,22 @@ await page.waitForSelector("#app table.cmp th", { timeout: 20000 }).catch(() => 
 await page.waitForTimeout(1500);
 const cmp = await page.evaluate(() => document.querySelectorAll("#app table.cmp th").length);
 cmp >= 3 ? ok(`대학 비교 표 열 ${cmp}개`) : bad(`대학 비교 표가 비어 있음(${cmp})`);
+
+await page.evaluate(() => ls.set("cp", { 대학: ["경희대학교", "서울시립대학교", "국민대학교"], 학과: [] }));
+await page.reload({ waitUntil: "load" });
+await page.waitForSelector("#app table.cmp tbody tr", { timeout: 20000 }).catch(() => {});
+await page.waitForTimeout(1600);
+const tscmp = await page.evaluate(() => {
+  const rows = [...document.querySelectorAll("#app table.cmp tbody tr")].map((tr) => ({ k: tr.cells[0].textContent.trim(), v: [...tr.cells].slice(1).map((c) => c.textContent.trim()) }));
+  return { rows: rows.map((r) => r.k), t: document.querySelector("#app").innerText };
+});
+const need = ["교과 전형", "교과 수능최저", "종합 전형", "종합 수능최저", "면접", "반영교과 · 진로선택"];
+need.every((x) => tscmp.rows.includes(x))
+  ? ok(`전형 조건 비교 행 ${need.length}개`)
+  : bad(`전형 조건 비교 행 누락: ${need.filter((x) => !tscmp.rows.includes(x)).join(", ")}`);
+/수능최저|모집요강 확인/.test(tscmp.t) && /학생부교과|학생부종합/.test(tscmp.t)
+  ? ok("전형 방법·수능최저·면접 값 표시")
+  : bad("전형 조건 비교 값이 비어 있음");
 
 /* 5. 성적 분석 ----------------------------------------------------------- */
 await go("#/analysis", 1500);
@@ -175,6 +228,48 @@ const calc = await page.evaluate(() => {
 });
 Math.abs(calc.all - 2.2333) < 0.01 ? ok(`학기 평균 ${calc.all.toFixed(2)} (9등급제)`) : bad(`평균 계산 이상: ${calc.all}`);
 Math.abs(calc.main - 2.3) < 0.01 ? ok(`교과 평균 ${calc.main.toFixed(2)}`) : bad(`교과 평균 이상: ${calc.main}`);
+
+/* 5-2. 수시 6장 조합·일정 겹침 ------------------------------------------- */
+await go("#/susi", 1800);
+await page.evaluate(() => ls.set("susi", []));
+await page.reload({ waitUntil: "load" });
+await page.waitForSelector("#susiwarn", { timeout: 20000 }).catch(() => {});
+await page.waitForTimeout(400);
+const susiDisc = await page.evaluate(() => document.body.innerText.includes("참고용 시뮬레이션이며 실제 원서 접수 전 대학별 최종 모집요강과 고사 일정을 직접 확인해야 합니다"));
+susiDisc ? ok("수시 6장 참고용 고지") : bad("수시 6장 참고용 고지 없음");
+const addSusi = async (u, d, n, dt) => {
+  const before = await page.evaluate(() => document.querySelectorAll(".scard").length);
+  await page.fill("#susi_u", u);
+  await page.waitForTimeout(150);
+  await page.fill("#susi_d", d);
+  await page.fill("#susi_n", n);
+  await page.fill("#susi_dt", dt);
+  await page.click("[data-susiadd]");
+  await page.waitForFunction((k) => document.querySelectorAll(".scard").length > k, before, { timeout: 8000 }).catch(() => {});
+  await page.waitForTimeout(200);
+};
+await addSusi("경희대학교", "경영학부", "지역균형전형", "2027-11-20");
+await addSusi("서울시립대학교", "경영학부", "고교추천전형", "2027-11-20");
+await addSusi("국민대학교", "경영학부", "교과우수자", "2027-11-21");
+await addSusi("숭실대학교", "경영학부", "교과우수자", "11월 중순");
+await addSusi("세종대학교", "경영학부", "지역균형", "2027-12-01");
+await addSusi("단국대학교", "경영학부", "지역균형", "2027-12-02");
+const susi6 = await page.evaluate(() => ({ n: (ls.get("susi", []) || []).length, cards: document.querySelectorAll(".scard").length, warn: (document.querySelector("#susiwarn") || {}).innerText || "" }));
+susi6.n === 6 && susi6.cards === 6 ? ok("수시 카드 6장 담기") : bad(`수시 카드 ${susi6.n}장(화면 ${susi6.cards})`);
+/같은 날/.test(susi6.warn) && /겹침/.test(susi6.warn) ? ok("같은 날 일정 겹침 경고") : bad("일정 겹침 경고 없음: " + susi6.warn.slice(0, 80));
+/이틀 연속|시기가 겹/.test(susi6.warn) ? ok("연속·같은 달 일정 경고") : bad("연속·같은 달 경고 없음");
+await addSusi("인하대학교", "경영학부", "지역균형", "2027-12-03");
+const susi7 = await page.evaluate(() => (ls.get("susi", []) || []).length);
+susi7 === 6 ? ok("수시 7장째 담기 차단") : bad(`수시 카드가 ${susi7}장까지 담김`);
+await page.evaluate(() => {
+  ls.set("susi", [{ id: "a", u: "경희대학교", d: "경영학부", t: "교과", dt: "" }, { id: "b", u: "경희대학교", d: "경제학부", t: "교과", dt: "" }]);
+});
+await page.reload({ waitUntil: "load" });
+await page.waitForSelector("#susiwarn", { timeout: 20000 }).catch(() => {});
+await page.waitForTimeout(400);
+const susiDup = await page.evaluate(() => (document.querySelector("#susiwarn") || {}).innerText || "");
+/두 번 담았습니다/.test(susiDup) ? ok("같은 대학 중복 담기 경고") : bad("같은 대학 중복 경고 없음");
+await page.evaluate(() => ls.set("susi", []));
 
 /* 6. 입시정보·오류신고·404 ---------------------------------------------- */
 for (const [hash, label] of [["#/admission", "입시 정보"], ["#/feedback", "오류 신고"], ["#/roadmap", "진학 로드맵"], ["#/grade", "등급제 안내"]]) {
@@ -197,6 +292,22 @@ const mob = await mp.evaluate(() => ({
 }));
 mob.scrollX <= 2 ? ok("모바일 가로 넘침 없음") : bad(`모바일 가로 넘침 ${mob.scrollX}px`);
 mob.tabbar !== "none" ? ok("모바일 하단 메뉴 표시") : warn("모바일 하단 메뉴가 숨겨져 있음");
+await mp.goto(base + "/#/d/경희대학교", { waitUntil: "load" });
+await mp.waitForTimeout(2200);
+await mp.fill("#udq", "경영").catch(() => {});
+await mp.waitForTimeout(400);
+const mobS = await mp.evaluate(() => ({
+  sx: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  w: document.querySelector("#udq") ? Math.round(document.querySelector("#udq").getBoundingClientRect().width) : 0,
+  vis: [...document.querySelectorAll("#udlist [data-ud]")].filter((x) => !x.classList.contains("off")).length,
+}));
+mobS.sx <= 2 && mobS.w > 100 && mobS.w < 390 && mobS.vis > 0
+  ? ok(`모바일 학과 검색(넓이 ${mobS.w}px · ${mobS.vis}개 · 넘침 없음)`)
+  : bad(`모바일 학과 검색 이상 ${JSON.stringify(mobS)}`);
+await mp.goto(base + "/#/susi", { waitUntil: "load" });
+await mp.waitForTimeout(1600);
+const mobSusi = await mp.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+mobSusi <= 2 ? ok("모바일 수시 6장 넘침 없음") : bad(`모바일 수시 6장 넘침 ${mobSusi}px`);
 await mctx.close();
 
 /* 7-2. 검색(초성·줄임말·영문·오타) · 내신 분석 · 교사용 ------------------ */
@@ -290,10 +401,24 @@ locs >= 250 ? ok(`sitemap ${locs} URL`) : bad(`sitemap URL ${locs}개`);
 const robots = await (await page.request.get(base + "/robots.txt")).text();
 /Sitemap:/.test(robots) ? ok("robots.txt sitemap 표기") : bad("robots.txt에 sitemap 없음");
 
+/* 8-2. 자료 출처·저작권 -------------------------------------------------- */
+await go("#/sources", 1600);
+const srcp = await page.evaluate(() => ({
+  h1: (document.querySelector("#app h1") || {}).textContent || "",
+  rows: document.querySelectorAll("#app table.cmp tbody tr").length,
+  t: document.querySelector("#app").innerText,
+}));
+srcp.h1.includes("자료 출처") && srcp.rows >= 16
+  ? ok(`자료 출처 화면(출처·공공누리 표 ${srcp.rows}행)`)
+  : bad(`자료 출처 화면 이상(h1 "${srcp.h1}", ${srcp.rows}행)`);
+/공공누리/.test(srcp.t) && /어디가/.test(srcp.t) && /문의/.test(srcp.t)
+  ? ok("공공누리·어디가 문의 안내")
+  : bad("공공누리·어디가 문의 안내 없음");
+
 /* 9. 접근성(axe) --------------------------------------------------------- */
 try {
   const axeSrc = await (await page.request.get("https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js")).text();
-  for (const h of ["#/", "#/d/행정학과", "#/admission", "#/feedback", "#/analysis", "#/grades", "#/teacher"]) {
+  for (const h of ["#/", "#/d/행정학과", "#/admission", "#/feedback", "#/analysis", "#/grades", "#/teacher", "#/susi", "#/sources", "#/compare"]) {
     await go(h, 1200);
     await page.waitForTimeout(600);
     await page.addScriptTag({ content: axeSrc });

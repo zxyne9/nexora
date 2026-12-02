@@ -145,6 +145,37 @@ say(`전공심화 ${Object.keys(deep).length}곳 · ${deepRows}행`);
   say(`입결 표기 검사: 학년도 2025·2026만 · 백분위 ${pvList.length}행(0~100) · 지표 라벨 누락 0 · 환산점수 2047행${noDateWarn}`);
 }
 
+/* 4-3. 출처 등록부(data/sources.json) ------------------------------------- */
+{
+  let src = null;
+  try { src = await readJSON("data/sources.json"); } catch (e) { err(`data/sources.json을 읽지 못했습니다: ${e.message}`); }
+  if (src) {
+    const ids = new Set(), lics = new Set((src.licenses || []).map((x) => x.id));
+    const list = src.sources || [];
+    if (!Array.isArray(list) || list.length < 8) err(`출처 등록부 항목이 ${list.length}곳입니다(8곳 이상이어야 합니다)`);
+    let bad = 0, dup = 0, badLic = 0, noHow = 0, http = 0;
+    for (const x of list) {
+      if (!x.id || !x.name || !x.url || !x.used) bad++;
+      if (ids.has(x.id)) dup++; else ids.add(x.id);
+      if (!/^https:\/\//.test(String(x.url || ""))) http++;
+      if (x.rightsUrl && !/^https?:\/\//.test(String(x.rightsUrl))) http++;
+      if (!lics.has(x.license)) badLic++;
+      if (!x.how) noHow++;
+    }
+    if (bad) err(`출처 등록부에 id·이름·주소·쓰는 자료가 빠진 항목: ${bad}건`);
+    if (dup) err(`출처 등록부 id 중복: ${dup}건`);
+    if (http) err(`출처 등록부 주소가 https가 아닌 항목: ${http}건`);
+    if (badLic) err(`출처 등록부의 이용 조건 id를 찾지 못함: ${badLic}건`);
+    if (noHow) err(`이용 방식을 적지 않은 출처: ${noHow}건`);
+    const terms = await readText("terms.html");
+    const missing = list.filter((x) => !terms.includes(String(x.name).split("(")[0].trim()));
+    if (missing.length) warn(`terms.html에서 찾지 못한 출처 이름: ${missing.map((x) => x.name).join(", ")}`);
+    if (!indexHtml.includes("data/sources.json")) err("index.html이 data/sources.json을 불러오지 않습니다");
+    if (!/공공누리/.test(terms)) err("terms.html에 공공누리 안내가 없습니다");
+    say(`출처 등록부 ${list.length}곳 · 이용 조건 ${(src.licenses || []).length}종 · 약관 표기 ${list.length - missing.length}/${list.length}`);
+  }
+}
+
 /* 5. 대학 목록 일치 ------------------------------------------------------- */
 const seoUnis = seo.unis || [];
 if (seoUnis.length < 169) err(`seo-meta 대학이 ${seoUnis.length}곳(169곳 이상이어야 합니다)`);
