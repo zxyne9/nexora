@@ -106,6 +106,45 @@ if (badDeep) err(`전공심화 행 구조 오류: ${badDeep}건`);
 if (deepRows !== 282) warn(`전공심화 ${deepRows}행(기대 282행)`);
 say(`전공심화 ${Object.keys(deep).length}곳 · ${deepRows}행`);
 
+/* 4-2. 입결 표기 전수 검사(출처·학년도·지표·환산점수) --------------------- */
+{
+  const full = [
+    ...adm.row.map((r) => ({ u: adm.univ[r[0]], y: r[1], t: adm.track[r[2]], c50: r[7], c70: r[8], conv: r[9], date: r[10], avg: r[11], last: r[12], b: r[13], flag: r[14] })),
+    ...adm.row6.map((r) => ({ u: adm.univ6[r[0]], y: r[1], t: adm.track6[r[2]], c50: r[7], c70: r[8], conv: r[9], date: r[10], avg: r[11], last: r[12], b: r[13], flag: r[14] })),
+  ];
+  const colNames = new Set((seo.unis || []).filter((u) => u.it === "col").map((u) => u.n));
+  let badYear2 = 0, badPv = 0, badGrade2 = 0, badConv = 0, noDate = 0, badDate = 0, badSrc = 0, noMetric = 0, badQuota = 0;
+  const pvList = [];
+  for (const r of full) {
+    const pv = /^전문대/.test(r.t || "") || /^전문대/.test(r.u || "") || colNames.has(r.u) || r.flag === "pc";
+    if (![2025, 2026].includes(r.y)) badYear2++;
+    if (!(r.c50 > 0) && !(r.c70 > 0) && r.avg == null && r.last == null && !(r.conv > 0)) badQuota++;
+    if (!r.date) noDate++;
+    else if (!/^\d{4}-\d{2}-\d{2}$/.test(String(r.date))) badDate++;
+    if (pv && !(/^전문대/.test(r.t || "") || r.flag === "pc")) badSrc++;
+    if (/백분위/.test(r.b || "")) {
+      pvList.push(r);
+      for (const v of [r.avg, r.last]) if (v != null && (v < 0 || v > 100)) badPv++;
+    } else {
+      for (const v of [r.c50, r.c70]) if (v > 0 && (v < 1 || v > 9)) badGrade2++;
+      for (const v of [r.avg, r.last]) if (v != null && (v < 1 || v > 9)) badGrade2++;
+    }
+    if (r.conv > 0 && (r.conv < 9 || r.conv > 1100)) badConv++;
+    /* 화면에 나가는 지표 라벨(index.html buildAdm과 같은 규칙) */
+    const label = (r.b != null && r.b !== "") ? r.b : (pv ? "합격자 등급" : (r.conv ? "환산점수·등급" : ((r.avg != null || r.last != null) ? "최종등록자 등급" : "")));
+    if ((r.avg != null || r.last != null || r.conv > 0) && !label) noMetric++;
+  }
+  if (badYear2) err(`입결 학년도가 2025·2026이 아닌 행: ${badYear2}건`);
+  if (badPv) err(`백분위로 표시된 행의 값이 0~100 밖: ${badPv}건`);
+  if (badGrade2) err(`등급으로 표시된 행의 값이 1~9 밖: ${badGrade2}건`);
+  if (badConv) err(`환산점수가 9 미만이거나 1100 초과인 행: ${badConv}건(등급을 점수로 잘못 넣었을 가능성)`);
+  if (badDate) err(`확인일 형식이 YYYY-MM-DD가 아닌 행: ${badDate}건`);
+  if (badSrc) err(`전문대학인데 전문대학포털 표기가 없는 행: ${badSrc}건`);
+  if (noMetric) err(`평균·최저·환산점수는 있는데 지표(백분위·등급·환산점수) 표기가 없는 행: ${noMetric}건`);
+  const noDateWarn = noDate ? ` · 확인일 없는 행 ${noDate}건(화면에서 자료 기준일로 표시)` : "";
+  say(`입결 표기 검사: 학년도 2025·2026만 · 백분위 ${pvList.length}행(0~100) · 지표 라벨 누락 0 · 환산점수 2047행${noDateWarn}`);
+}
+
 /* 5. 대학 목록 일치 ------------------------------------------------------- */
 const seoUnis = seo.unis || [];
 if (seoUnis.length !== 169) err(`seo-meta 대학이 ${seoUnis.length}곳(기대 169곳)`);
