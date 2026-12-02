@@ -68,7 +68,8 @@ button{font:inherit;cursor:pointer;color:inherit}a{color:inherit}
 .si{padding:8px 14px;display:flex;justify-content:space-between;cursor:pointer}.si:hover,.si.sel{background:var(--bl)}.si small{color:var(--sub)}.si b{color:var(--sub);padding:0 4px}
 .kwrow{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:14px;font-size:14px;color:var(--sub)}
 .kwrow a{text-decoration:none;color:var(--n);border-bottom:1px solid var(--line)}.kwrow a:hover{border-color:var(--n)}
-.kwrow.sbx{margin-top:10px;font-size:13px;gap:4px 10px}.kwrow.sbx a{border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:#fff}
+.kwrow.sbx{margin-top:10px;font-size:13px;gap:4px 10px}#app .kwrow a{text-decoration:none}
+.kwrow.sbx a{border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:#fff;display:inline-flex;align-items:center;min-height:34px}
 .kwrow.sbx a:hover{background:var(--n);color:#fff;border-color:var(--n)}
 .kwx{border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;cursor:pointer;min-height:0;padding:2px 4px}
 .ulgb{display:flex;align-items:center;margin-top:12px}.ulgb .lg{width:56px;height:56px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px}
@@ -261,6 +262,93 @@ textarea{min-height:96px;resize:vertical}
 .scard h3{margin:0;font-size:17px;color:var(--n)}
 .scard .gchips{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 0}
 @media(max-width:600px){.scard{padding:12px}}
+/* ===== 모바일(390px) 가독성·조작성 개선 (2026-12-02) ===== */
+.mobonly{display:none}
+.tlist{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0 0;align-items:start}
+@media(min-width:760px){.tlist{grid-template-columns:1fr 1fr;gap:10px}}
+.tlist:not(.open) .trow[data-extra]{display:none}
+.trow{border:1px solid var(--line);border-left:3px solid var(--n);border-radius:4px;background:#fff;padding:10px 12px;min-width:0}
+.trow.off{display:none!important}
+.trtop{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.trtop b{font-size:15px;color:var(--n);letter-spacing:-.01em;font-weight:600}
+.trd{font-size:12px;font-weight:700;padding:2px 7px;border-radius:3px;white-space:nowrap;flex:none}
+.trd.up{background:#fdeceb;color:#b3261e}
+.trd.dn{background:#e8f6ee;color:#0a6b3d}
+.trd.eq{background:var(--g);color:var(--sub);font-weight:500}
+.tryears{display:flex;align-items:flex-end;gap:8px;margin-top:6px;flex-wrap:wrap}
+.tyr{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.tyr small{font-size:11px;color:var(--sub)}
+.tyr b{font-size:18px;color:var(--ink);letter-spacing:-.02em;white-space:nowrap}
+.tyr.at b{color:var(--b)}
+.tyrar{color:#9aa6b8;font-size:13px;padding-bottom:4px}
+.trfoot{font-size:12px;color:var(--sub);margin:4px 0 0;line-height:1.5}
+.trdet{margin-top:6px;border-top:1px dashed var(--line);padding-top:2px}
+.trdet summary{font-size:12.5px;color:var(--b);cursor:pointer;min-height:34px;display:flex;align-items:center;gap:4px;list-style:none}
+.trdet summary::-webkit-details-marker{display:none}
+.trdet summary::before{content:"＋";font-size:12px}
+.trdet[open] summary::before{content:"−"}
+.trdet ul{list-style:none;margin:2px 0 0;padding:0}
+.trdet li{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--sub);padding:3px 0;border-top:1px solid #f2f4f7}
+.trdet li b{color:var(--ink);font-weight:600;white-space:nowrap}
+.trmore{margin-top:12px}
+.uc[hidden]{display:none!important}
+.btn.xs{padding:5px 10px;font-size:12px;min-height:34px;margin:0}
+@media (max-width:640px){
+ .mobonly{display:block}
+ main h2{font-size:19px;line-height:1.35;margin:36px 0 10px}
+ main h2 i{font-size:12.5px;padding:2px 8px;vertical-align:1px}
+ .wrap{padding-left:14px;padding-right:14px}
+ .bc{font-size:13.5px}
+ .meta,.note{font-size:13.5px;line-height:1.65}
+ .chip{min-height:44px;padding:10px 14px;font-size:14.5px}
+ .btn{padding:12px 16px;font-size:15px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;margin:8px 8px 0 0}
+ .btn.xs{padding:8px 10px;font-size:13px;min-height:40px;margin:0;width:100%}
+ .st{min-height:44px;min-width:40px}
+ table.cmp.cardify td:nth-child(1){font-size:13px}
+ .tyr small{font-size:11.5px}
+ select{min-height:44px;font-size:15px;padding:10px}
+ .bar{gap:10px;margin-bottom:12px}
+ .bar label{display:flex;align-items:center;gap:8px;width:100%;min-width:0;font-size:14px}
+ .bar label select{flex:1 1 auto;min-width:0}
+ .bar>span.meta{font-size:12.5px}
+ .toc{gap:6px;padding:6px 0 8px;margin-bottom:8px;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),transparent 100%)}
+ .toc::-webkit-scrollbar{display:none}
+ .toc button{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;scroll-snap-align:start;display:flex;align-items:center;font-size:13.5px;background:#fff;color:var(--ink)}
+ .toc button:hover{color:var(--n);border-color:var(--n)}
+ .facts div{padding:14px 16px}
+ .facts small{font-size:12.5px}
+ .uhero{padding:16px}
+ .uhero h1{font-size:26px}
+ .uhero .row2{gap:10px 24px}
+ .dfind .fl{flex:1 1 100%}
+ .notice,.warn,.empty{padding:14px;font-size:14px;line-height:1.6}
+ table.cmp td,table.cmp th{font-size:14px}
+ table.cmp.cardify{font-size:14px}
+ table.cmp.cardify td{font-size:14px;line-height:1.5}
+ table.cmp.cardify td::before{font-size:11.5px}
+ table.cmp.cardify tr{padding:12px;margin-bottom:10px;gap:8px 12px}
+ table.cmp.cardify td:nth-child(2){font-size:16px}
+ table.cmp.cardify td[data-sec]{display:none}
+ table.cmp.cardify tr.full td[data-sec]{display:block}
+ #up{width:38px;height:38px;bottom:calc(72px + env(safe-area-inset-bottom,0px));box-shadow:0 4px 14px rgba(15,22,40,.14);font-size:15px;opacity:.94}
+ .hero{padding-top:28px}
+ .kwrow{gap:6px 14px;font-size:14.5px}
+ .kwrow.sbx{gap:8px}
+ .kwrow.sbx a{padding:9px 14px;min-height:42px;font-size:14px}
+ .cmpw.cmp3{-webkit-overflow-scrolling:touch}
+ .cmpw.cmp3 table.cmp{min-width:470px;width:100%}
+ .cmpw.cmp3 table.cmp th,.cmpw.cmp3 table.cmp td{padding:9px 10px;font-size:13.5px}
+ .cmpw.cmp3 table.cmp td:first-child,.cmpw.cmp3 table.cmp th:first-child{position:sticky;left:0;z-index:2;width:92px;min-width:92px;font-size:12.5px;box-shadow:1px 0 0 var(--line)}
+ .cmpw.cmp3 table.cmp th:not(:first-child){min-width:120px}
+ .hero .bn{font-size:clamp(40px,13vw,64px)}
+ .uc{padding:16px}
+ .trow{padding:12px}
+ .trtop b{font-size:16px}
+ .tyr b{font-size:19px}
+ .trfoot{font-size:12.5px}
+ .trdet summary{min-height:40px;font-size:13px}
+ .trdet li{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -1288,7 +1376,7 @@ function compare(){const c=cp();if(!c[CT].length&&c[CT==="학과"?"대학":"학�
  :UROWS();
  const EMPTY=/^(공식 자료 확인 필요|-|확인 필요|희망 학과 미설정|인재상 키워드 정보 없음|겹치는 키워드 없음|없음|모집요강 확인)$/;
  const R=R0.filter(r=>es.some(e=>{const v=String(r[1](e)||"").replace(/<[^>]+>/g,"").trim();return v&&!EMPTY.test(v)}));
- return `<h1 style="margin-top:36px">비교</h1>${tabs}<div class="cmpw"><table class="cmp"><thead><tr><th scope="col"><span class="sr-only">비교 항목</span></th>${es.map(e=>`<th scope="col"><a href="#/d/${id(e)}">${esc(e.n)}</a><br><button class="chip" data-cmp="${esc(e.n)}">제거</button></th>`).join("")}</tr></thead><tbody>${R.map(r=>`<tr><td>${r[0]}</td>${es.map(e=>`<td>${r[1](e)}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="note" style="margin-top:20px"><button class="btn s" data-cmpclr>비교 목록 비우기</button> 출처 ${esc(es[0].s)} · 업데이트 ${UPD}</p><p class="meta">전형 조건(교과·종합 방법, 수능최저, 면접, 반영교과·진로선택)은 대교협 어디가 「2027학년도 전형별 주요사항」 기준입니다. 정리하지 않은 대학은 ‘모집요강 확인’으로 표기했고, 모든 대학이 미정리인 항목은 표에서 뺐습니다. 지원 전 각 대학 입학처 모집요강을 확인하세요. <a href="#/sources">자료 출처·이용 조건</a></p>`}
+ return `<h1 style="margin-top:36px">비교</h1>${tabs}<p class="meta mobonly">항목 칸은 왼쪽에 고정되고, 옆으로 밀면 나머지 대상도 볼 수 있습니다.</p><div class="cmpw cmp3"><table class="cmp"><thead><tr><th scope="col"><span class="sr-only">비교 항목</span></th>${es.map(e=>`<th scope="col"><a href="#/d/${id(e)}">${esc(e.n)}</a><br><button class="chip" data-cmp="${esc(e.n)}">제거</button></th>`).join("")}</tr></thead><tbody>${R.map(r=>`<tr><td>${r[0]}</td>${es.map(e=>`<td>${r[1](e)}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="note" style="margin-top:20px"><button class="btn s" data-cmpclr>비교 목록 비우기</button> 출처 ${esc(es[0].s)} · 업데이트 ${UPD}</p><p class="meta">전형 조건(교과·종합 방법, 수능최저, 면접, 반영교과·진로선택)은 대교협 어디가 「2027학년도 전형별 주요사항」 기준입니다. 정리하지 않은 대학은 ‘모집요강 확인’으로 표기했고, 모든 대학이 미정리인 항목은 표에서 뺐습니다. 지원 전 각 대학 입학처 모집요강을 확인하세요. <a href="#/sources">자료 출처·이용 조건</a></p>`}
 /* ===== 수시 6장 조합 설계 (2026-12-02) ===== */
 const SUSI_MAX=6,SUSI_YR="2028학년도",SUSI_DISC="참고용 시뮬레이션이며 실제 원서 접수 전 대학별 최종 모집요강과 고사 일정을 직접 확인해야 합니다.";
 const susiRows=()=>{const a=ls.get("susi",[]);return Array.isArray(a)?a.filter(x=>x&&x.u).slice(0,SUSI_MAX):[]};
@@ -1429,15 +1517,17 @@ function initUniSearch(){
  const q=$("#udq");if(!q)return;
  const wrap=$("#udlist"),msg=$("#udqmsg"),typ=$("#udt"),emp=$("#udempty");
  if(!wrap)return;
- const chips=[...wrap.querySelectorAll("[data-ud]")],rows=[...document.querySelectorAll("#app tr[data-dept]")];
+ const chips=[...wrap.querySelectorAll("[data-ud]")],rows=[...document.querySelectorAll("#app [data-dept]")],tl=$("#trlist"),trm=$("[data-trmore]");
  const ty=n=>/학부|계열|군$/.test(n)?"학부·계열":/전공/.test(n)?"전공":/학과|과$/.test(n)?"학과":"기타";
  const hit=(name,raw)=>{if(!raw)return true;const v=norm(raw);if(isCho(v))return cho(name).includes(v);return norm(name).includes(v)||cho(name).includes(v)};
  const run=()=>{const raw=(q.value||"").trim(),t=typ?typ.value:"";let n=0,rn=0;
   chips.forEach(c=>{const nm=c.getAttribute("data-ud")||c.textContent;const ok=(!t||ty(nm)===t)&&hit(nm,raw);c.classList.toggle("off",!ok);if(ok)n++});
-  if(raw||t){if(!wrap.classList.contains("open")){wrap.classList.add("open");wrap.dataset.auto="1"}}
-  else if(wrap.dataset.auto){wrap.classList.remove("open");delete wrap.dataset.auto}
+  if(raw||t){if(!wrap.classList.contains("open")){wrap.classList.add("open");wrap.dataset.auto="1"}
+   if(tl&&!tl.classList.contains("open")){tl.classList.add("open");tl.dataset.auto="1";if(trm)trm.hidden=true}}
+  else if(wrap.dataset.auto){wrap.classList.remove("open");delete wrap.dataset.auto
+   if(tl&&tl.dataset.auto){tl.classList.remove("open");delete tl.dataset.auto;if(trm)trm.hidden=false;rows.forEach(x=>x.classList.remove("off"))}}
   rows.forEach(tr=>{const ok=!raw||hit(tr.getAttribute("data-dept")||"",raw);tr.classList.toggle("off",!ok);if(ok)rn++});
-  if(msg)msg.innerHTML=`<b>${n}</b> / ${chips.length}개 학과·모집단위${rows.length?` · 입결 표 ${rn}건 표시`:""}${raw?` · “${esc(raw)}”`:""}`;
+  if(msg)msg.innerHTML=`<b>${n}</b> / ${chips.length}개 학과·모집단위${rows.length?` · 입결 ${rn}건 표시`:""}${raw?` · “${esc(raw)}”`:""}`;
   if(emp)emp.hidden=!!n};
  q.addEventListener("input",run);if(typ)typ.addEventListener("change",run);run();
 }
@@ -2116,9 +2206,9 @@ function pyramidPage(){const depts=[...new Set([...D.filter(e=>e.t==="학과").m
  const f=FF,A=adm();
  const {us,rm,rowF}=finderList();
  const selO=(k,l,o)=>`<label class="fl"><span>${l}</span><select data-ff="${k}"><option value="">전체</option>${o.map(x=>`<option value="${esc(x)}" ${f[k]===x?"selected":""}>${esc(x)}</option>`).join("")}</select></label>`;
- const card=e=>{const u=udAll()[e.n]||{},tr=u.tr||{},kr=latest(A.filter(r=>r.univ===e.n&&r.type==="교과"&&(!f.sc||r.scale===f.sc)&&dmatch(r,f.dept))),jj=tr["종합"]||{};
+ const card=(e,ci=0)=>{const u=udAll()[e.n]||{},tr=u.tr||{},kr=latest(A.filter(r=>r.univ===e.n&&r.type==="교과"&&(!f.sc||r.scale===f.sc)&&dmatch(r,f.dept))),jj=tr["종합"]||{};
   const anyA=A.some(r=>r.univ===e.n);
-  return `<div class="uc">${logoBox(e,64)}<h3><a href="#/d/${id(e)}">${esc(e.n)}</a></h3><span class="bd">${GOF(e.n)||"대학군 외"}</span><span class="bd o">${e.rg} · ${e.kd}</span>
+  return `<div class="uc"${ci>=24?" hidden":""}>${logoBox(e,64)}<h3><a href="#/d/${id(e)}">${esc(e.n)}</a></h3><span class="bd">${GOF(e.n)||"대학군 외"}</span><span class="bd o">${e.rg} · ${e.kd}</span>
   <p class="meta">${u.slogan?`<b>슬로건</b> ${esc(u.slogan)}<br>`:""}${(u.talent||[]).length?`<b>인재상</b> ${esc(u.talent[0].name)}<br>`:""}<b>교과전형</b> ${kr?`${esc(kr.dept)} ${cutTxt(kr)} · ${kr.scale}등급제`:anyA?"이 대학 교과전형 자료 없음":"입결 자료 없음"}${jj.docr||jj.ivr?`<br><b>종합전형</b> 서류 ${esc(jj.docr||"확인 필요")} · 면접 ${esc(jj.ivr||"확인 필요")}`:""}</p><a class="btn s" href="#/d/${id(e)}">상세 정보 보기</a></div>`};
  return `<h1 style="margin-top:36px">대학 피라미드</h1><p class="meta">대학군별로 대학을 한눈에 보고, 대학 이름을 눌러 상세 입시 정보를 확인.</p>${pyr()}
  <h2>학과별 입결 검색</h2><div class="sb" style="max-width:520px"><form onsubmit="return false" style="display:flex;border:1px solid var(--n);border-radius:4px"><input id="dr_in" list="dl_d" placeholder="학과명 (예: 행정학과)" style="flex:1;min-width:0;border:0;font:inherit;font-size:16px;padding:12px;outline:0"><datalist id="dl_d">${depts.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><button class="go" data-drgo type="button" style="border:0;background:var(--n);color:#fff;padding:0 20px">검색</button></form></div>
@@ -2127,7 +2217,7 @@ function pyramidPage(){const depts=[...new Set([...D.filter(e=>e.t==="학과").m
  <div><button class="btn s" data-ffreset>조건 초기화</button></div>
  ${f.cut&&!f.sc?`<div class="warn">내신 입결 조건은 등급제에 따라 의미가 다름. 등급제를 함께 선택.</div>`:""}
  ${A.length?`<p class="meta">입결 조건은 9등급제 공개 자료(2026·2025학년도) 기준입니다. 수능 최저·면접은 아직 공개 자료를 넣지 않아 해당 조건은 사용할 수 없습니다.</p>`:`<div class="notice">입결 데이터가 없어 입결 조건으로 걸러지는 대학이 없음. <a href="#/data">데이터 관리</a></div>`}
- ${us.length?`<div class="uc-grid">${us.map(card).join("")}</div>`:`<div class="empty">조건에 맞는 대학 없음</div>`}
+ ${us.length?`<div class="uc-grid" id="uclist" data-shown="24">${us.map((e,i)=>card(e,i)).join("")}</div>${us.length>24?`<button class="btn s" data-ucmore data-step="24" data-total="${us.length}">대학 ${Math.min(24,us.length-24)}곳 더 보기</button>`:""}`:`<div class="empty">조건에 맞는 대학 없음</div>`}
  <p class="note">입결·전형 정보는 입력된 공식 자료 기준. 입력되지 않은 항목은 공식 자료 확인 필요로 표시. 대학군은 참고용 분류.</p>`}
 function finderList(){const f=FF,A=adm();let us=D.filter(e=>e.t==="대학");
  if(f.grp){const g=GROUPS.find(x=>x.id===f.grp);us=us.filter(e=>g&&g.u.includes(e.n))}
@@ -2159,6 +2249,37 @@ const LC=(seq,mx)=>{const W=520,H=210,L=38,R=20,T=26,B=36,vs=seq.map(x=>x.v),lo=
  const grids=[a,(a+b)/2,b].map((v,k)=>`<line x1="${L}" x2="${W-R}" y1="${ys(v)}" y2="${ys(v)}" stroke="#e2e5ea" stroke-dasharray="${k===1?"3 4":"0"}"/><text x="${L-6}" y="${ys(v)+4}" font-size="11" text-anchor="end" fill="#5b6575">${v.toFixed(1)}</text>`).join("");
  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="최근 입결 변화 그래프. 위쪽이 더 좋은 등급. ${seq.map(x=>yr(x.y)+"학년도 "+f2(x.v)+"등급").join(", ")}">${grids}<polyline fill="none" stroke="#1f4fd8" stroke-width="2" points="${seq.map((x,i)=>xs(i)+","+ys(x.v)).join(" ")}"/>${seq.map((x,i)=>{const an=seq.length===1?"middle":i===0?"start":i===seq.length-1?"end":"middle";return `<circle cx="${xs(i)}" cy="${ys(x.v)}" r="4" fill="#0e2354"/><text x="${xs(i)}" y="${ys(x.v)-10}" font-size="11" text-anchor="${an}" fill="#0e2354">${f2(x.v)}</text><text x="${xs(i)}" y="${H-12}" font-size="11" text-anchor="${an}" fill="#5b6575">${yr(x.y)}</text>`}).join("")}</svg>`};
 let TFSEL="";
+let TRS="cut";const TRSHOW=10;
+function utrend(rows,dm,sc,isK,e){
+ const yrs=[...new Set(rows.map(r=>r.year))].sort((a,b)=>yrNum(a)-yrNum(b)).slice(-3);
+ const lab=y=>String(y).replace("학년도","");
+ const items=Object.keys(dm).map(d=>{const per=[];
+  yrs.forEach(y=>{const cs=dm[d].filter(r=>r.year===y&&cutOf(r)!=null);if(!cs.length)return;
+   const v=cs.map(cutOf);per.push({y:y,lo:Math.min.apply(null,v),hi:Math.max.apply(null,v),n:v.length,rows:cs})});
+  return {d:d,per:per}}).filter(x=>x.per.length);
+ if(!items.length)return `<h2>최근 3년 입결 변화</h2><div class="notice"><b>${sc}등급제 ${isK?"교과":"종합"}전형 입결이 아직 없습니다.</b><br>등급제나 전형을 바꾸거나 대학 입학처 자료를 확인하세요. 수능 백분위로 공개한 모집단위는 등급 변화 비교에서 빠집니다.</div>`;
+ const dl=it=>{if(it.per.length<2)return null;const a=it.per[it.per.length-2],b=it.per[it.per.length-1];return {d:Math.round((b.lo-a.lo)*100)/100,a:a,b:b}};
+ const lastLo=it=>it.per[it.per.length-1].lo;
+ const sorted=items.slice();
+ if(TRS==="name")sorted.sort((a,b)=>a.d.localeCompare(b.d,"ko"));
+ else if(TRS==="chg")sorted.sort((a,b)=>{const x=dl(a),y=dl(b);return (y?Math.abs(y.d):-1)-(x?Math.abs(x.d):-1)||lastLo(a)-lastLo(b)});
+ else sorted.sort((a,b)=>lastLo(a)-lastLo(b)||a.d.localeCompare(b.d,"ko"));
+ const M=items.filter(x=>x.per.length>1).length;
+ const lv=items.map(lastLo),rng=f2(Math.min.apply(null,lv))+"~"+f2(Math.max.apply(null,lv));
+ const item=(it,i)=>{const df=dl(it),p0=it.per[0],pl=it.per[it.per.length-1],cut=pl.rows[0].c70!=null?"70%컷":"평균";
+  const badge=df?`<span class="trd ${df.d<-0.005?"dn":(df.d>0.005?"up":"eq")}" title="${df.a.lo>df.b.lo?"등급이 좋아짐":(df.a.lo<df.b.lo?"등급이 나빠짐":"변화 없음")} · ${f2(df.a.lo)} → ${f2(df.b.lo)}">${df.d<-0.005?"▼":(df.d>0.005?"▲":"–")} ${Math.abs(df.d).toFixed(2)}</span>`:"";
+  const cells=it.per.map((p,k)=>`${k?`<span class="tryar">→</span>`:""}<span class="tyr${k===it.per.length-1&&it.per.length>1?" at":""}"><small>${esc(p.y)}</small><b>${p.lo===p.hi?f2(p.lo):f2(p.lo)+"~"+f2(p.hi)}</b></span>`).join("");
+  const many=it.per.some(p=>p.n>1);
+  const det=many?`<details class="trdet"><summary>전형별 값 보기</summary><ul>${it.per.map(p=>p.rows.slice().sort((a,b)=>cutOf(a)-cutOf(b)).map(r=>`<li><span>${esc(lab(r.year))}학년도 · ${esc(r.track)}</span><b>${f2(cutOf(r))}</b></li>`).join("")).join("")}</ul></details>`:"";
+  return `<article class="trow" data-dept="${esc(it.d)}"${i>=TRSHOW?" data-extra=\"1\"":""}><div class="trtop"><b>${esc(it.d)}</b>${badge}</div><div class="tryears">${cells}</div><p class="trfoot">${it.per.length>1?`${cut} 기준${many?" · 전형 여러 개":""}`:`${cut} · ${esc(p0.y)}만 공개`}</p>${det}</article>`};
+ const hasQ=UDL(e.n).length>0;
+ return `<h2>최근 3년 입결 변화 <i>${yrs.map(lab).join("·")}학년도 · ${items.length}개 모집단위</i></h2>
+ <p class="meta">공개 입결이 있는 모집단위 <b>${items.length}개</b>를 학년도별로 모두 놓았습니다. <b>${isK?"학생부교과":"학생부종합"}전형 · ${sc}등급제</b> 기준이고 전형 필터도 함께 적용됩니다.${hasQ?" 위 검색창에 입력하면 이 목록도 걸러집니다.":""}${M?` 학년도별 비교가 가능한 모집단위는 <b>${M}개</b>입니다.`:" 공개된 학년도가 한 해뿐이라 아직 변화 비교는 어렵습니다."}</p>
+ <div class="bar"><label>정렬 <select data-trs><option value="cut"${TRS==="cut"?" selected":""}>최근 입결 좋은 순</option><option value="chg"${TRS==="chg"?" selected":""}>변화 큰 순</option><option value="name"${TRS==="name"?" selected":""}>이름순</option></select></label><span class="meta">최근 학년도 ${sc}등급제 ${rng}등급 범위</span></div>
+ <div class="tlist" id="trlist">${sorted.map(item).join("")}</div>
+ ${items.length>TRSHOW?`<button class="btn s trmore" data-trmore>나머지 ${items.length-TRSHOW}개 모집단위 보기</button>`:""}
+ <p class="meta">값은 대교협 어디가 「전년도 결과공개」의 70%컷이며 없으면 입력된 평균입니다. 전형이 여러 개인 모집단위는 가장 높은 컷(가장 작은 값)을 대표값으로 쓰고 범위를 함께 적었습니다. <b>▼·▲</b>는 두 학년도의 대표값을 뺀 차이로, ▼는 등급이 좋아진 쪽입니다. <b>–</b>는 공개되지 않은 값이고, 학년도마다 모집단위 개편·모집 규모가 달라 단순 비교는 어긋날 수 있습니다. · <a href="#/sources">자료 출처·이용 조건</a></p>`;
+}
 function utabs(e){const A=adm().filter(r=>r.univ===e.n),sc=US||prof().sc||"9",ud=udAll()[e.n]||{};const hasK0=A.some(r=>r.type==="교과"&&r.scale===sc),hasJ0=A.some(r=>r.type==="종합"&&r.scale===sc);if(UT==="교과"&&!hasK0&&hasJ0)UT="종합";else if(UT==="종합"&&!hasJ0&&hasK0)UT="교과";const tr=(ud.tr||{})[UT]||{},isK=UT==="교과",fl=isK?TFC:TFJ;
  const allRows=A.filter(r=>r.type===UT&&r.scale===sc).sort((a,b)=>yrNum(b.year)-yrNum(a.year)||a.dept.localeCompare(b.dept,"ko")),other=A.filter(r=>r.type===UT&&r.scale!==sc).length;
  const trks=[...new Set(allRows.map(r=>r.track))],tfn=trks.includes(TFSEL)?TFSEL:"";
@@ -2173,14 +2294,9 @@ function utabs(e){const A=adm().filter(r=>r.univ===e.n),sc=US||prof().sc||"9",ud
  if(!rows.length)h+=`<div class="notice"><b>${sc}등급제 ${isK?"교과":"종합"}전형 입결 자료가 없습니다.</b><br>${sc==="5"?"5등급제 내신은 2022 개정 교육과정이 적용되는 2028학년도 대입부터 쓰이므로, 아직 공개된 5등급제 입결이 없습니다. 9등급제 결과를 5등급제 값으로 환산해 보여주지 않습니다.":"이 대학·전형의 결과가 아직 공개되지 않았거나 NEXORA가 확인하지 못했습니다."}${other?` (다른 등급제 자료 ${other}건은 등급제 버튼을 바꾸면 볼 수 있습니다.)`:""}</div><div>${ext("https://www.adiga.kr","어디가에서 확인")}${ext(gs(e.n+" 입학처 입시결과"),"입학처 검색")}</div>`;
  const tfBar=trks.length>3?`<div class="bar" style="margin-bottom:8px"><label>전형 <select data-tf><option value="">전체 전형 (${allRows.length}건)</option>${trks.map(t=>`<option value="${esc(t)}" ${tfn===t?"selected":""}>${esc(t)} (${allRows.filter(r=>r.track===t).length})</option>`).join("")}</select></label><span class="meta">${tfn?"선택한 전형만 표시":"전형을 고르면 해당 전형만 볼 수 있습니다."}</span></div>`:"";
  if(!rows.length)h+=`<div class="notice">${tfn?"선택한 전형의 자료가 없습니다.":"표시할 입결 자료가 없습니다."} 위 안내에서 공식 자료를 확인하세요.</div>`;
- else h+=tfBar+`<div class="cmpw cardify"><table class="cmp mini cardify"><thead><tr><th>학년도</th><th>모집단위</th><th>전형</th><th>모집</th><th>경쟁률</th><th>충원</th><th>평균</th><th>50%컷</th><th>70%컷</th><th>환산점수</th><th>구분</th><th>지표</th><th>출처 · 확인일</th></tr></thead><tbody>${rows.map(r=>`<tr data-dept="${esc(r.dept)}"><td data-l="학년도">${esc(r.year)}</td><td data-l="모집단위">${esc(r.dept)}</td><td data-l="전형">${esc(r.track)}</td><td data-l="모집">${r.quota?esc(r.quota):"–"}</td><td data-l="경쟁률">${r.comp?esc(r.comp):"–"}</td><td data-l="충원">${r.fill?esc(r.fill):"–"}</td><td data-l="평균">${r.mean==null&&r.avg==null?"–":f2(r.mean!=null?r.mean:r.avg)}${r.last!=null?` <span class="meta">(최저 ${f2(r.last)})</span>`:""}</td><td data-l="50%컷">${r.c50==null?"–":f2(r.c50)}</td><td data-l="70%컷">${r.c70==null?"–":f2(r.c70)}</td><td data-l="환산점수">${r.conv?esc(r.conv):"–"}</td><td data-l="구분">${kindB(r)}${/추정/.test(r.kind||"")?` <span class="bd w">추정</span>`:""}</td><td data-l="지표">${r.base2?esc(r.base2):"–"}</td><td data-l="출처 · 확인일">${srcLbl(r)}<br>${esc(r.date||"확인 필요")}</td></tr>`).join("")}</tbody></table></div><p class="meta">출처 · 대교협 대입정보포털 어디가 「전형 평가기준 및 전년도 결과공개」(최종등록자 50%·70%컷, 2026·2025학년도) · 한국전문대학교육협의회 전문대학포털 「전년도 입시결과」(합격자 평균·최저, 2026·2025학년도) · 확인일 2026-12-02. 수능 백분위로 공개한 자료는 지표에 ‘합격자 백분위’로 구분해 표시합니다. <b>–</b>는 공개되지 않았거나 넣지 않은 값. 구분 · 공식 공개 / 대학 환산 / 추정 참고값 / 미확인. 50%컷과 70%컷이 같은 값이면 출처가 한 값만 공개했거나 선발 인원이 적어 두 지점 값이 같게 공개된 경우입니다. · <a href="#/sources">자료 출처·이용 조건</a></p>`;
- const dm=dgroup(rows),dn=Object.keys(dm),sd=dn.includes(TRD)?TRD:(dn.find(x=>pf().dp.some(p2=>dmatch({dept:x},p2)))||dn[0]);
- if(dn.length){const ser=dm[sd].filter(r=>cutOf(r)!=null).sort((a,b)=>yrNum(a.year)-yrNum(b.year)).slice(-3);
-  h+=`<h2>최근 3개년 입결 변화</h2><div class="bar"><label>모집단위 <select data-trd>${dn.map(x=>`<option ${x===sd?"selected":""}>${esc(x)}</option>`).join("")}</select></label></div>`;
-  h+=ser.length>=2?`<div class="cmpw">${LC(ser.map(r=>({v:cutOf(r),y:r.year})),sc==="5"?5:9)}</div><p class="meta">${ser.every(r=>r.c70!=null)?"70%컷":"입력된 70%컷 또는 평균"} 기준 · 위쪽이 더 좋은 등급 · 학년도별 모집 규모와 전형이 달라질 수 있음</p>`:`<div class="notice">변화 비교 불가 · 같은 모집단위의 2개 학년도 이상 입결 필요.</div>`;
-  const lt=dn.map(d=>latest(dm[d])).filter(r=>cutOf(r)!=null).sort((a,b)=>cutOf(a)-cutOf(b)),mx=sc==="5"?5:9;
-  if(lt.length){const lv=lt.map(r=>cutOf(r)),blo=Math.min(...lv),bhi=Math.max(...lv),sp=(bhi-blo)||1;
-   h+=`<h2>학과별 입결 비교 <i>최근 학년도</i></h2><div class="box">${lt.map(r=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(r.dept)} <span class="meta">${esc(r.year)} · ${r.c70!=null?"70%컷":"평균"} ${f2(cutOf(r))}</span></span><div class="pgb" style="margin-top:4px"><i style="width:${(8+(bhi-cutOf(r))/sp*92).toFixed(0)}%"></i></div></div>`).join("")}<p class="meta" style="padding-top:8px">막대가 길수록 더 좋은 등급 · 이 대학 최근 학년도 ${f2(blo)}~${f2(bhi)}등급 범위에서 비교. 학과마다 입결 차이가 큼.</p></div>`}}
+ else h+=tfBar+`<div class="cmpw cardify"><table class="cmp mini cardify"><thead><tr><th>학년도</th><th>모집단위</th><th>전형</th><th>모집</th><th>경쟁률</th><th>충원</th><th>평균</th><th>50%컷</th><th>70%컷</th><th>환산점수</th><th>구분</th><th>지표</th><th>출처 · 확인일</th></tr></thead><tbody>${rows.map(r=>`<tr data-dept="${esc(r.dept)}"><td data-l="학년도">${esc(r.year)}</td><td data-l="모집단위">${esc(r.dept)}</td><td data-l="전형">${esc(r.track)}</td><td data-l="모집">${r.quota?esc(r.quota):"–"}</td><td data-l="경쟁률">${r.comp?esc(r.comp):"–"}</td><td data-l="충원" data-sec="1">${r.fill?esc(r.fill):"–"}</td><td data-l="평균" data-sec="1">${r.mean==null&&r.avg==null?"–":f2(r.mean!=null?r.mean:r.avg)}${r.last!=null?` <span class="meta">(최저 ${f2(r.last)})</span>`:""}</td><td data-l="50%컷">${r.c50==null?"–":f2(r.c50)}</td><td data-l="70%컷">${r.c70==null?"–":f2(r.c70)}</td><td data-l="환산점수" data-sec="1">${r.conv?esc(r.conv):"–"}</td><td data-l="구분" data-sec="1">${kindB(r)}${/추정/.test(r.kind||"")?` <span class="bd w">추정</span>`:""}</td><td data-l="지표" data-sec="1">${r.base2?esc(r.base2):"–"}</td><td data-l="출처 · 확인일" data-sec="1">${srcLbl(r)}<br>${esc(r.date||"확인 필요")}</td><td class="mobonly"><button class="btn s xs" data-rowmore type="button">상세 값 보기</button></td></tr>`).join("")}</tbody></table></div><p class="meta">출처 · 대교협 대입정보포털 어디가 「전형 평가기준 및 전년도 결과공개」(최종등록자 50%·70%컷, 2026·2025학년도) · 한국전문대학교육협의회 전문대학포털 「전년도 입시결과」(합격자 평균·최저, 2026·2025학년도) · 확인일 2026-12-02. 수능 백분위로 공개한 자료는 지표에 ‘합격자 백분위’로 구분해 표시합니다. <b>–</b>는 공개되지 않았거나 넣지 않은 값. 구분 · 공식 공개 / 대학 환산 / 추정 참고값 / 미확인. 50%컷과 70%컷이 같은 값이면 출처가 한 값만 공개했거나 선발 인원이 적어 두 지점 값이 같게 공개된 경우입니다. · <a href="#/sources">자료 출처·이용 조건</a></p>`;
+ const dm=dgroup(rows),dn=Object.keys(dm);
+ if(dn.length)h+=utrend(rows,dm,sc,isK,e);
  return h}
 function uprof(e){const u=udAll()[e.n]||{},has=k=>u[k]&&String(u[k]).trim(),miss=UF.filter(x=>!has(x[0])).map(x=>x[1]);
  const img=/^(https:\/\/|images\/)/.test(u.image||"")?`<img src="${esc(u.image)}" alt="${esc(e.n)} 대표 이미지" loading="lazy" referrerpolicy="no-referrer" style="width:100%;max-height:300px;object-fit:cover;border-radius:4px;margin:10px 0" onerror="this.remove()">`:"";
@@ -2213,6 +2329,9 @@ document.addEventListener("click",e=>{const t=e.target;
  const us=t.closest("[data-us]");if(us){US=us.dataset.us;KEEP=true;route();return}
  if(t.closest("[data-drgo]")){const v=$("#dr_in").value.trim();if(v)location.hash="#/dr/"+enc(v);return}
  if(t.closest("[data-ffreset]")){FF={};KEEP=true;route();return}
+ const rwm=t.closest("[data-rowmore]");if(rwm){const tr=rwm.closest("tr");const on=tr.classList.toggle("full");rwm.textContent=on?"상세 접기":"상세 값 보기";return}
+ const trm2=t.closest("[data-trmore]");if(trm2){const l=$("#trlist");if(l)l.classList.add("open");trm2.remove();return}
+ const ucm=t.closest("[data-ucmore]");if(ucm){const g=$("#uclist");if(g){const step=+ucm.dataset.step||24,total=+ucm.dataset.total||0,cur=+g.dataset.shown||step,next=cur+step,all=[...g.querySelectorAll(".uc")];all.forEach((c,i)=>{c.hidden=i>=next});g.dataset.shown=next;if(next>=total)ucm.remove();else ucm.textContent=`대학 ${Math.min(step,total-next)}곳 더 보기`}return}
  if(t.closest("[data-saveud2]")){const n=$("#ud_n").value,all={...udAll()},old=all[n]||{},o={tr:old.tr||{}};
   ["slogan","image","home","admsite","src","date",...UF.map(x=>x[0])].forEach(k=>{o[k]=$("#ud_"+k).value.trim()});
   o.talent=$("#ud_talent").value.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const c=l.split("|").map(x=>x.trim());return{name:c[0],kw:(c[1]||"").split(",").map(x=>x.trim()).filter(Boolean),desc:c[2]||""}});
@@ -2223,7 +2342,7 @@ document.addEventListener("click",e=>{const t=e.target;
   });
 document.addEventListener("change",e=>{const t=e.target;
  if(t.dataset.ff!==undefined){FF[t.dataset.ff]=t.value;KEEP=true;route();return}
- if(t.dataset.trd!==undefined){TRD=t.value;KEEP=true;route();return}
+ if(t.dataset.trs!==undefined){TRS=t.value;KEEP=true;route();return}
  if(t.id==="g_d"){GD=t.value;KEEP=true;route();return}if(t.id==="g_s"){GS=t.value;KEEP=true;route();return}
  if(t.id==="tf_n"){TFN=t.value;KEEP=true;route();return}if(t.id==="tf_t"){TFT=t.value;KEEP=true;route()}});
 
