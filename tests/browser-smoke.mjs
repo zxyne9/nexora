@@ -260,6 +260,8 @@ twMode.chips.includes("local") && twMode.localOn && twMode.srv
   : bad(`교사용 저장 위치 선택 이상 ${JSON.stringify(twMode)}`);
 
 await go("#/t/대학", 900);
+const logoImgs = await page.evaluate(() => document.querySelectorAll(".lgb img").length);
+logoImgs === 0 ? ok("대학 로고 이미지 0개(텍스트 배지 전용)") : bad(`대학 로고 이미지 ${logoImgs}개 남음`);
 const broken = await page.evaluate(() => [...document.querySelectorAll(".lgb img")].filter((i) => i.complete && i.naturalWidth === 0).length);
 broken === 0 ? ok("대학 로고 깨진 이미지 0") : bad(`깨진 로고 ${broken}개`);
 const badges = await page.evaluate(() => document.querySelectorAll(".lgb.tx").length);
