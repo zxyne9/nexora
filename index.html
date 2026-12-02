@@ -33,10 +33,10 @@
 <meta name="apple-mobile-web-app-title" content="Nexora">
 <script src="nexora-config.js"></script>
 <script src="biz-info.js"></script>
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=optional"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=optional" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=optional" rel="stylesheet"></noscript>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+
 <style>
-:root{--n:#0e2354;--b:#1f4fd8;--bl:#eef2fc;--g:#f4f5f7;--line:#e2e5ea;--sub:#5b6575;--ink:#151b28;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--ink-900:#0F172A;--ink-700:#334155;--ink-500:#64748B;--navy-800:#1E3A8A;--navy-600:#1D4ED8;--navy-50:#EFF6FF;--line:#E2E8F0;--surface:#FFFFFF;--bg:#F8FAFC;--accent:#B45309;--danger:#B91C1C;--success:#047857;--n:var(--navy-800);--b:var(--navy-600);--bl:var(--navy-50);--g:var(--bg);--sub:var(--ink-500);--ink:var(--ink-900);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:#fff;color:var(--ink);font-family:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.6;word-break:keep-all;-webkit-font-smoothing:antialiased}
 button{font:inherit;cursor:pointer;color:inherit}a{color:inherit}
@@ -130,8 +130,8 @@ select{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);
 .fi .wm{color:var(--n);font-size:18px}
 @media (max-width:760px){.fi{grid-template-columns:1fr}.hero{padding-top:40px}}
 button,.btn,select{min-height:40px}.chip{display:inline-flex;align-items:center;min-height:36px}
-.cv{aspect-ratio:16/6;min-height:120px;border-radius:4px;color:#fff;padding:18px 22px;display:flex;flex-direction:column;justify-content:flex-end;margin:12px 0;position:relative;overflow:hidden;background:linear-gradient(135deg,#0e2354,#2a4da0)}
-.cv.g1{background:linear-gradient(135deg,#12306e,#1f4fd8)}.cv.g2{background:linear-gradient(135deg,#17335f,#3b6fd8)}
+.cv{aspect-ratio:16/6;min-height:120px;border-radius:var(--r-md);color:#fff;padding:18px 22px;display:flex;flex-direction:column;justify-content:flex-end;margin:12px 0;position:relative;overflow:hidden;background:var(--navy-800)}
+.cv.g1{background:var(--navy-800)}.cv.g2{background:var(--navy-800)}
 .cv:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,#ffffff0d 0 2px,transparent 2px 18px)}
 .cv>*{position:relative}.cv b{font-size:clamp(22px,5vw,38px);letter-spacing:-.02em;line-height:1.15}.cv small{opacity:.8;font-size:12px;margin-top:4px}
 .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -148,10 +148,11 @@ ul.pl{margin:0;padding-left:18px}.pl li{margin:5px 0}
 .ulist a.l small{color:var(--sub)}
 .stats{display:flex;flex-wrap:wrap;gap:10px 36px;margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}.stats b{display:block;font-size:24px;color:var(--n);letter-spacing:-.02em;line-height:1.2}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-.tile{display:flex;flex-direction:column;justify-content:flex-end;min-height:108px;padding:14px 16px;border-radius:4px;color:#fff;text-decoration:none;background:linear-gradient(135deg,#0e2354,#2a4da0);transition:transform .2s}
-.tile.g1{background:linear-gradient(135deg,#12306e,#1f4fd8)}.tile.g2{background:linear-gradient(135deg,#17335f,#3b6fd8)}.tile:hover{transform:translateY(-2px)}.tile b{font-size:17px}.tile small{opacity:.8;line-height:1.4}
+.tile{display:flex;flex-direction:column;justify-content:flex-end;min-height:108px;padding:14px 16px;border-radius:var(--r-md);color:#fff;text-decoration:none;background:var(--navy-800);transition:none}
+.tile.g1{background:var(--navy-800)}.tile.g2{background:var(--navy-800)}.tile b{font-size:17px}.tile small{opacity:.9;line-height:1.4;font-size:14px}
 @media (prefers-reduced-motion:reduce){.tile{transition:none}}
-.bc{font-size:13px;color:var(--sub);margin-top:24px}.bc a{text-decoration:none}.bc a:hover{color:var(--b)}
+.bc{font-size:14px;color:var(--ink-500);margin-top:24px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.bc a{min-height:44px;display:inline-flex;align-items:center}.bc a{text-decoration:none}.bc a:hover{color:var(--b)}
 .dl{display:grid;grid-template-columns:200px 1fr;gap:36px;align-items:start;margin-top:4px}.dm{min-width:0}.dm h2{scroll-margin-top:72px}
 .toc{position:sticky;top:76px;font-size:14px}.toc p{margin:0 0 6px;font-size:12px;color:var(--sub)}.toc button{display:block;border:0;background:none;padding:5px 0;color:var(--sub);text-align:left;min-height:0;line-height:1.35;white-space:normal}.toc button:hover{color:var(--n)}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);margin:16px 0}
@@ -198,7 +199,7 @@ textarea{min-height:96px;resize:vertical}
 .warn{background:#fffaf0;border:1px solid #efd9a8;color:#8a5a00;padding:12px 14px;font-size:14px;margin:10px 0}
 .pyr{display:flex;flex-direction:column;align-items:center;gap:6px;margin:14px 0}
 .lv{width:var(--w);border:1px solid var(--line);border-left:4px solid var(--c);background:#fff;padding:10px 12px}
-.lh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;font-size:14px}.lh b{color:var(--c);font-size:16px}.lh small{color:var(--sub)}.lh a{font-size:13px;color:var(--b);text-decoration:none;white-space:nowrap}
+.lh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;font-size:14px}.lh b{color:var(--c);font-size:16px}.lh small{color:var(--sub)}.lh a{font-size:14px;color:var(--navy-600);text-decoration:none;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
 .lt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .pt{display:flex;flex-direction:column;gap:4px;width:116px;text-decoration:none;text-align:center}.pt b{font-size:13px;font-weight:500;color:var(--ink)}.pt:hover b{color:var(--b)}
 .lgb{background:#fff;border:1px solid var(--line);border-radius:4px;display:flex;align-items:center;justify-content:center;padding:6px;overflow:hidden}
@@ -229,7 +230,7 @@ textarea{min-height:96px;resize:vertical}
  table.cmp.cardify td:nth-child(1)::before,table.cmp.cardify td:nth-child(2)::before{display:none}
 }
 .ex .chip[data-extra]{display:none}.ex.open .chip[data-extra]{display:inline-flex}
-.uhero{border:1px solid var(--line);border-left:5px solid var(--n);background:linear-gradient(180deg,#f7f9fe,#fff);padding:18px 20px;margin:12px 0 4px}
+.uhero{border:1px solid var(--line);border-left:5px solid var(--navy-800);background:var(--navy-50);padding:18px 20px;margin:12px 0 4px}
 .uhero h1{margin:0 0 2px;font-size:clamp(24px,5vw,32px);color:var(--n);letter-spacing:-.02em}
 .uhero .row2{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .uhero .row2 div{font-size:13px;color:var(--ink)}.uhero .row2 small{display:block;color:var(--sub);font-size:12px}
@@ -352,12 +353,406 @@ textarea{min-height:96px;resize:vertical}
  .trdet summary{min-height:40px;font-size:13px}
  .trdet li{font-size:13px}
 }
+
+/* ============================================================
+   NEXORA UI 시스템 v3 — 2026-12-03 (모바일 퍼스트)
+   ① 토큰 ② 타이포그래피 ③ 헤더·검색·드로어 ④ 히어로·통계
+   ⑤ 카드·타임라인 ⑥ 폼·표·버튼 ⑦ 접근성·모션
+   ============================================================ */
+:root{
+  --ink-900:#0F172A; --ink-700:#334155; --ink-500:#64748B;
+  --navy-800:#1E3A8A; --navy-600:#1D4ED8; --navy-50:#EFF6FF;
+  --line:#E2E8F0; --surface:#FFFFFF; --bg:#F8FAFC;
+  --accent:#B45309; --danger:#B91C1C; --success:#047857;
+  /* 기존 변수 → 새 토큰 매핑(기존 화면이 같은 값을 쓰도록) */
+  --n:var(--navy-800); --b:var(--navy-600); --bl:var(--navy-50);
+  --g:var(--bg); --sub:var(--ink-500); --ink:var(--ink-900);
+  --r-sm:8px; --r-md:12px; --r-lg:16px;
+  --shadow-1:0 1px 3px rgba(15,23,42,.08);
+  --gap-sec:40px;
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  font-size:16px;line-height:1.65;letter-spacing:0;color:var(--ink-900);background:var(--surface);
+}
+h1,h2,h3,h4,.sh2 h2,.hero h1,.tl-title{line-height:1.3;letter-spacing:-.02em}
+:focus-visible{outline:2px solid var(--navy-600);outline-offset:2px}
+::selection{background:var(--navy-50)}
+
+/* ---------- 본문 바로가기 ---------- */
+.skip-link{position:fixed;left:16px;top:-100px;z-index:200;display:inline-flex;align-items:center;min-height:44px;
+  padding:10px 20px;background:var(--surface);color:var(--navy-800);border:2px solid var(--navy-600);
+  border-radius:var(--r-sm);font-size:16px;font-weight:700;text-decoration:none;box-shadow:var(--shadow-1)}
+.skip-link:focus{top:8px}
+
+/* ---------- 헤더 ---------- */
+.top{background:var(--surface);border-bottom:1px solid var(--line);position:relative;z-index:60}
+.hd{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;background:var(--surface);min-width:0}
+.hd-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;color:var(--ink-900);flex:none}
+.hd-logo .mark{width:28px;height:28px;flex:none;display:block}
+.hd-logo .wm{font-size:18px;font-weight:700;letter-spacing:.02em;color:var(--ink-900)}
+.hd-searchwrap{background:var(--surface);padding:0 16px 10px;border-bottom:1px solid var(--line)}
+.hd-search{position:relative;display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);height:44px}
+.hd-search:focus-within{border-color:var(--navy-600);outline:2px solid var(--navy-600);outline-offset:1px}
+.hd-search input{flex:1;min-width:0;height:42px;border:0;background:none;font:inherit;font-size:16px;padding:0 12px;outline:0;color:var(--ink-900)}
+.hd-search .go{flex:none;width:44px;height:42px;border:0;background:none;color:var(--navy-800);display:inline-flex;align-items:center;justify-content:center;border-radius:0 var(--r-sm) var(--r-sm) 0}
+.hd-search .go svg{flex:none;width:20px;height:20px;display:block}
+.nav{display:none;margin:0;height:auto;max-width:none;padding:0}
+.nav a.m{display:flex;align-items:center;justify-content:center;height:44px;min-width:44px;padding:0 10px;border-radius:var(--r-sm);text-decoration:none;
+  font-size:14px;color:var(--ink-700);white-space:nowrap;flex:none;letter-spacing:0}
+.nav a.m:hover{background:var(--navy-50);color:var(--navy-800)}
+.nav a.m.on{color:var(--navy-800);font-weight:700;background:var(--navy-50)}
+.nav::-webkit-scrollbar{display:none;height:0}
+.nav a.auth{margin-left:auto}
+.hd-menu{flex:none;width:44px;height:44px;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--navy-800)}
+.hd-menu svg{width:22px;height:22px}
+.hd-menu[aria-expanded="true"]{background:var(--navy-50);border-color:var(--navy-600)}
+/* 전체화면 드로어 */
+.mpanel{display:none;position:fixed;inset:0;z-index:120;background:var(--surface);overflow-y:auto;padding:12px 16px 32px}
+.mpanel.on{display:block}
+.mpanel .mp-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 12px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.mpanel .mp-title{font-size:18px;font-weight:700;color:var(--ink-900)}
+.mpanel .mp-close{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink-700)}
+.mpanel .inner{display:grid;grid-template-columns:1fr;gap:0;max-width:1200px;margin:0 auto}
+.mpanel a{display:flex;align-items:center;min-height:52px;padding:8px 4px;text-decoration:none;font-size:16px;color:var(--ink-700);border-bottom:1px solid var(--line)}
+.mpanel a.on{color:var(--navy-800);font-weight:700}
+.mpanel .mp-foot{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+.mpanel .mp-foot a{display:inline-flex;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--navy-800);border-bottom:1px solid var(--line)}
+
+/* ---------- 컨테이너 ---------- */
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px 64px;min-height:calc(100dvh - 56px)}
+#app p{max-width:68ch}
+#app a{text-decoration:underline;text-underline-offset:2px}
+
+/* ---------- 히어로 ---------- */
+.hero{padding:32px 0 0;max-width:none}
+.hero h1,.hero-title{font-size:32px;font-weight:700;color:var(--ink-900);margin:0;line-height:1.2;letter-spacing:-.02em}
+.hero-sub{font-size:16px;color:var(--ink-500);margin:6px 0 0;max-width:none}
+.hero-kicker{font-size:14px;color:var(--ink-500);margin:10px 0 0;letter-spacing:.04em;max-width:none}
+.hero-cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.hero-cta .btn{margin:0}
+.hstats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0 0;padding:0;max-width:760px}
+.hstat{border:1px solid var(--line);border-radius:var(--r-md);padding:14px;background:var(--surface);min-width:0}
+.hstat dt{font-size:14px;color:var(--ink-500);margin:0;line-height:1.3}
+.hstat dd{margin:4px 0 0;font-size:24px;font-weight:700;color:var(--ink-900);line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+/* ---------- 용어 안내 ---------- */
+.gloss{margin:24px 0 0;background:var(--navy-50);border:1px solid var(--line);border-radius:var(--r-md);padding:0}
+.gloss>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:52px;padding:12px 16px;font-size:16px;font-weight:600;color:var(--navy-800)}
+.gloss>summary::-webkit-details-marker{display:none}
+.gloss>summary .gl-ico{width:20px;height:20px;flex:none;color:var(--navy-600)}
+.gloss>summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--navy-800);border-bottom:2px solid var(--navy-800);transform:rotate(45deg);transition:transform .15s}
+.gloss[open]>summary::after{transform:rotate(-135deg)}
+.gloss .gl-body{padding:0 16px 16px}
+.terms{display:grid;grid-template-columns:1fr;gap:8px;margin:0}
+.term{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:0}
+.term>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:10px 14px;font-size:16px;font-weight:600;color:var(--ink-900)}
+.term>summary::-webkit-details-marker{display:none}
+.term>summary::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--navy-600);flex:none}
+.term p{margin:0;padding:0 14px 14px;font-size:14px;color:var(--ink-700);line-height:1.65}
+.term .gl-link{padding:0 14px 12px;margin:0;font-size:14px}
+
+/* ---------- 섹션 ---------- */
+.sec{margin-top:var(--gap-sec);animation:none}
+.sh2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-top:2px solid var(--navy-800);padding-top:12px;margin-bottom:8px}
+.sh2 h2{margin:0;font-size:20px;color:var(--ink-900);font-weight:700}
+.sh2 small,.sh2 .sh-more{color:var(--ink-500);font-size:14px}
+.sh2 small a,.sh2 .sh-more a{color:var(--navy-600)}
+#app h2 i,main h2 i{font-style:normal;font-size:14px;background:var(--bg);padding:2px 8px;border-radius:6px;margin-left:6px;font-weight:400;color:var(--ink-500);vertical-align:1px}
+main h2{font-size:20px;margin:32px 0 10px;color:var(--ink-900)}
+
+/* ---------- 공모전·활동 카드 ---------- */
+.cards{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:1fr;gap:16px}
+.card{position:relative;display:flex;flex-direction:column;height:100%;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow-1)}
+.card h3{margin:10px 0 6px;font-size:20px;font-weight:700;line-height:1.3;letter-spacing:-.02em;color:var(--ink-900)}
+#app .card h3 a{color:var(--ink-900);text-decoration:none;display:inline-block;padding:12px 0;margin:-12px 0}
+@media (hover:hover){#app .card h3 a:hover{color:var(--navy-600);text-decoration:underline}}
+.card .card-sum{margin:0;font-size:14px;color:var(--ink-700);line-height:1.65;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-right:96px;min-height:24px}
+.chip-cat{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:var(--navy-50);
+  color:var(--navy-800);font-size:12px;font-weight:600;line-height:1.2;letter-spacing:0;white-space:nowrap}
+.card .dday{flex:none;font-size:14px;font-weight:700;line-height:1.2;letter-spacing:0;
+  display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);color:var(--ink-500);background:var(--surface);white-space:nowrap}
+.card .dday i{font-style:normal}
+.card .dday.is-soon{color:var(--accent);border-color:#F3D9B6;background:#FEF8EF}
+.card .dday.is-past{color:var(--danger);border-color:#F2C6C6;background:#FDF2F2}
+.card .dday.is-open{color:var(--navy-800);border-color:#C7D5F5;background:var(--navy-50)}
+.card .meta3{display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px 8px;margin:12px 0 0;font-size:14px;line-height:1.5}
+.card .meta3 dt{color:var(--ink-500);margin:0}
+.card .meta3 dd{color:var(--ink-700);margin:0;overflow-wrap:anywhere;min-width:0}
+.card .card-foot{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--ink-500);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.card .card-foot a{color:var(--ink-700)}
+.card .star-btn{position:absolute;top:10px;right:12px;display:none}
+/* D-day 배지와 겹치지 않도록 찜 버튼은 제목 줄 앞에 둔다 */
+.card .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.card .card-foot .st{flex:none;width:44px;height:44px;min-height:44px;margin:-10px -8px -10px 0;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-sm);color:var(--ink-500);border:1px solid var(--line);background:var(--surface);font-size:18px}
+.card .card-foot .st.on{color:var(--accent);border-color:#F3D9B6;background:#FEF8EF}
+.card .card-top .st{flex:none;width:44px;height:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-sm);color:var(--ink-500);border:1px solid var(--line);background:var(--surface)}
+.card .card-top .st.on{color:var(--accent);border-color:#F3D9B6;background:#FEF8EF}
+.card .card-top .chips{padding-right:0}
+
+/* ---------- 일정 타임라인 ---------- */
+.tline{list-style:none;margin:8px 0 0;padding:0}
+.tl-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:16px 0;border-top:1px solid var(--line);position:relative}
+.tl-when{grid-column:1;grid-row:1;font-size:14px;color:var(--ink-500);font-variant-numeric:tabular-nums}
+.tl-when time{font-weight:600;color:var(--ink-700)}
+.tl-badge{grid-column:2;grid-row:1;justify-self:end;align-self:start}
+.tl-body{grid-column:1/-1;grid-row:2;min-width:0;margin-top:4px}
+.tl-org{margin:0 0 2px;font-size:14px;color:var(--ink-500)}
+.tl-title{margin:0 0 4px;font-size:18px;font-weight:700;color:var(--ink-900)}
+#app .tl-title a{color:var(--ink-900);text-decoration:none;display:inline-block;padding:12px 0;margin:-12px 0}
+@media (hover:hover){#app .tl-title a:hover{color:var(--navy-600);text-decoration:underline}}
+.tl-desc{margin:0;font-size:14px;color:var(--ink-700);line-height:1.6}
+.stt{font-size:14px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;border:1px solid;display:inline-flex;align-items:center;gap:4px;line-height:1.2}
+.stt.g{color:var(--success);border-color:#BAE1CD;background:#F1FAF5}
+.stt.u{color:var(--accent);border-color:#F3D9B6;background:#FEF8EF}
+.stt.p{color:#8A5A00;border-color:#EFD9A8;background:#FFFAF0}
+.stt.x{color:var(--ink-700);border-color:var(--line);background:var(--bg)}
+.stt.s{color:var(--navy-800);border-color:#C7D5F5;background:var(--navy-50)}
+
+/* ---------- 접이식 묶음(이번 주 소식) ---------- */
+.newsgroup{border:1px solid var(--line);border-radius:var(--r-lg);padding:0;background:var(--surface);margin-top:12px}
+.newsgroup>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:52px;padding:12px 16px;font-size:16px;font-weight:600;color:var(--ink-900)}
+.newsgroup>summary::-webkit-details-marker{display:none}
+.newsgroup>summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--ink-500);border-bottom:2px solid var(--ink-500);transform:rotate(45deg);transition:transform .15s}
+.newsgroup[open]>summary::after{transform:rotate(-135deg)}
+.newsgroup .ng-body{padding:0 16px 16px}
+.newsgroup h3{margin:16px 0 8px;font-size:18px;font-weight:700;color:var(--ink-900)}
+.newsgroup h3:first-child{margin-top:4px}
+
+/* ---------- 행 목록 ---------- */
+.row{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;align-items:flex-start;min-height:44px;flex-wrap:wrap}
+.row>span{min-width:0}
+.row>.stt{flex:none}
+.row b{font-weight:600;display:block;color:var(--ink-900);font-size:16px}
+.row small{display:block;color:var(--ink-500);font-size:14px;line-height:1.5}
+.row:hover b{color:var(--navy-600)}
+
+/* ---------- 버튼·칩·입력 ---------- */
+button,.btn,select,.chip{min-height:44px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--navy-800);background:var(--navy-800);color:#fff;
+  border-radius:var(--r-sm);padding:10px 18px;text-decoration:none;font-size:16px;font-weight:600;margin:6px 8px 0 0}
+.btn.s{background:var(--surface);color:var(--navy-800)}
+.btn.big{padding:12px 22px;font-size:16px}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:999px;
+  padding:8px 14px;font-size:14px;text-decoration:none;color:var(--ink-700);line-height:1.3}
+.chip.on{background:var(--navy-800);color:#fff;border-color:var(--navy-800)}
+select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink-900)}
+input[type=text],input[type=number],input[type=email],input:not([type]),textarea{font:inherit;font-size:16px}
+.kwrow{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:12px;font-size:14px;color:var(--ink-500);align-items:center}
+.kwrow>span{font-weight:600;color:var(--ink-700)}
+.kwrow a{text-decoration:none;color:var(--navy-800);border-bottom:1px solid transparent;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+.kwrow a:hover{border-bottom-color:var(--navy-800)}
+.kwrow.sbx a{border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:var(--surface);min-height:44px}
+.kwrow.sbx a:hover{background:var(--navy-50);border-color:var(--navy-600)}
+#app .kwrow a{text-decoration:none}
+.kwx{border:0;background:none;color:var(--ink-500);font-size:14px;text-decoration:underline;cursor:pointer;padding:8px 4px;min-height:44px}
+.lab{font-size:14px;letter-spacing:0;color:var(--ink-500);margin:0 0 8px;font-weight:600}
+.meta{font-size:14px;color:var(--ink-500);line-height:1.6}
+.note{font-size:14px;color:var(--ink-500);margin-top:48px;border-top:1px solid var(--line);padding-top:12px}
+.notice{background:var(--bg);padding:16px;font-size:14px;color:var(--ink-700);margin-top:8px;border:1px solid var(--line);border-radius:var(--r-md)}
+.notice a{display:inline-flex;align-items:center;min-height:44px}
+.empty{background:var(--bg);padding:18px;border:1px solid var(--line);border-radius:var(--r-md)}
+.box{border:1px solid var(--line);border-radius:var(--r-md);padding:4px 14px}
+.bd{font-size:14px;color:var(--navy-800);background:var(--navy-50);padding:2px 8px;border-radius:6px;margin-right:6px;display:inline-block;line-height:1.4}
+.bd.o{background:none;border:1px solid var(--line);color:var(--ink-500)}
+.bd.w{background:#FFFAF0;color:#8A5A00;border:1px solid #EFD9A8}
+.bd.media{background:#F1FAF5;color:var(--success);border:1px solid #BAE1CD}
+
+/* ---------- 검색 드롭다운 ---------- */
+.sb{position:relative}
+.dd{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--navy-600);border-radius:var(--r-md);z-index:130;max-height:60vh;overflow:auto;box-shadow:var(--shadow-1)}
+.sh{padding:10px 14px 4px;font-size:14px;color:var(--ink-500);display:flex;justify-content:space-between;align-items:center}
+.sh i{font-style:normal;background:var(--bg);padding:0 6px;border-radius:6px}
+.sh button{border:0;background:none;color:var(--navy-600);font-size:14px;min-height:44px;padding:0 8px}
+.si{padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;min-height:44px;font-size:16px}
+.si:hover,.si.sel{background:var(--navy-50)}
+.si small{color:var(--ink-500);font-size:14px}
+.si b{color:var(--ink-500);padding:0 4px}
+.si .si-ico{width:18px;height:18px;flex:none;color:var(--ink-500);margin-right:8px;display:inline-flex}
+.si .si-ico svg{width:18px;height:18px;display:block;flex:none}
+.si .si-txt{display:inline-flex;align-items:center;min-width:0}
+
+/* ---------- 표 ---------- */
+.cmpw{overflow-x:auto}
+table.cmp{border-collapse:collapse;min-width:560px;width:100%;font-size:14px}
+.cmp th,.cmp td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+.cmp th{background:var(--bg);font-weight:600}
+.cmp.mini td,.cmp.mini th{font-size:14px}
+.tw{overflow-x:auto}
+
+/* ---------- 푸터 ---------- */
+.ft{border-top:1px solid var(--line);background:var(--bg);margin-top:64px}
+.fi{max-width:1200px;margin:0 auto;padding:28px 16px;display:grid;grid-template-columns:1fr;gap:24px;font-size:14px;color:var(--ink-500);line-height:1.65}
+.fi .foot-brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.fi .foot-brand .mark{width:28px;height:28px;flex:none}
+.fi .wm{color:var(--ink-900);font-size:18px;font-weight:700;letter-spacing:.02em}
+.fi a{color:var(--navy-800);text-decoration:underline;text-underline-offset:2px}
+.fi .kwrow{gap:2px;margin:0;flex-direction:column}
+.fi .kwrow a{min-height:44px;justify-content:flex-start}
+.ft .lab{font-size:14px;color:var(--ink-700)}
+
+/* ---------- 아이콘 ---------- */
+.ico{width:20px;height:20px;display:inline-block;vertical-align:-4px;flex:none}
+svg{flex:none}
+
+/* ---------- 맨 위로 / 토스트 ---------- */
+#up{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border:1px solid var(--line);
+  background:var(--surface);border-radius:var(--r-sm);color:var(--navy-800);z-index:40;display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--shadow-1)}
+#up svg{width:20px;height:20px}
+#tst{border-radius:var(--r-md);box-shadow:var(--shadow-1);font-size:14px}
+.sk{background:var(--bg)}
+
+/* ---------- 하단 메뉴(모바일) ---------- */
+.tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--surface);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:50}
+.tabbar a{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 2px;font-size:14px;text-decoration:none;color:var(--ink-500)}
+.tabbar a.on{color:var(--navy-800);font-weight:700;box-shadow:inset 0 2px 0 var(--navy-800)}
+@media (min-width:768px){.tabbar{display:none}}
+
+/* ============================================================
+   브레이크포인트 480 / 768 / 1024 / 1280
+   ============================================================ */
+@media (min-width:480px){
+  .terms{grid-template-columns:1fr 1fr}
+  .card .meta3{grid-template-columns:80px minmax(0,1fr)}
+}
+
+@media (min-width:768px){
+  :root{--gap-sec:56px}
+  .hd{height:60px;gap:16px;padding:0 24px}
+  .hd-logo .mark{width:32px;height:32px}
+  .hd-logo .wm{font-size:20px}
+  .hd-searchwrap{display:none}
+  .top{position:sticky;top:0;display:grid;grid-template-columns:auto minmax(160px,280px) minmax(0,1fr) auto;
+    align-items:center;gap:16px;height:60px;padding:0 24px;max-width:1200px;margin:0 auto;border-bottom:0}
+  .top::before{content:"";position:fixed;left:0;right:0;top:0;height:60px;background:var(--surface);border-bottom:1px solid var(--line);z-index:-1}
+  .hd{display:contents}
+  .hd-logo{grid-column:1;grid-row:1}
+  .hd-searchwrap{display:block;grid-column:2;grid-row:1;padding:0;border:0}
+  .nav{display:flex;grid-column:3;grid-row:1;align-items:center;gap:2px;min-width:0;overflow:hidden;margin:0;height:auto}
+  .hd-menu{grid-column:4;grid-row:1;margin-left:0;display:inline-flex}
+  .wrap{padding:0 24px 72px;min-height:calc(100dvh - 60px)}
+  .hero{padding-top:40px}
+  .hstats{grid-template-columns:repeat(4,1fr);gap:14px}
+  .hstat dd{font-size:28px}
+  .cards{grid-template-columns:1fr 1fr;gap:20px}
+  .card{padding:18px}
+  .card .meta3{grid-template-columns:96px minmax(0,1fr)}
+  .fi{grid-template-columns:1fr 1fr;gap:24px}
+  .terms{grid-template-columns:1fr 1fr}
+  .mpanel{padding:16px 24px 32px}
+  .mpanel .inner{grid-template-columns:1fr 1fr;gap:0 24px}
+}
+
+@media (min-width:1024px){
+  :root{--gap-sec:80px}
+  .hd,.top{height:64px}
+  .top{grid-template-columns:auto 360px minmax(0,1fr) auto;padding:0 32px}
+  .top::before{height:64px}
+  .wrap{padding:0 32px 88px;min-height:calc(100dvh - 64px)}
+  .hero{padding-top:56px}
+  .hero h1,.hero-title{font-size:40px}
+  .hero-sub{font-size:18px}
+  .hstats{gap:20px}
+  .hstat{padding:16px}
+  .hstat dd{font-size:32px}
+  .cards{grid-template-columns:repeat(3,1fr);gap:24px}
+  .card{padding:20px}
+  .card .meta3{grid-template-columns:96px minmax(0,1fr)}
+  .sh2 h2{font-size:24px}
+  main h2{font-size:24px}
+  .sec.two{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:40px}
+  .sec.two>*{min-width:0}
+  .fi{grid-template-columns:1.3fr 1fr 1fr 1.6fr;gap:24px}
+  /* 데스크톱 타임라인: 날짜 88px + 세로선 + 내용 + 우측 배지 */
+  .tline{position:relative;padding-left:0;margin-top:16px}
+  .tline::before{content:"";position:absolute;left:87px;top:12px;bottom:12px;width:2px;background:var(--line)}
+  .tl-item{grid-template-columns:88px minmax(0,1fr) auto;gap:0 32px;padding:0 0 28px;border-top:0}
+  .tl-item::before{content:"";position:absolute;left:84px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--navy-600);box-shadow:0 0 0 4px var(--surface)}
+  .tl-when{grid-column:1;grid-row:1;font-size:14px;font-weight:600;color:var(--ink-700);padding-top:2px}
+  .tl-badge{grid-column:3;grid-row:1;justify-self:end}
+  .tl-body{grid-column:2;grid-row:1;margin-top:0}
+  .tl-title{font-size:20px}
+  .newsgroup .ng-body{padding:0 20px 20px}
+  .mpanel{width:460px;left:auto;right:0;border-left:1px solid var(--line);box-shadow:var(--shadow-1)}
+  .mpanel .inner{grid-template-columns:1fr}
+  .gloss .gl-body{padding:0 20px 20px}
+  .terms{grid-template-columns:1fr 1fr;gap:12px}
+}
+
+@media (min-width:768px){
+  .nav a.m:nth-child(n+5){display:none}
+  .nav a.m.auth{display:flex}
+}
+@media (min-width:1024px){
+  .nav a.m:nth-child(-n+5){display:flex}
+  .nav a.m:nth-child(n+6){display:none}
+  .nav a.m.auth{display:flex}
+}
+@media (min-width:1280px){
+  .nav a.m{padding:0 12px}
+  .nav a.m:nth-child(-n+6){display:flex}
+  .nav a.m:nth-child(n+7){display:none}
+  .nav a.m.auth{display:flex}
+  .top{grid-template-columns:auto 360px minmax(0,1fr) auto;gap:20px}
+}
+
+/* ---------- 마우스가 있는 기기에서만 hover ---------- */
+@media (hover:hover) and (pointer:fine){
+  .card{transition:border-color .15s ease,transform .15s ease}
+  .card:hover{border-color:var(--navy-600);transform:translateY(-2px)}
+  .row:hover b{color:var(--navy-600)}
+  .tile{transition:border-color .15s ease,transform .15s ease}
+}
+
+/* ---------- 모션 최소화 ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .card:hover{transform:none}
+}
+
+/* ---------- 인쇄 ---------- */
+@media print{.top,.tabbar,.ft,.dd,.sb,.pwa,.btn,.chip,.kwrow,.toc,#aux,#up,.skip-link{display:none!important}.wrap{max-width:100%;padding:0}}
+
+
+/* ---------- 잔여 터치 타깃·글자 크기 보정 ---------- */
+.st{min-width:44px;min-height:44px;width:44px}
+.chip{justify-content:center;min-width:44px}
+.btn.xs{min-height:44px;padding:10px 12px}
+.box a.l{padding:12px 0;min-height:44px;display:flex;align-items:center}
+.bc a{min-width:44px;justify-content:center}
+.pt{min-height:44px;justify-content:center;padding:6px 0}
+.toc button{font-size:14px;min-height:44px}
+#app h2 i,#app h3 i,#app h4 i,main h2 i{font-size:14px}
+#app td,#app th{font-size:14px}
+#app .meta,#app .note{font-size:14px}
+.tcard td,.tcard th{font-size:14px}
+.fl,.fl span{font-size:14px}
+.res h2,.res h3{font-size:18px}
+.lg{max-height:64px}
+
+/* ---------- 14px 하한(기존 화면의 작은 글씨 정리) ---------- */
+.sh,.sh button,.kwrow.sbx,.kwx,.lab,.sh2 small,.bd,.kw,.meta,.note,.tg,.fi,.cv small,
+.cmp.mini td,.cmp.mini th,.tcard dt,.tcard .tl,.tmin,.facts small,.toc p,.steps span,
+.fl,.ck small,.lh small,.lh a,.pt b,.lgb span,.tm .tp,.glstrip,.ppbox,.ppbox small,
+.trd,.tyr small,.trfoot,.trdet summary,.trdet li,.btn.xs,.uhero .row2 small,.bc,
+.cmp td,.cmp th,.cmp.mini td:first-child,.cmpw.cmp3 table.cmp th,.cmpw.cmp3 table.cmp td,
+table.cmp.cardify td,.cmp th>a,.tt,.shem,.dday,.stt{font-size:14px}
+.tmin{font-size:14px!important;padding:2px 6px}
+#app [style*="font-size:12px"],#app [style*="font-size:13px"],#app [style*="font-size:12.5px"],
+#ft [style*="font-size:12px"],#ft [style*="font-size:13px"]{font-size:14px!important}
+
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">본문 바로가기</a>
 <noscript><p style="padding:24px">NEXORA는 JavaScript가 필요합니다.</p></noscript>
-<header class="top"><a class="skip" href="#/" data-skip>본문 바로가기</a><nav class="nav" id="nav" aria-label="주 메뉴"></nav><div class="mpanel" id="mp"></div></header>
-<main class="wrap" id="app" tabindex="-1"><section class="hero" id="ssrhero" aria-label="NEXORA 소개"><h1><span class="bn">NEXORA.</span><span class="sl">더 넓게, 더 깊게.</span></h1><p class="cl">직업 · 학과 · 대학 · 활동</p><div class="sb"><form id="sf" role="search"><input id="sq" value="" placeholder="대학·학과·초성·줄임말 검색" aria-label="대학·학과·초성·줄임말 검색" autocomplete="off"><button class="go" type="submit">검색</button></form><div class="dd" id="dd" hidden></div></div><p class="meta" style="margin:8px 0 0">예: <b>고대</b> · <b>ㄱㄹㄷ</b> · <b>미컴</b> · <b>행정학과</b></p></section><script>if(location.hash&&location.hash!=="#/"&&location.hash!=="#"){var _h=document.getElementById("ssrhero");if(_h)_h.remove()}</script></main><aside id="aux" aria-label="화면 보조"><p id="srlive" class="sr-only" role="status" aria-live="polite"></p><button id="up" hidden aria-label="맨 위로">↑</button></aside>
+<header class="top"><div class="hd"><a class="hd-logo" href="#/" aria-label="NEXORA 홈"><svg class="mark" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="20" fill="#1E3A8A"/><path d="M12 27V13h3.4l7.2 9.6V13H26v14h-3.4l-7.2-9.6V27H12z" fill="#FFFFFF"/><path d="M20 8.5l6 2.2-6 2.2-6-2.2 6-2.2z" fill="#FFFFFF" opacity="0.9"/><circle cx="30.5" cy="10.5" r="1.6" fill="#B45309"/></svg><span class="wm">NEXORA</span></a><nav class="nav" id="nav" aria-label="주 메뉴"></nav><button class="hd-menu" id="mnavb" type="button" aria-expanded="false" aria-controls="mp" aria-label="전체 메뉴 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div><div class="hd-searchwrap sb"><form class="hd-search" id="sf" role="search"><label class="sr-only" for="sq">대학·학과·초성·줄임말 검색</label><input id="sq" name="q" value="" placeholder="학과·대학·전형 검색" autocomplete="off" enterkeyhint="search"><button class="go" type="submit" aria-label="검색"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button><div class="dd" id="dd" hidden></div></form></div><div class="mpanel" id="mp" role="dialog" aria-modal="true" aria-label="전체 메뉴"></div></header>
+<main class="wrap" id="main" tabindex="-1"><div id="app"><section class="hero" id="ssrhero" aria-label="NEXORA 소개"><h1 class="hero-title">NEXORA</h1><p class="hero-sub">더 넓게, 더 깊게.</p><p class="hero-kicker">직업 · 학과 · 대학 · 활동</p><dl class="hstats"><div class="hstat"><dt>학과 상세</dt><dd>61</dd></div><div class="hstat"><dt>대학</dt><dd>214</dd></div><div class="hstat"><dt>직업</dt><dd>25</dd></div><div class="hstat"><dt>공식 출처</dt><dd>24</dd></div></dl><p class="meta" style="margin:8px 0 0">예: <b>고대</b> · <b>ㄱㄹㄷ</b> · <b>미컴</b> · <b>행정학과</b></p></section><script>if(location.hash&&location.hash!=="#/"&&location.hash!=="#"){var _h=document.getElementById("ssrhero");if(_h)_h.remove()}</script></div></main><aside id="aux" aria-label="화면 보조"><p id="srlive" class="sr-only" role="status" aria-live="polite"></p><button id="up" hidden aria-label="맨 위로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></aside>
 <footer class="ft" id="ft"></footer>
 <nav class="tabbar" id="tb" aria-label="하단 메뉴"></nav>
 <script>
@@ -1086,7 +1481,8 @@ const sim=q=>{const c=[...new Set(q.replace(/\s/g,""))];return D.map(e=>({e,n:c.
 const info=e=>[e.ds?"기간 "+per(e):"",e.tg?"대상 "+e.tg:"",e.pr?"주최 "+e.pr:""].filter(Boolean).map(esc).join(" · ");
 const card=e=>`<div class="res"><div class="dh"><span class="cth">${e.t==="대학"?`<span class="crdlg">${logoBox(e,40)}</span>`:""}<h2><a href="#/d/${id(e)}">${esc(e.n)}</a></h2></span>${star(e)}</div><div>${badge(e)}${sbadge(e)}</div><p>${esc(e.d)}</p>${e.t==="대학"&&UDL(e.n).length?`<p class="meta"><b>설치학과 ${UDL(e.n).length}개</b> · ${esc(UDL(e.n).slice(0,4).join(" · "))}${UDL(e.n).length>4?" 외":""}</p>`:""}${e.t==="대학"&&(e.d2||e.d3||e.d4)?`<p class="meta">수업연한 ${durTxt(e)||"확인 필요"}${e.it==="col"?`${+e.p1||+e.p2?` · 전공심화 ${+e.p1?`${e.p1}개(1년)`:""}${+e.p1&&+e.p2?"·":""}${+e.p2?`${e.p2}개(2년)`:""} 과정 운영`:" · 전공심화 운영 확인 필요"}`:""}</p>`:""}${e.t==="대학"&&MEDOF(e.n).length?`<p class="meta"><b>미디어커뮤니케이션</b> · ${esc([...new Set(MEDOF(e.n).map(x=>x.d))].join(" / "))}</p>`:""}${e.t==="대학"&&!MEDOF(e.n).length&&MEDOFALT(e.n).length?`<p class="meta"><b>미디어 계열</b> · ${esc(MEDOFALT(e.n).map(x=>x.d).join(" / "))}</p>`:""}<div class="meta">${info(e)?info(e)+"<br>":""}제공: ${esc(e.s)} · <a href="${e.u}" target="_blank" rel="noopener noreferrer">원본 링크</a>${(()=>{const u=e.t==="대학"?(udAll()[e.n]||{}).admsite:"";return u?` · <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">입학처</a>`:""})()} · 업데이트 ${UPD}</div>${kws(e)}${cmpBtn(e)}</div>`;
 const POP_Q=["고려대","연세대","서울시립대","행정학과","간호학과","컴퓨터공학과","미컴","ㄱㄹㄷ"];
-const sbox=(q="",sugg=false)=>`<div class="sb"><form id="sf" role="search"><input id="sq" value="${esc(q)}" placeholder="대학·학과·초성·줄임말 검색" aria-label="대학·학과·초성·줄임말 검색" autocomplete="off"><button class="go" type="submit">검색</button></form><div class="dd" id="dd" hidden></div></div>`+(sugg?(()=>{const rc=ls.get("rc",[]).slice(0,6);return `<div class="kwrow sbx"><span>최근 검색어</span>${rc.length?rc.map(x=>`<a href="#/s/${enc(x)}/">${esc(x)}</a>`).join(""):`<i class="meta">아직 없음</i>`}${rc.length?`<button class="kwx" data-clr>전체 삭제</button>`:""}</div><div class="kwrow sbx"><span>인기 검색어</span>${POP_Q.map(x=>`<a href="#/s/${enc(x)}/">${x}</a>`).join("")}</div>`})():"");
+let SQ="";
+const sbox=(q="",sugg=false)=>{SQ=q||"";return sugg?(()=>{const rc=ls.get("rc",[]).slice(0,6);return `<div class="kwrow sbx"><span>최근 검색어</span>${rc.length?rc.map(x=>`<a href="#/s/${enc(x)}/">${esc(x)}</a>`).join(""):`<i class="meta">아직 없음</i>`}${rc.length?`<button class="kwx" data-clr>전체 삭제</button>`:""}</div><div class="kwrow sbx"><span>인기 검색어</span>${POP_Q.map(x=>`<a href="#/s/${enc(x)}/">${x}</a>`).join("")}</div>`})():""};
 const mini=l=>l.map(e=>`<a class="l" href="#/d/${id(e)}">${esc(e.n)} <small class="meta">${e.t}</small></a>`).join("");
 const tile=e=>{let h=0;for(const c of e.n)h=(h*31+c.charCodeAt(0))%3;return `<a class="tile g${h}" href="#/d/${id(e)}"><b>${esc(e.n)}</b><small>${e.f} 계열${DP[e.n]?" · "+esc(DP[e.n].s.slice(0,2).join(", ")):""}</small></a>`};
 const cntT=t=>D.filter(e=>e.t===t).length,cntS=()=>new Set(D.filter(e=>!e.unv&&!["직업","학과","대학"].includes(e.t)).map(e=>e.s)).size;
@@ -1107,13 +1503,24 @@ const actMonth=e=>{const m=(e.win||"").match(/(\d{1,2})\s*월/);return m?+m[1]:1
 const actOrder=(a,b)=>{const pa=actPhase(a),pb=actPhase(b);if(pa.k!==pb.k)return pa.k-pb.k;
  if(pa.k===3)return actMonth(a)-actMonth(b);return (a.ds||"").localeCompare(b.ds||"")};
 const actBadge=e=>{const t=actPhase(e);return `<span class="stt ${t.c}">${t.lab}${t.d?" · "+t.d:""}</span>`};
-const actCard=e=>{const src=e.u2&&/^https:\/\//.test(e.u2)?e.u2:e.u,t=actPhase(e);return `<div class="res">
- <div class="dh"><h2><a href="#/d/${id(e)}">${esc(e.n)}</a></h2>${star(e)}</div>
- <div><span class="bd">${esc(e.t)}</span>${e.fld?`<span class="bd w">${esc(e.fld)}</span>`:""}${actBadge(e)}</div>
- <p>${esc(e.d)}</p>
- <div class="meta">${[e.pr?"주최 "+esc(e.pr):"",e.tg?"대상 "+esc(e.tg):"",e.ds?`접수 ${fm(e.ds).slice(5)}${e.de&&e.de!==e.ds?" ~ "+fm(e.de).slice(5):""}`:""].filter(Boolean).join(" · ")}<br>공식 안내 · <a href="${esc(src)}" target="_blank" rel="noopener noreferrer">${esc(e.s)}</a> · 확인 ${UPD}</div>
- ${e.tip?`<p class="meta" style="margin-top:8px"><b>참가 팁</b> · ${esc(e.tip)}</p>`:""}
- ${kws(e)}</div>`};
+const dueB=e=>{if(!e.de)return null;const n=dday(TODAY,e.de);
+ if(n<0)return{c:"is-past",t:"마감",a:"접수 마감"};
+ if(n===0)return{c:"is-soon",t:"오늘 마감",a:"오늘 마감"};
+ if(n<=7)return{c:"is-soon",t:"D-"+n+" 마감 임박",a:"마감 "+n+"일 전"};
+ return{c:"is-open",t:"D-"+n,a:"마감 "+n+"일 전"}};
+const actCard=e=>{const src=e.u2&&/^https:\/\//.test(e.u2)?e.u2:e.u;const b=dueB(e);
+ return `<li class="card-li"><article class="card">
+ <div class="card-top">
+  <div class="chips"><span class="chip-cat">${esc(e.t)}</span>${e.fld?`<span class="chip-cat">${esc(e.fld)}</span>`:""}</div>
+  ${b?`<span class="dday ${b.c}" role="note" aria-label="${esc(b.a)}">${b.t}</span>`:""}
+ </div>
+ <h3><a href="#/d/${id(e)}">${esc(e.n)}</a></h3>
+ <p class="card-sum">${esc(e.d)}</p>
+ <dl class="meta3">${e.pr?`<dt>주최</dt><dd>${esc(e.pr)}</dd>`:""}${e.tg?`<dt>대상</dt><dd>${esc(e.tg)}</dd>`:""}${e.ds?`<dt>접수</dt><dd>${fm(e.ds).slice(5)}${e.de&&e.de!==e.ds?" ~ "+fm(e.de).slice(5):""}</dd>`:""}</dl>
+ ${e.tip?`<p class="card-sum" style="margin-top:10px"><b>참가 팁</b> · ${esc(e.tip)}</p>`:""}
+ ${kws(e)}
+ <p class="card-foot">${e.pr&&e.s===e.pr?`<a href="${esc(src)}" target="_blank" rel="noopener noreferrer">공식 안내</a>`:`공식 안내 · <a href="${esc(src)}" target="_blank" rel="noopener noreferrer">${esc(e.s||"공식 안내")}</a>`} · 확인 ${UPD}<span style="margin-left:auto">${star(e)}</span></p>
+ </article></li>`};
 const actFields=l=>{const c={};l.forEach(e=>{const f=afOf(e);if(f)c[f]=(c[f]||0)+1});return ["전체",...Object.keys(c).sort((a,b)=>c[b]-c[a])]};
 const actMatch=e=>{const m=pf().in||[];const f=e.fld||"";return m.some(x=>f.startsWith(x.split("·")[0])||x===f)};
 function actPage(fld){
@@ -1125,47 +1532,63 @@ function actPage(fld){
  const G=[[],[]];all.forEach(e=>G[grpOf(e)].push(e));
  const ord2=(a,b)=>{const pa=actPhase(a).k,pb=actPhase(b).k;if(pa!==pb)return (pa===3?3:pa)-(pb===3?3:pb);if(pa===3)return actMonth(a)-actMonth(b);return (a.ds||"").localeCompare(b.ds||"")};
  G[0].sort(actOrder);G[1].sort(ord2);
- const sec=(t,l,sub)=>`<h2>${t} <i>${l.length}건${sub?" · "+sub:""}</i></h2>${l.length?l.map(actCard).join(""):`<div class="notice">해당하는 활동이 없습니다.</div>`}`;
+ const sec=(t,l,sub)=>`<h2>${t} <i>${l.length}건${sub?" · "+sub:""}</i></h2>${l.length?`<ul class="cards">${l.map(actCard).join("")}</ul>`:`<div class="notice">해당하는 활동이 없습니다.</div>`}`;
  return `<p class="bc"><a href="#/">홈</a> › 공모전 · 대외활동</p>
  <h1 style="margin-top:12px">공모전 · 대외활동</h1><p class="meta" style="margin-top:4px">${all.length}건 · 확인일 ${UPD}</p>
  <p class="meta">고등학생이 참여할 수 있는 공식 공모전·정책제안·탐구대회·진로체험 가운데 지금 참여할 수 있는 것만 모았습니다. 접수 기간이 남은 공고를 먼저 보여드리고, 상시로 신청할 수 있는 프로그램을 이어서 정리했습니다. 기간이 끝난 회차는 목록에서 빼 두었습니다.</p>
  <div class="notice" style="margin-top:14px"><b>관심 분야 설정</b> · ${mine.length?esc(mine.join(" · "))+" 선택됨":'아직 선택하지 않았습니다'}<div class="kwrow" style="margin-top:10px">${AF.map(x=>`<button class="chip ${mine.includes(x)?"on":""}" data-pf="in:${esc(x)}" aria-pressed="${mine.includes(x)}">${esc(x)}</button>`).join("")}</div></div>
- ${mine.length?`<h2 id="my">내 관심 분야 맞춤 공모전 · 활동 <i>${mineList.length}건</i></h2>${mineList.length?mineList.slice(0,8).map(actCard).join(""):`<div class="notice">선택한 분야의 활동이 아직 없습니다. 다른 분야를 골라 보거나 전체 목록을 확인하세요.</div>`}`:""}
+ ${mine.length?`<h2 id="my">내 관심 분야 맞춤 공모전 · 활동 <i>${mineList.length}건</i></h2>${mineList.length?`<ul class="cards">${mineList.slice(0,8).map(actCard).join("")}</ul>`:`<div class="notice">선택한 분야의 활동이 아직 없습니다. 다른 분야를 골라 보거나 전체 목록을 확인하세요.</div>`}`:""}
  ${sec("접수 중 · 곧 열리는 일정",G[1],"접수 기간 확인")}
  ${sec("상시로 참여할 수 있는 프로그램",G[0],"언제든 신청")}
  <h2 id="all">분야별 전체 목록 <i>${all.length}건</i></h2>
  <div class="tabs"><a class="chip ${!f?"on":""}" href="#/act">전체 ${all.length}</a>${fields.filter(x=>x!=="전체").map(x=>`<a class="chip ${f===x?"on":""}" href="#/act/${enc(x)}">${esc(x)} ${all.filter(e=>afOf(e)===x).length}</a>`).join("")}</div>
- ${shown.length?shown.map(actCard).join(""):`<div class="notice">해당 분야 활동이 없습니다.</div>`}
+ ${shown.length?`<ul class="cards">${shown.map(actCard).join("")}</ul>`:`<div class="notice">해당 분야 활동이 없습니다.</div>`}
  <p class="note">주최·대상·일정은 각 기관의 공식 공고를 요약한 것입니다(2026-12-01 확인). 접수 기간이 지나면 이 목록에서 자동으로 빠지며, 다음 회차 일정은 각 기관 공고에서 확인하세요.</p>`}
 function home(){
  const fs=fi(),T=t=>D.filter(e=>e.t===t),live=e=>stat(e)&&stat(e).c!=="x";
- const sc=T("일정").filter(live).sort((a,b)=>a.ds.localeCompare(b.ds)),m=sc[0],ms=m&&stat(m);
+ const sc=T("일정").filter(live).sort((a,b)=>a.ds.localeCompare(b.ds)),m=sc[0];
  const ops=T("기회").filter(actLive).slice().sort((a,b)=>dueKey(a)-dueKey(b)),rec=recs(6);
  const NEWS=[["교육부","https://www.moe.go.kr","교육 정책·대입 공지"],["한국교육과정평가원","https://www.kice.re.kr","수능 시행계획·공고"],["한국대학교육협의회","https://www.kcue.or.kr","대입 전형 시행계획"]];
- return `<section class="hero"><h1><span class="bn">NEXORA.</span><span class="sl">더 넓게, 더 깊게.</span></h1><p class="cl">직업 · 학과 · 대학 · 활동</p>${sbox("",true)}<p class="meta" style="margin:8px 0 0">예: <b>고대</b> · <b>ㄱㄹㄷ</b> · <b>미컴</b> · <b>행정학과</b></p>
- <div class="cta" style="margin-top:16px"><a class="btn big" href="#/analysis">내 성적으로 대학 찾기 →</a><a class="btn s big" href="#/profile">진학 프로필 입력</a></div>
+ const tl=m?[m,...sc.slice(1,4)]:sc.slice(0,4);
+ return `<section class="hero">
+ <h1 class="hero-title">NEXORA</h1><p class="hero-sub">더 넓게, 더 깊게.</p><p class="hero-kicker">직업 · 학과 · 대학 · 활동</p>
+ <dl class="hstats" aria-label="데이터 현황"><div class="hstat"><dt>학과 상세</dt><dd>${cntT("학과")}</dd></div><div class="hstat"><dt>대학</dt><dd>${cntT("대학")}</dd></div><div class="hstat"><dt>직업</dt><dd>${cntT("직업")}</dd></div><div class="hstat"><dt>공식 출처</dt><dd>${cntS()}</dd></div></dl>
+ <div class="hero-cta"><a class="btn big" href="#/analysis">내 성적으로 대학 찾기 →</a><a class="btn s big" href="#/profile">진학 프로필 입력</a></div>
+ ${sbox("",true)}
+ <p class="meta" style="margin:8px 0 0">예: <b>고대</b> · <b>ㄱㄹㄷ</b> · <b>미컴</b> · <b>행정학과</b></p>
  <div class="kwrow"><span>추천 검색어</span>${POP.map(x=>`<a href="#/s/${enc(x)}/">${x}</a>`).join("")}</div>
  <div class="kwrow"><span>관심사로 시작</span>${INT.map(x=>`<a href="#/i/${enc(x[0])}/">${x[0]}</a>`).join("")}</div>
  <div class="kwrow"><span>관심 분야</span>${FI.map(x=>`<a href="#/f/${enc(x)}/">${x} 계열</a>`).join("")}</div>
- <div class="stats" aria-label="데이터 현황"><div><b>${cntT("학과")}</b>학과 상세</div><div><b>${cntT("대학")}</b>대학</div><div><b>${cntT("직업")}</b>직업</div><div><b>${cntS()}</b>공식 출처</div></div></section>
- ${dash()}${glossStrip?.()||""}
+ </section>
+ ${glossBlock()}
+${dash()}
  ${noticeStrip()}
-${(()=>{const all=ACT(),mine=pf().in||[];const dl=e=>{const k=actPhase(e).k;return k===0?9:k};const pool=(mine.length?all.filter(actMatch):all).slice().sort((a,b)=>dl(a)-dl(b));const l=pool.slice(0,4);
- return `<section class="sec"><div class="sh2"><h2>${mine.length?"내 관심 분야 맞춤 공모전·활동":"공모전 · 대외활동"}</h2><small><a href="#/act">전체 ${all.length}건 보기</a></small></div>${l.length?l.map(actCard).join(""):`<div class="notice">표시할 활동이 없습니다. <a href="#/act">전체 목록</a>에서 분야를 골라 보세요.</div>`}<div class="kwrow" style="margin-top:12px"><span>관심 분야</span>${AF.map(x=>`<button class="chip ${mine.includes(x)?"on":""}" data-pf="in:${esc(x)}" aria-pressed="${mine.includes(x)}">${esc(x)}</button>`).join("")}</div></section>`})()}
- <section class="sec" style="margin-top:36px"><div class="sh2"><h2>미디어커뮤니케이션 개설 대학</h2><small><a href="#/media">${MED.length}건 전체 보기</a></small></div><p class="meta">학과명에 ‘미디어커뮤니케이션’이 들어간 학과·학부를 어디가 학과정보(2027)에서 확인했습니다. 검색창에 <b>미컴</b>·<b>언론</b>·<b>신문방송</b>을 쳐도 바로 찾을 수 있어요.</p><div class="kwrow">${[...new Set(MED.map(x=>x.u))].slice(0,16).map(n=>`<a href="#/d/${enc(n)}">${esc(n)}</a>`).join("")}</div></section>
- <section class="sec" style="margin-top:36px"><div class="sh2"><h2>대학 유형별 찾기</h2><small>학사학위 취득 경로까지 비교</small></div><p class="meta">4년제 일반대, 교육대, 전문대학, 사이버·방통대를 나눠 봅니다. 전문대학은 2년제·3년제 수업연한과 학사학위 전공심화과정(1~2년 추가) 운영 여부를 함께 표시합니다.</p><div class="kwrow">${[["gn","4년제 일반대"],["edu","교육대"],["col","전문대학"],["sp","특성화·사이버·방통대"]].map(([k,l])=>`<button class="chip" data-itype="${k}">${l} ${D.filter(e=>e.t==="대학"&&e.it===k).length}</button>`).join("")}<a href="#/grade">5등급제·9등급제 안내</a></div></section>
- <section class="sec" style="margin-top:36px"><div class="sh2"><h2>대학 피라미드</h2><small>참고용 분류</small></div>${pyr()}<div style="text-align:center"><a class="btn" href="#/pyramid">대학 탐색 · 입결 비교</a></div></section>
-${(()=>{const l=ls.get("rv",[]).map(byN).filter(Boolean);return l.length?`<section class="sec" style="margin-top:36px"><div class="sh2"><h2>최근 본 정보</h2></div><div class="kwrow">${l.map(e=>`<a href="#/d/${id(e)}">${esc(e.n)}</a>`).join("")}</div></section>`:""})()}
- <section class="sec"><div class="sh2"><h2>이번 주 주요 정보</h2><small>기준일 ${UPD}</small></div><div class="feat">
- <div class="fm">${m?`<p class="lab">${esc(m.pr)} · ${per(m)}</p><div class="dday">${ms.d||"진행 중"}</div><h3><a href="#/d/${id(m)}" style="text-decoration:none">${esc(m.n)}</a></h3><p class="meta">${esc(m.d)}</p><div style="margin-top:16px">${sc.slice(1,4).map(row).join("")}</div>`:`<p class="meta">예정된 일정 없음</p>`}</div>
- <div class="fs"><p class="lab">공모전 · 대외활동</p>${ops.map(row).join("")}</div></div></section>
- 
  <section class="sec"><div class="sh2"><h2>학과 탐색</h2><small><a href="#/t/학과">전체 보기</a></small></div><div class="tiles">${T("학과").slice(0,6).map(tile).join("")}</div><div class="kwrow"><span>계열로 찾기</span>${FI.map(f=>`<a href="#/f/${enc(f)}/">${f} ${D.filter(e=>e.t==="학과"&&e.f===f).length}</a>`).join("")}</div><div class="kwrow"><span>예체능 · 실무 계열</span>${["제과제빵과","뷰티디자인과","실용음악과","미술학과","음악학과","체육학과","산업디자인학과","시각디자인학과","패션디자인학과","항공서비스과","호텔외식조리과","반려동물보건과","웹툰과","게임콘텐츠과","스포츠재활과","연기예술과","영상콘텐츠과"].map(n=>`<a href="#/d/${enc(n)}">${n}</a>`).join("")}</div><div class="kwrow"><span>지역별 대학</span>${RG.map(r=>`<a href="#/s/${enc(r+" 대학")}/">${r} ${D.filter(e=>e.rg===r).length}</a>`).join("")}</div></section>
- <section class="sec two"><div><div class="sh2"><h2>대학 · 학과 추천</h2><small>${fs.length?"관심 분야 기반":"예시"}</small></div>${(fs.length?recsW().filter(x=>["대학","학과","직업"].includes(x.e.t)).slice(0,6).map(rowW):T("학과").slice(0,5).map(row)).join("")||`<div class="notice">추천 정보 없음</div>`}${fs.length?"":`<div class="notice">관심 분야 설정 시 맞춤 추천 · <a href="#/saved">관심 분야 설정</a></div>`}<div class="kwrow">${T("대학").slice(0,6).map(e=>`<a href="#/d/${id(e)}">${e.n}</a>`).join("")}<a href="#/g/${enc("대학·입시")}/${enc("대학")}">대학 전체</a></div></div>
- <div><div class="sh2"><h2>진로 체험</h2></div>${T("체험").map(row).join("")}<div class="sh2" style="margin-top:36px"><h2>장학금 · 청소년 지원</h2></div>${T("지원").map(row).join("")}</div></section>
+ <section class="sec two"><div><div class="sh2"><h2>미디어커뮤니케이션 개설 대학</h2><small><a href="#/media">${MED.length}건 전체 보기</a></small></div><p class="meta">학과명에 ‘미디어커뮤니케이션’이 들어간 학과·학부를 어디가 학과정보(2027)에서 확인했습니다. 검색창에 <b>미컴</b>·<b>언론</b>·<b>신문방송</b>을 쳐도 바로 찾을 수 있어요.</p><div class="kwrow">${[...new Set(MED.map(x=>x.u))].slice(0,16).map(n=>`<a href="#/d/${enc(n)}">${esc(n)}</a>`).join("")}</div></div>
+ <div><div class="sh2"><h2>대학 유형별 찾기</h2><small>학사학위 취득 경로까지 비교</small></div><p class="meta">4년제 일반대, 교육대, 전문대학, 사이버·방통대를 나눠 봅니다. 전문대학은 2년제·3년제 수업연한과 학사학위 전공심화과정(1~2년 추가) 운영 여부를 함께 표시합니다.</p><div class="kwrow">${[["gn","4년제 일반대"],["edu","교육대"],["col","전문대학"],["sp","특성화·사이버·방통대"]].map(([k,l])=>`<button class="chip" data-itype="${k}">${l} ${D.filter(e=>e.t==="대학"&&e.it===k).length}</button>`).join("")}<a href="#/grade">5등급제·9등급제 안내</a></div></div></section>
+${(()=>{const l=ls.get("rv",[]).map(byN).filter(Boolean);return l.length?`<section class="sec"><div class="sh2"><h2>최근 본 정보</h2></div><div class="kwrow">${l.map(e=>`<a href="#/d/${id(e)}">${esc(e.n)}</a>`).join("")}</div></section>`:""})()}
+ <section class="sec"><div class="sh2"><h2>이번 주 주요 정보</h2><small>기준일 ${UPD}</small></div>
+  ${tl.length?`<ol class="tline">${tl.map(tlItem).join("")}</ol>`:`<div class="notice">예정된 일정 없음</div>`}
+  ${ops.length?`<div class="kwrow" style="margin-top:20px"><span>공모전 · 대외활동</span><a href="#/act">전체 보기</a></div>`:""}
+ </section>
+ <section class="sec"><div class="sh2"><h2>이번 주 소식</h2><small><a href="#/act">전체 보기</a></small></div>
+ ${(()=>{const all=ACT(),mine=pf().in||[];const dl=e=>{const k=actPhase(e).k;return k===0?9:k};const pool=(mine.length?all.filter(actMatch):all).slice().sort((a,b)=>dl(a)-dl(b));const l=pool.slice(0,3);
+  return `<details class="newsgroup" open><summary>공모전 · 대외활동 · 진로 체험 묶음</summary><div class="ng-body">
+  <h3>${mine.length?"내 관심 분야 맞춤 공모전·활동":"공모전 · 대외활동"} <i>${all.length}건</i></h3>
+  ${l.length?`<ul class="cards">${l.map(actCard).join("")}</ul>`:`<div class="notice">표시할 활동이 없습니다. <a href="#/act">전체 목록</a>에서 분야를 골라 보세요.</div>`}
+  <div class="kwrow"><span>관심 분야</span>${AF.map(x=>`<button class="chip ${mine.includes(x)?"on":""}" data-pf="in:${esc(x)}" aria-pressed="${mine.includes(x)}">${esc(x)}</button>`).join("")}</div>
+  <div style="margin-top:8px"><a class="btn s" href="#/act">전체 ${all.length}건 보기</a></div>
+  <h3>진로 체험</h3>${T("체험").map(row).join("")}
+  </div></details>`})()}
+ </section>
+ <section class="sec"><div class="sh2"><h2>장학금 · 청소년 지원</h2></div>${T("지원").map(row).join("")}</section>
+ <section class="sec"><div class="sh2"><h2>대학 피라미드</h2><small>참고용 분류</small></div>${pyr()}<div style="text-align:center"><a class="btn" href="#/pyramid">대학 탐색 · 입결 비교</a></div></section>
+  <section class="sec"><div class="sh2"><h2>대학 · 학과 추천</h2><small>${fs.length?"관심 분야 기반":"예시"}</small></div>${(fs.length?recsW().filter(x=>["대학","학과","직업"].includes(x.e.t)).slice(0,6).map(rowW):T("학과").slice(0,5).map(row)).join("")||`<div class="notice">추천 정보 없음</div>`}${fs.length?"":`<div class="notice">관심 분야 설정 시 맞춤 추천 · <a href="#/saved">관심 분야 설정</a></div>`}<div class="kwrow">${T("대학").slice(0,6).map(e=>`<a href="#/d/${id(e)}">${e.n}</a>`).join("")}<a href="#/g/${enc("대학·입시")}/${enc("대학")}">대학 전체</a></div></section>
+
  <section class="sec two"><div><div class="sh2"><h2>자격증 · 역량 개발</h2></div>${T("자기계발").map(row).join("")}</div>
  <div><div class="sh2"><h2>최신 교육 소식</h2></div><p class="meta" style="margin:8px 0 0">공식 공지 확인</p>${NEWS.map(n=>`<a class="row" href="${n[1]}" target="_blank" rel="noopener noreferrer"><span><b>${n[0]}</b><small>${n[2]}</small></span><span class="stt s">공식</span></a>`).join("")}</div></section>`;
 }
+
 let F={sort:"rel",rg:"",kd:"",it:"",open:false,fd:"",med:false,n:20};
 function results(q,ty,gr,fld,ttl){
  const G=gr&&GR[gr],all=(q.trim()?search(q):D.map(e=>({e,s:1}))).filter(({e})=>(!G||G.includes(e.t))&&(!fld||e.f===fld));let t=ty||"";
@@ -1232,8 +1655,17 @@ function deptDetail(e){const d=DP[e.n],cur=DR===null?(pf().rg[0]||""):DR,us=D.fi
  <h2>출처</h2><p>참고 요약 · 출처 ${esc(e.s)} · 업데이트 ${UPD}${/커리어넷/.test(e.s)?" · 공공누리 제1유형 조건에 따른 출처 표시":""} · <a href="#/sources">자료 출처·이용 조건</a></p>${NOTE}</div></div>`}
 /* ===== 용어 풀이(툴팁) ===== */
 const GLT={"70%컷":"최종 등록자 성적을 좋은 순으로 세웠을 때 70% 지점의 등급. 대학마다 산출 기준이 달라요.","50%컷":"같은 방식으로 50% 지점(중간)의 등급.","수능최저":"수시 합격에 필요한 수능 최소 조건. 못 채우면 다른 평가가 좋아도 불합격.","환산점수":"대학이 자체 기준으로 교과·수능 성적을 점수로 바꾼 값.","충원":"합격자가 등록하지 않아 생긴 빈자리를 예비 순위로 채우는 추가 합격.","반영교과":"교과 성적 계산에 넣는 과목군(예: 국영수사과, 전 교과).","모집단위":"대학이 학생을 뽑는 단위. 학과·학부·전공으로 나뉘어요.","경쟁률":"지원자 수 ÷ 모집인원.","교과전형":"학생부 교과 성적 중심으로 뽑는 전형.","종합전형":"교과+활동 기록을 서류·면접으로 종합 평가하는 전형.","논술":"대학이 낸 문제를 글로 풀어 평가하는 전형.","정시":"수능 성적 중심으로 뽑는 전형.","입결":"전년도 합격자 성적 결과.","학종":"학생부종합전형의 줄임말.","미커":"미디어커뮤니케이션의 줄임말. 학과명에 미디어커뮤니케이션이 들어간 학과·학부."};
-const TM=(label,key)=>{const t=GLT[key]||"";return `<span class="tm" tabindex="0" role="note" aria-label="${esc(label)}: ${esc(t)}">${esc(label)}<span class="tp" role="tooltip">${esc(t)}</span></span>`};
-const glossStrip=()=>`<div class="glstrip" aria-label="대입 용어 빠른 안내"><b>처음이라면</b> ${TM("70%컷","70%컷")} ${TM("수능최저","수능최저")} ${TM("환산점수","환산점수")} ${TM("충원","충원")} <a href="#/glossary">용어 전체 보기</a></div>`;
+const TM=(label,key)=>{const t=GLT[key]||"";return `<span class="tm" tabindex="0" role="button" aria-expanded="false" aria-label="${esc(label)} 설명: ${esc(t)}" data-tm>${esc(label)}<span class="tp" role="tooltip">${esc(t)}</span></span>`};
+const glossBlock=()=>`<details class="gloss"><summary><span>처음이라면</span> · 용어 4개 한 번에 보기</summary>
+ <div class="gl-body"><div class="terms">${["70%컷","수능최저","환산점수","충원"].map(k=>`<details class="term" open><summary>${esc(k)}</summary><p>${esc(GLT[k])}</p></details>`).join("")}</div>
+ <p class="gl-link"><a href="#/glossary">용어 전체 보기</a></p></div></details>`;
+const ariaBadge=t=>{if(!t)return"";const m=/^D-(\d+)$/.exec(t.d||"");if(m){const n=+m[1];if(t.l==="마감 임박")return`마감 ${n}일 전`;if(t.l==="모집 중")return`모집 중, 마감 ${n}일 전`;if(t.l==="예정")return`${n}일 뒤 시작`;return`${t.l}, ${n}일 뒤`}return t.d?`${t.l}, ${t.d}`:t.l};
+const tlItem=e=>{const t=stat(e);return `<li class="tl-item">
+ <div class="tl-when"><time datetime="${esc(e.ds)}">${fm(e.ds)}</time></div>
+ ${t?`<div class="tl-badge"><span class="stt ${t.c}" role="note" aria-label="${esc(ariaBadge(t))}">${t.l}${t.d?" · "+t.d:""}</span></div>`:""}
+ <div class="tl-body"><p class="tl-org">${[e.pr?esc(e.pr):"",per(e)].filter(Boolean).join(" · ")}</p>
+ <h3 class="tl-title"><a href="#/d/${id(e)}">${esc(e.n)}</a></h3>
+ <p class="tl-desc">${esc(e.d)}</p></div></li>`};
 
 /* ===== 미디어커뮤니케이션 모아보기 ===== */
 function mediaPage(f){
@@ -1558,7 +1990,7 @@ function susiRefresh(){const list=susiRows();const a=$("#susisum");if(a)a.innerH
 const susiLater=()=>{clearTimeout(_susiT);_susiT=setTimeout(susiRefresh,350)};
 function chips(k,items,l){const a=pf()[k],LIM=8;return `<p class="lab" style="margin-top:18px">${l}</p><div class="ex" style="margin-top:0">${items.map((x,i)=>`<button class="chip ${a.includes(x)?"on":""}" data-pf="${k}:${esc(x)}" aria-pressed="${a.includes(x)}"${i>=LIM?" data-extra":""}>${esc(x)}</button>`).join("")}${items.length>LIM?`<button class="chip" data-chipmore="${items.length-LIM}">+${items.length-LIM}개 더</button>`:""}</div>`}
 function saved(){const sl=sv().map(byN).filter(Boolean),r=recsW();
- return `<h1 style="margin-top:36px">관심 대학 · 학과</h1><h2>관심 설정</h2>${chips("fi",FI,"관심 계열")}${chips("dp",D.filter(e=>e.t==="학과").map(e=>e.n),"관심 학과")}${chips("rg",RG,"희망 대학 지역")}${chips("jb",D.filter(e=>e.t==="직업").map(e=>e.n),"관심 직업")}${chips("ac",["공모전·대외활동","진로 체험","자기계발","장학금·지원"],"관심 활동")}${(()=>{const mine=pf().in||[],all=ACT(),l=(mine.length?all.filter(actMatch):all).slice(0,6);return `<h2><a href="#/act">맞춤 공모전 · 대외활동</a></h2><div class="kwrow" style="margin-bottom:10px"><span>관심 분야</span>${AF.map(x=>`<button class="chip ${mine.includes(x)?"on":""}" data-pf="in:${esc(x)}" aria-pressed="${mine.includes(x)}">${esc(x)}</button>`).join("")}</div>${l.map(actCard).join("")}<p class="meta"><a href="#/act">전체 ${all.length}건 보기</a> · 관심 분야를 고르면 이 화면과 홈 맨 위에 맞춤 활동이 먼저 나옵니다.</p>`})()}
+ return `<h1 style="margin-top:36px">관심 대학 · 학과</h1><h2>관심 설정</h2>${chips("fi",FI,"관심 계열")}${chips("dp",D.filter(e=>e.t==="학과").map(e=>e.n),"관심 학과")}${chips("rg",RG,"희망 대학 지역")}${chips("jb",D.filter(e=>e.t==="직업").map(e=>e.n),"관심 직업")}${chips("ac",["공모전·대외활동","진로 체험","자기계발","장학금·지원"],"관심 활동")}${(()=>{const mine=pf().in||[],all=ACT(),l=(mine.length?all.filter(actMatch):all).slice(0,6);return `<h2><a href="#/act">맞춤 공모전 · 대외활동</a></h2><div class="kwrow" style="margin-bottom:10px"><span>관심 분야</span>${AF.map(x=>`<button class="chip ${mine.includes(x)?"on":""}" data-pf="in:${esc(x)}" aria-pressed="${mine.includes(x)}">${esc(x)}</button>`).join("")}</div>${l.length?`<ul class="cards">${l.map(actCard).join("")}</ul>`:""}<p class="meta"><a href="#/act">전체 ${all.length}건 보기</a> · 관심 분야를 고르면 이 화면과 홈 맨 위에 맞춤 활동이 먼저 나옵니다.</p>`})()}
  <h2>맞춤 추천</h2>${r.length?r.map(rowW).join(""):`<div class="notice">관심 설정 또는 정보 저장 시 추천 제공</div>`}
  <h2>저장한 정보</h2>${sl.length?TY.map(t=>{const l=sl.filter(e=>e.t===t);return l.length?`<p class="lab" style="margin-top:20px">${t}</p>${l.map(card).join("")}`:""}).join(""):`<div class="notice">저장한 정보 없음. ☆로 관심 정보 저장</div>`}
  <h2>비교</h2><button class="btn s" data-cmpsaved>저장한 학과·대학 비교</button><a class="btn s" href="#/compare">비교 보기</a>
@@ -1568,8 +2000,34 @@ let FB={t:"오류"};
 function feedbackPage(){const recs=ls.get("fb",[])||[],types=[["오류","정보가 틀렸어요"],["누락","찾는 정보가 없어요"],["불편","화면이 불편해요"],["제안","이런 기능이 있으면 좋겠어요"]];
  return `<h1 style="margin-top:36px">오류 신고 · 의견</h1><p class="meta">보내는 내용은 운영자 메일(nexora.help.kr@gmail.com)로만 전달됩니다. 이름·성적·연락처는 적지 않아도 됩니다. 회신을 원할 때만 이메일을 적어 주세요.</p><div class="box"><p class="lab">어떤 문제인가요</p><div class="ex">${types.map(x=>`<button class="chip ${FB.t===x[0]?"on":""}" data-fbt="${x[0]}" aria-pressed="${FB.t===x[0]}">${x[1]}</button>`).join("")}</div><label class="fl"><span>화면 주소</span><input id="fb_url" value="${esc(location.href)}" readonly></label><label class="fl"><span>내용</span><textarea id="fb_body" rows="6" placeholder="예: OO대학교 2026학년도 70%컷이 2.4로 나오는데 입학처 공지와 달라요."></textarea></label><label class="fl"><span>회신 받을 이메일(선택)</span><input id="fb_mail" type="email" autocomplete="email" placeholder="비워 두어도 됩니다"></label><div><button class="btn" data-fbsend>메일로 보내기</button><button class="btn s" data-fbcopy>내용 복사</button></div><p class="meta">메일 앱이 열리지 않으면 '내용 복사'로 본문을 복사해 nexora.help.kr@gmail.com 으로 보내 주세요. 신고 내용은 서버에 저장하지 않습니다.</p></div><h2>최근 보낸 내용 <i>이 기기</i></h2>${recs.length?recs.map(r=>`<div class="res"><b>${esc(r.type)}</b> <span class="meta">${esc(String(r.at||"").slice(0,16).replace("T"," "))}</span><p class="meta">${esc(String(r.body||"").slice(0,160))}</p></div>`).join(""):`<div class="notice">보낸 기록이 없습니다. 보낸 내용은 이 기기의 브라우저에만 남습니다.</div>`}`}
 const NAV=[["홈","#/",""],["대학 피라미드","#/pyramid","pyramid"],["진학 분석","#/analysis","analysis"],["수시 6장","#/susi","susi"],["대학 찾기","#/t/"+enc("대학"),"대학"],["학과 탐색","#/t/"+enc("학과"),"학과"],["대학 비교","#/compare","compare"],["학생부 분석","#/record","record"],["내신 분석","#/grades","grades"],["진학 로드맵","#/roadmap","roadmap"],["입시 정보","#/admission","admission"],["공모전·활동","#/act","act"],["미커 학과","#/media","media"],["관심 대학","#/saved","saved"]];
-const LOGO=`<a class="logo" href="#/" aria-label="NEXORA 홈"><svg width="24" height="24" viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="4" fill="#0e2354"/><path d="M6 16V6l10 10V6" fill="none" stroke="#fff" stroke-width="2"/></svg><span class="wm">NEXORA</span><small class="tg">더 넓게, 더 깊게.</small></a>`;
-const FT=`<div class="fi"><div><b class="wm">NEXORA</b><br>더 넓게, 더 깊게.<br><br>학과 · 대학 · 직업 · 활동 정보 통합 검색</div><div><p class="lab">탐색</p><div class="kwrow" style="margin:0;flex-direction:column;gap:6px">${CATS.map(c=>`<a href="${c[3]}">${c[1]}</a>`).join("")}<a href="#/act">공모전·대외활동</a><a href="#/media">미커 개설 대학</a><a href="#/compare">비교</a><a href="#/f/예체능/">예체능 계열</a><a href="#/grade">5등급제·9등급제 안내</a><a href="#/saved">마이페이지</a><a href="#/about">서비스 안내</a><a href="#/feedback">오류 신고·의견</a><a href="/university/">대학 전체 목록</a><a href="/department/">학과 전체 목록</a><a href="privacy.html">개인정보 처리방침</a><a href="terms.html">이용약관</a><a href="billing-terms.html">유료 서비스 안내</a></div></div><div><p class="lab">공식 사이트</p><div class="kwrow" style="margin:0;flex-direction:column;gap:6px"><a href="https://www.career.go.kr" target="_blank" rel="noopener noreferrer">커리어넷</a><a href="https://www.adiga.kr" target="_blank" rel="noopener noreferrer">어디가</a><a href="https://www.academyinfo.go.kr" target="_blank" rel="noopener noreferrer">대학알리미</a><a href="https://www.kosaf.go.kr" target="_blank" rel="noopener noreferrer">한국장학재단</a></div></div><div>공식 출처 우선 표시. 참고 요약과 비공식 출처는 별도 표시.<br>모든 대학 표시는 NEXORA가 직접 만든 이름 배지를 쓰며 외부 대학 로고 이미지를 사용하지 않습니다. 대학 이름·상표는 각 대학 소유이며 제휴 관계 없음.<br>정보 출처 · 대교협 어디가 · 대학알리미 · 한국전문대학교육협의회 · 커리어넷 · 공공데이터포털 · 교육부·한국교육과정평가원<br>정보 기준일 ${UPD}<br>로그인하지 않으면 저장 정보는 이 기기에만 보관<br>광고·후원 없이 운영 · <a href="#/about">운영·후원·제휴 안내</a> · <a href="#/sources">출처별 이용 조건</a> · <a href="terms.html#rights">자료 출처·저작권</a><br>운영자 문의 <a href="mailto:nexora.help.kr@gmail.com">nexora.help.kr@gmail.com</a><br>${NEXORA_BIZ.line()}</div></div>`;
+const MARK=`<svg class="mark" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="20" fill="#1E3A8A"/><path d="M12 27V13h3.4l7.2 9.6V13H26v14h-3.4l-7.2-9.6V27H12z" fill="#FFFFFF"/><path d="M20 8.5l6 2.2-6 2.2-6-2.2 6-2.2z" fill="#FFFFFF" opacity="0.9"/><circle cx="30.5" cy="10.5" r="1.6" fill="#B45309"/></svg>`;
+const ICO={search:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>`,clock:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,mic:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`,ext:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M7 17L17 7M9 7h8v8"/></svg>`,up:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`};
+/* 전체 메뉴(드로어): 열기·닫기·포커스 트랩·배경 스크롤 잠금 */
+let MOPEN = false, MFOCUS = null;
+function openMenu() {
+  const mp = $("#mp"), b = $("#mnavb");
+  if (!mp || !b) return;
+  MFOCUS = document.activeElement;
+  mp.classList.add("on");
+  b.setAttribute("aria-expanded", "true");
+  b.setAttribute("aria-label", "전체 메뉴 닫기");
+  document.documentElement.style.overflow = "hidden";
+  document.body.style.overflow = "hidden";
+  MOPEN = true;
+  const f = mp.querySelector(".mp-close") || mp.querySelector("a,button");
+  if (f) f.focus();
+}
+function closeMenu(restore) {
+  const mp = $("#mp"), b = $("#mnavb");
+  MOPEN = false;
+  document.documentElement.style.overflow = "";
+  document.body.style.overflow = "";
+  if (mp) mp.classList.remove("on");
+  if (b) { b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-label", "전체 메뉴 열기"); }
+  if (restore && b) b.focus();
+  else if (restore && MFOCUS && MFOCUS.focus) MFOCUS.focus();
+}
+const FT=`<div class="fi"><div><div class="foot-brand">${MARK}<b class="wm">NEXORA</b></div>더 넓게, 더 깊게.<br><br>학과 · 대학 · 직업 · 활동 정보 통합 검색</div><div><p class="lab">탐색</p><div class="kwrow" style="margin:0;flex-direction:column;gap:6px">${CATS.map(c=>`<a href="${c[3]}">${c[1]}</a>`).join("")}<a href="#/act">공모전·대외활동</a><a href="#/media">미커 개설 대학</a><a href="#/compare">비교</a><a href="#/f/예체능/">예체능 계열</a><a href="#/grade">5등급제·9등급제 안내</a><a href="#/saved">마이페이지</a><a href="#/about">서비스 안내</a><a href="#/feedback">오류 신고·의견</a><a href="/university/">대학 전체 목록</a><a href="/department/">학과 전체 목록</a><a href="privacy.html">개인정보 처리방침</a><a href="terms.html">이용약관</a><a href="billing-terms.html">유료 서비스 안내</a></div></div><div><p class="lab">공식 사이트</p><div class="kwrow" style="margin:0;flex-direction:column;gap:6px"><a href="https://www.career.go.kr" target="_blank" rel="noopener noreferrer">커리어넷</a><a href="https://www.adiga.kr" target="_blank" rel="noopener noreferrer">어디가</a><a href="https://www.academyinfo.go.kr" target="_blank" rel="noopener noreferrer">대학알리미</a><a href="https://www.kosaf.go.kr" target="_blank" rel="noopener noreferrer">한국장학재단</a></div></div><div>공식 출처 우선 표시. 참고 요약과 비공식 출처는 별도 표시.<br>모든 대학 표시는 NEXORA가 직접 만든 이름 배지를 쓰며 외부 대학 로고 이미지를 사용하지 않습니다. 대학 이름·상표는 각 대학 소유이며 제휴 관계 없음.<br>정보 출처 · 대교협 어디가 · 대학알리미 · 한국전문대학교육협의회 · 커리어넷 · 공공데이터포털 · 교육부·한국교육과정평가원<br>정보 기준일 ${UPD}<br>로그인하지 않으면 저장 정보는 이 기기에만 보관<br>광고·후원 없이 운영 · <a href="#/about">운영·후원·제휴 안내</a> · <a href="#/sources">출처별 이용 조건</a> · <a href="terms.html#rights">자료 출처·저작권</a><br>운영자 문의 <a href="mailto:nexora.help.kr@gmail.com">nexora.help.kr@gmail.com</a><br>${NEXORA_BIZ.line()}</div></div>`;
 function buildToc(){const t=$("#toc");if(!t||!document.querySelectorAll)return;const hs=[...document.querySelectorAll("#app .dm h2")];t.innerHTML=`<p>목차</p>`+hs.map((h,i)=>{h.id="h"+i;return `<button data-sc="h${i}">${esc(h.childNodes[0].textContent.trim())}</button>`}).join("")}
 function parts(){return location.hash.slice(1).split("/").map(x=>{try{return decodeURIComponent(x)}catch(e){return x}})}
 const PAGES=new Set(["susi","sources","grade","act","media","a","","s","t","g","f","compare","login","account","admin","dev","notice","privacy","terms","pyramid","grp","dr","analysis","profile","sim","record","roadmap","admission","glossary","data","about","i","d","saved","feedback","grades","teacher"]);
@@ -1584,33 +2042,36 @@ function view(p){const v=p[1]||"";
  if(v==="compare")return compare();if(v==="susi")return susiPage(p[2]||"");if(v==="sources")return sourcesPage();if(v==="login")return loginPage();if(v==="account")return accountPage();if(v==="dev"||v==="admin")return devPage();if(v==="notice")return noticePage();if(v==="privacy")return redir("/privacy.html","개인정보 처리방침");if(v==="terms")return redir("/terms.html","이용약관");if(v==="pyramid")return pyramidPage();if(v==="grp")return grpPage(p[2]||"");if(v==="dr")return drPage(p[2]||"");if(v==="analysis")return analysis();if(v==="grades")return gradesPage();if(v==="teacher")return teacherPage();if(v==="profile")return profile();if(v==="sim")return simPage();if(v==="record")return recordPage();if(v==="roadmap")return roadmap();if(v==="admission"||v==="glossary")return admission();if(v==="data")return dataPage();if(v==="about")return about();if(v==="feedback")return feedbackPage();if(v==="grade")return gradePage();if(v==="i"){const it=INT.find(x=>x[0]===p[2]);return it?results(it[1],p[3]||"","","",it[0]+" 관련 학과·직업"):home()}if(v==="d")return detail(p[2]||"");if(v==="saved")return saved();return home()}
 function route(){
  const app=$("#app"),p=parts(),v=p[1]||"";
- $("#nav").innerHTML=LOGO+NAV.map(m=>`<a class="m ${(m[2]===""&&!v)||v===m[2]||(v==="t"&&p[2]===m[2])||((v==="profile"||v==="sim")&&m[2]==="analysis")||((v==="data"||v==="glossary")&&m[2]==="admission")||((v==="grp"||v==="dr")&&m[2]==="pyramid")||(v==="act"&&m[2]==="act")?"on":""}" href="${m[1]}">${m[2]==="compare"&&cn()?`비교 (${cn()})`:m[0]}</a>`).join("");
- $("#nav").innerHTML+=authLink()+`<button class="mnav" id="mnavb" aria-expanded="false" aria-controls="mp">메뉴</button>`;
+ $("#nav").innerHTML=NAV.map((m,_i)=>`<a class="m m${_i+1} ${(m[2]===""&&!v)||v===m[2]||(v==="t"&&p[2]===m[2])||((v==="profile"||v==="sim")&&m[2]==="analysis")||((v==="data"||v==="glossary")&&m[2]==="admission")||((v==="grp"||v==="dr")&&m[2]==="pyramid")||(v==="act"&&m[2]==="act")?"on":""}" href="${m[1]}">${m[2]==="compare"&&cn()?`비교 (${cn()})`:m[0]}</a>`).join("")+authLink();
  $("#tb").innerHTML=[["홈","#/",!v],["내 분석","#/analysis",["analysis","profile","sim"].includes(v)],["대학","#/pyramid",["pyramid","grp","dr"].includes(v)||(v==="t"&&p[2]==="대학")],["학과","#/t/"+enc("학과"),(v==="t"&&p[2]==="학과")||v==="media"],["관심","#/saved",v==="saved"]].map(x=>`<a href="${x[1]}" class="${x[2]?"on":""}">${x[0]}</a>`).join("");
  [...document.querySelectorAll("#nav a.m")].forEach(a=>{if(a.classList.contains("on"))a.setAttribute("aria-current","page")});
  [...document.querySelectorAll("#tb a")].forEach(a=>{if(a.classList.contains("on"))a.setAttribute("aria-current","page")});
  const _mo=m=>(m[2]===""&&!v)||v===m[2]||(v==="act"&&m[2]==="act")||(v==="t"&&p[2]===m[2])||((v==="profile"||v==="sim")&&m[2]==="analysis")||((v==="data"||v==="glossary")&&m[2]==="admission")||((v==="grp"||v==="dr")&&m[2]==="pyramid");
- $("#mp").innerHTML=`<div class="inner">${NAV.map(m=>`<a class="${_mo(m)?"on":""}" href="${m[1]}">${m[0]}</a>`).join("")}</div>`;
- $("#mp").classList.remove("on");const _mb=$("#mnavb");if(_mb)_mb.setAttribute("aria-expanded","false");
+ const _mpl=`<div class="mp-top"><span class="mp-title">전체 메뉴</span><button class="mp-close" type="button" data-mpclose aria-label="메뉴 닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="inner">${NAV.map(m=>`<a class="${_mo(m) ? "on" : ""}" href="${m[1]}">${m[0]}</a>`).join("")}</div><div class="mp-foot"><a href="#/saved">관심 대학</a><a href="#/glossary">입시 용어</a><a href="#/about">서비스 안내</a><a href="#/feedback">오류 신고·의견</a></div>`;
+ $("#mp").innerHTML=_mpl;
+ closeMenu(false);
  if(!KEEP&&!document.getElementById("ssrhero"))app.innerHTML=`<div style="padding-top:36px" aria-busy="true"><div class="sk" style="width:40%"></div><div class="sk"></div><div class="sk" style="width:80%"></div></div>`;$("#ft").innerHTML=FT+pwaBox();
- setTimeout(()=>{try{app.innerHTML=view(p);[...app.querySelectorAll("table thead th")].forEach(th=>{if(!th.getAttribute("scope"))th.setAttribute("scope","col")});if($("#sq"))initSearch();initUniSearch();initSusiForm();buildToc();if(KEEP)KEEP=false;else window.scrollTo(0,0);const nm=!PAGES.has(v)?"페이지를 찾을 수 없습니다":{s:p[2],g:p[2],f:p[2]&&p[2]+" 계열",d:p[2],t:p[2],saved:"관심 대학·학과",susi:"수시 6장 설계",sources:"자료 출처·저작권",about:"서비스 안내",grade:"등급제 안내",compare:"대학 비교",i:p[2],analysis:"나의 진학 분석",feedback:"오류 신고·의견",pyramid:"대학 피라미드",login:"로그인",account:"내 계정",dev:"개발자 콘솔",admin:"개발자 콘솔",notice:"공지",privacy:"개인정보 처리방침",terms:"이용약관",grp:"대학군 비교",dr:"학과별 입결",profile:"진학 프로필",sim:"내신 시뮬레이션",record:"학생부 분석",roadmap:"진학 로드맵",admission:"입시 정보",act:"공모전·대외활동",media:"미디어커뮤니케이션",data:"데이터 관리",glossary:"입시 용어",grades:"내신 분석",teacher:"교사용 내신 관리"}[v];document.title=nm?nm+" · NEXORA":"NEXORA · 대입 입결·교과·면접·진학 분석";const _lv=$("#srlive");if(_lv)_lv.textContent=(nm||"NEXORA")+" 화면으로 이동했습니다"}catch(err){app.innerHTML=`<div class="empty" style="margin-top:32px">오류 발생 <button class="btn s" data-retry>다시 시도</button> <a href="#/">홈</a></div>`;console.error(err)}},60);
+ setTimeout(()=>{try{SQ="";app.innerHTML=view(p);const _sqi=$("#sq");if(_sqi&&document.activeElement!==_sqi)_sqi.value=SQ||"";[...app.querySelectorAll("table thead th")].forEach(th=>{if(!th.getAttribute("scope"))th.setAttribute("scope","col")});if($("#sq"))initSearch();initUniSearch();initSusiForm();buildToc();if(KEEP)KEEP=false;else window.scrollTo(0,0);const nm=!PAGES.has(v)?"페이지를 찾을 수 없습니다":{s:p[2],g:p[2],f:p[2]&&p[2]+" 계열",d:p[2],t:p[2],saved:"관심 대학·학과",susi:"수시 6장 설계",sources:"자료 출처·저작권",about:"서비스 안내",grade:"등급제 안내",compare:"대학 비교",i:p[2],analysis:"나의 진학 분석",feedback:"오류 신고·의견",pyramid:"대학 피라미드",login:"로그인",account:"내 계정",dev:"개발자 콘솔",admin:"개발자 콘솔",notice:"공지",privacy:"개인정보 처리방침",terms:"이용약관",grp:"대학군 비교",dr:"학과별 입결",profile:"진학 프로필",sim:"내신 시뮬레이션",record:"학생부 분석",roadmap:"진학 로드맵",admission:"입시 정보",act:"공모전·대외활동",media:"미디어커뮤니케이션",data:"데이터 관리",glossary:"입시 용어",grades:"내신 분석",teacher:"교사용 내신 관리"}[v];document.title=nm?nm+" · NEXORA":"NEXORA · 대입 입결·교과·면접·진학 분석";const _lv=$("#srlive");if(_lv)_lv.textContent=(nm||"NEXORA")+" 화면으로 이동했습니다"}catch(err){app.innerHTML=`<div class="empty" style="margin-top:32px">오류 발생 <button class="btn s" data-retry>다시 시도</button> <a href="#/">홈</a></div>`;console.error(err)}},60);
 }
 const csvCell=v=>{let s=v==null?"":String(v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;s=s.replace(/"/g,'""');return '"'+s+'"'};
 const csvUnq=s=>String(s==null?"":s).trim().replace(/^"(.*)"$/,"$1").replace(/^'+/, "");
 const dl=(name,text)=>{try{const b=new Blob(["\ufeff"+text],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){alert("파일을 만들지 못했습니다: "+e.message)}};
 function go(q){q=q.trim();if(!q)return;ls.set("rc",[q,...ls.get("rc",[]).filter(x=>x!==q)].slice(0,8));location.hash="#/s/"+enc(q)+"/"}
 function initSearch(){
- const i=$("#sq"),dd=$("#dd");if(!i)return;let idx=-1;
+ const i=$("#sq"),dd=$("#dd");if(!i||i.dataset.bound)return;i.dataset.bound="1";let idx=-1;
  const show=()=>{const v=i.value.trim();let h="";
-  if(!v){const rc=ls.get("rc",[]);if(rc.length)h+=`<div class="sh">최근 검색어<button data-clr type="button">전체 삭제</button></div>`+rc.map(x=>`<div class="si" data-q="${esc(x)}">🕘 ${esc(x)}<b data-del="${esc(x)}" aria-label="삭제">✕</b></div>`).join("");h+=`<div class="sh">인기 검색어<i>예시</i></div>`+POP.map(x=>`<div class="si" data-q="${esc(x)}">🔎 ${x}</div>`).join("")}
-  else{const m=(search(v)||[]).slice(0,6).map(x=>x.e);const mq=/미컴|미커|미디어|언론|신문방송|방송/.test(v);h=(mq?`<div class="si" data-q="미커">🎙 미커 개설 대학 ${MED.length}건 모아보기<small>학과</small></div>`:"")+m.map(e=>`<div class="si" data-q="${esc(e.n)}">🔎 ${esc(e.n)}<small>${e.t}</small></div>`).join("")+`<div class="sh">관련 검색어</div>`+[" 관련 직업"," 관련 대학"," 진로 체험"].map(x=>`<div class="si" data-q="${esc(v+x)}">↗ ${esc(v+x)}</div>`).join("")}
+  if(!v){const rc=ls.get("rc",[]);if(rc.length)h+=`<div class="sh">최근 검색어<button data-clr type="button">전체 삭제</button></div>`+rc.map(x=>`<div class="si" data-q="${esc(x)}"><span class="si-txt"><span class="si-ico">${ICO.clock}</span>${esc(x)}</span><b data-del="${esc(x)}" aria-label="${esc(x)} 삭제">✕</b></div>`).join("");h+=`<div class="sh">인기 검색어<i>예시</i></div>`+POP.map(x=>`<div class="si" data-q="${esc(x)}"><span class="si-txt"><span class="si-ico">${ICO.search}</span>${x}</span></div>`).join("")}
+  else{const m=(search(v)||[]).slice(0,6).map(x=>x.e);const mq=/미컴|미커|미디어|언론|신문방송|방송/.test(v);h=(mq?`<div class="si" data-q="미커"><span class="si-txt"><span class="si-ico">${ICO.mic}</span>미커 개설 대학 ${MED.length}건 모아보기</span><small>학과</small></div>`:"")+m.map(e=>`<div class="si" data-q="${esc(e.n)}"><span class="si-txt"><span class="si-ico">${ICO.search}</span>${esc(e.n)}</span><small>${e.t}</small></div>`).join("")+`<div class="sh">관련 검색어</div>`+[" 관련 직업"," 관련 대학"," 진로 체험"].map(x=>`<div class="si" data-q="${esc(v+x)}"><span class="si-txt"><span class="si-ico">${ICO.ext}</span>${esc(v+x)}</span></div>`).join("")}
   dd.innerHTML=h;dd.hidden=false;idx=-1};
  i.addEventListener("focus",show);i.addEventListener("input",show);
  i.addEventListener("keydown",e=>{const it=[...dd.querySelectorAll(".si")];if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();idx=(idx+(e.key==="ArrowDown"?1:-1)+it.length)%it.length;it.forEach((x,k)=>x.classList.toggle("sel",k===idx));if(it[idx])i.value=it[idx].dataset.q}else if(e.key==="Escape")dd.hidden=true});
  $("#sf").addEventListener("submit",e=>{e.preventDefault();go(i.value)});
 }
 document.addEventListener("click",e=>{const t=e.target;
- if(t.closest("#mnavb")){const mp=$("#mp"),b=t.closest("#mnavb"),on=!mp.classList.contains("on");mp.classList.toggle("on",on);b.setAttribute("aria-expanded",on?"true":"false");return}
+ const _tm=t.closest(".tm");document.querySelectorAll(".tm.on").forEach(x=>{if(!_tm||x!==_tm){x.classList.remove("on");x.setAttribute("aria-expanded","false")}});
+ if(_tm){const on=_tm.classList.toggle("on");_tm.setAttribute("aria-expanded",on?"true":"false");return}
+ if(t.closest("#mnavb")){MOPEN?closeMenu(true):openMenu();return}
+ if(t.closest("[data-mpclose]")){closeMenu(true);return}
  const cm2=t.closest("[data-chipmore]");if(cm2){const ex=cm2.closest(".ex"),open=ex.classList.toggle("open");cm2.textContent=open?"접기":"+"+cm2.dataset.chipmore+"개 더";return}
  if(t.closest("[data-susiadd]")){susiAdd();return}
  const sdel=t.closest("[data-susidel]");if(sdel){susiSet(susiRows().filter(c=>c.id!==sdel.dataset.susidel));KEEP=true;route();toast("카드를 뺐습니다");return}
@@ -1649,11 +2110,28 @@ document.addEventListener("click",e=>{const t=e.target;
  if(t.closest("[data-cmpsaved]")){const c=cp();["학과","대학"].forEach(ty=>c[ty]=sv().map(byN).filter(x=>x&&x.t===ty).map(x=>x.n).slice(0,3));ls.set("cp",c);location.hash="#/compare";return}
  if(t.closest("[data-cmpclr]")){ls.set("cp",{});route();return}
  const f=t.closest("[data-f]");if(f){const n=f.dataset.f,a=fi();ls.set("fi",a.includes(n)?a.filter(x=>x!==n):[...a,n]);route();return}
- const dd=$("#dd");if(dd&&!t.closest(".sb"))dd.hidden=true;const mp=$("#mp");if(mp&&mp.classList.contains("on")&&!t.closest(".top")){mp.classList.remove("on");const mb=$("#mnavb");if(mb)mb.setAttribute("aria-expanded","false")}});
+ const dd=$("#dd");if(dd&&!t.closest(".sb"))dd.hidden=true;
+});
 document.addEventListener("change",e=>{const t=e.target;if(!["so","frg","fkd","fit","ffd","ho","dr","fmed"].includes(t.id))return;
  if(t.id==="so")F.sort=t.value;if(t.id==="frg")F.rg=t.value;if(t.id==="fkd")F.kd=t.value;if(t.id==="fit")F.it=t.value;if(t.id==="dr")DR=t.value;if(t.id==="ffd")F.fd=t.value;if(t.id==="ho")F.open=t.checked;if(t.id==="fmed")F.med=t.checked;
  const sb=$("#sq")?.value;$("#app").innerHTML=view(parts());initSearch();if(sb!=null&&$("#sq"))$("#sq").value=sb});
-window.addEventListener("keydown",e=>{if(e.key==="Escape"){const mp=$("#mp");if(mp&&mp.classList.contains("on")){mp.classList.remove("on");const mb=$("#mnavb");if(mb)mb.setAttribute("aria-expanded","false")}}});
+window.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    if(MOPEN){e.preventDefault();closeMenu(true);return}
+    const mp=$("#mp");if(mp&&mp.classList.contains("on")){closeMenu(true);return}
+    const dd=$("#dd");if(dd)dd.hidden=true;
+    const sq=$("#sq");if(sq&&document.activeElement===sq)sq.blur();
+    return;
+  }
+  if(e.key==="Tab"&&MOPEN){
+    const mp=$("#mp");if(!mp)return;
+    const f=[...mp.querySelectorAll("a[href],button:not([disabled])")].filter(x=>x.offsetParent!==null);
+    if(!f.length)return;
+    const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  }
+});
 window.addEventListener("scroll",()=>{const u=$("#up");if(u)u.hidden=window.scrollY<600},{passive:true});
 window.addEventListener("hashchange",()=>{const _it=F.it;F={sort:"rel",rg:"",kd:"",it:_it,open:false,fd:"",med:false,n:20};route()});
 /* ===== 진학 분석 모듈 ===== */
@@ -2382,7 +2860,7 @@ const sbOn=()=>!!(CFG.supabaseUrl&&CFG.supabaseKey);
 const isAdm=()=>!!(ME&&ME.role==="admin");
 const _lsset=ls.set;
 ls.set=(k,v)=>{_lsset(k,v);if(SESS&&SYNCK.includes(k))schedPush()};
-const authLink=()=>sbOn()?`<span data-authlink style="display:contents"><a class="m ${["login","account"].includes(parts()[1]||"")?"on":""}" href="${SESS?"#/account":"#/login"}">${SESS?"내 계정":"로그인"}</a>${isAdm()?`<a class="m ${parts()[1]==="dev"?"on":""}" href="#/dev">개발자 콘솔</a>`:""}</span>`:"";
+const authLink=()=>sbOn()?`<span data-authlink style="display:contents" class="authwrap"><a class="m auth ${["login","account"].includes(parts()[1]||"")?"on":""}" href="${SESS?"#/account":"#/login"}">${SESS?"내 계정":"로그인"}</a>${isAdm()?`<a class="m auth ${parts()[1]==="dev"?"on":""}" href="#/dev">개발자 콘솔</a>`:""}</span>`:"";
 const refreshAuth=()=>{const el=document.querySelector("[data-authlink]");if(el)el.outerHTML=authLink()};
 function loadSB(){return new Promise((ok,no)=>{if(window.supabase)return ok();const s=document.createElement("script");s.src="vendor/supabase.min.js";s.onload=ok;s.onerror=()=>no(new Error("라이브러리 로드 실패"));document.head.appendChild(s)})}
 async function initSB(){if(!sbOn())return;

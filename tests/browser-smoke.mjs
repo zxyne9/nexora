@@ -312,8 +312,14 @@ await mctx.close();
 
 /* 7-2. 검색(초성·줄임말·영문·오타) · 내신 분석 · 교사용 ------------------ */
 await go("#/");
-const ph = await page.evaluate(() => (document.querySelector("#sq") || {}).placeholder || "");
-/초성/.test(ph) && /줄임말/.test(ph) ? ok(`검색창 안내 문구 "${ph}"`) : bad(`검색창 안내 문구가 "${ph}"`);
+const ph = await page.evaluate(() => {
+  const i = document.querySelector("#sq");
+  const l = document.querySelector('label[for="sq"]');
+  return { ph: (i || {}).placeholder || "", label: (l ? l.textContent : "") + " " + ((i && i.getAttribute("aria-label")) || "") };
+});
+ph.ph === "학과·대학·전형 검색" && /초성/.test(ph.label) && /줄임말/.test(ph.label)
+  ? ok(`검색창 안내 "${ph.ph}" · 라벨 "초성·줄임말"`)
+  : bad(`검색창 안내 문구가 "${ph.ph}" / 라벨 "${ph.label.trim()}"`);
 const sugg = await page.evaluate(() => [...document.querySelectorAll(".kwrow.sbx")].map((x) => x.textContent.slice(0, 6)));
 sugg.some((x) => x.includes("최근")) && sugg.some((x) => x.includes("인기"))
   ? ok("검색창 아래 최근·인기 검색어")
