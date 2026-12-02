@@ -418,7 +418,7 @@ function checkPhase7(indexHtml, privacyHtml, swText, core) {
   if (p7.udDepts < 7300) warn(`설치학과 수가 ${p7.udDepts}개입니다(기대 7,373개).`);
   if (p7.rows < 5300) warn(`입결이 ${p7.rows}건입니다(7단계 기대 5,410건).`);
   if (p7.univsWithRows < 150) warn(`입결이 있는 대학이 ${p7.univsWithRows}곳입니다(7단계 기대 155곳).`);
-  if (p7.swVersion !== "nexora-v20") warn(`서비스워커 캐시 버전이 ${p7.swVersion || "확인 실패"}입니다(기대 nexora-v20).`);
+  if (p7.swVersion !== "nexora-v21") warn(`서비스워커 캐시 버전이 ${p7.swVersion || "확인 실패"}입니다(기대 nexora-v21).`);
   if (!p7.swHasData) warn("서비스워커가 data/ 자료를 미리 저장하지 않습니다(오프라인에서 입결이 비어 보일 수 있음).");
   if (!p7.privacyRights) warn("privacy.html에 terms.html#rights 안내가 없습니다.");
   if (!p7.weddingKeyword) warn("실무 검색 키워드(예: 뷰티디자인과 웨딩)를 찾지 못했습니다.");
@@ -454,7 +454,7 @@ function checkPhase12(indexHtml, termsHtml, privacyHtml, swText, core) {
   if (!p.kogl) warn("공공누리 안내 링크(kogl.or.kr)가 없습니다.");
   if (!p.termsInquiry) warn("이용약관에 어디가·전문대학포털 이용 조건 문의 안내가 없습니다.");
   if (!p.privacyKogl) warn("privacy.html에 공공누리 표기가 없습니다.");
-  if (p.sw !== "nexora-v20") warn(`서비스워커 캐시 버전이 ${p.sw || "확인 실패"}입니다(기대 nexora-v20).`);
+  if (p.sw !== "nexora-v21") warn(`서비스워커 캐시 버전이 ${p.sw || "확인 실패"}입니다(기대 nexora-v21).`);
   if (!p.swSources) warn("서비스워커가 data/sources.json을 미리 저장하지 않습니다.");
 }
 
@@ -691,6 +691,35 @@ function printSummary() {
   if (!result.critical.length && !result.warnings.length) line("문제 없음.");
 }
 
+/* ---------------------------------------------- 3-6. 13단계: 사업자 정보 표시 */
+function checkPhase13(home, terms, privacy, billing, swText, bizJs) {
+  const p = {};
+  p.script = /biz-info\.js/.test(home) && /biz-info\.js/.test(terms) && /biz-info\.js/.test(privacy) && /biz-info\.js/.test(billing);
+  p.line = /NEXORA_BIZ\.line\(\)/.test(home);
+  p.full = /NEXORA_BIZ\.full\(\)/.test(home) && /data-biz="full"/.test(terms) && /data-biz="full"/.test(billing);
+  p.billing = /지금은 유료 서비스를 판매하지 않습니다/.test(billing);
+  p.billingTerms = /청약철회/.test(billing) && /자동으로 갱신|자동갱신/.test(billing) && /미성년자/.test(billing) && /해지/.test(billing);
+  p.termsLink = /billing-terms\.html/.test(terms);
+  p.noindex = /<meta name="robots" content="noindex/.test(billing);
+  p.sw = /biz-info\.js/.test(swText) && /billing-terms\.html/.test(swText);
+  p.active = /active:\s*true/.test(bizJs);
+  p.dummy = /000-00-00000/.test(home + terms + privacy + billing + bizJs);
+  const nums = (home + terms + billing).match(/\d{3}-\d{2}-\d{5}/g) || [];
+  p.nums = nums.length;
+  result.data.phase13 = p;
+  if (!p.script) critical("사업자 정보 모듈(biz-info.js)이 4개 화면에 연결되어 있지 않습니다.");
+  if (!p.line) critical("홈 푸터에 사업자 정보 한 줄(NEXORA_BIZ.line)이 없습니다.");
+  if (!p.full) critical("서비스 안내·약관·유료 안내에 사업자 정보 표(data-biz)가 없습니다.");
+  if (!p.billing) critical("유료 서비스 안내 페이지에 미판매 고지가 없습니다.");
+  if (!p.billingTerms) warn("유료 서비스 안내에 청약철회·자동갱신·해지·미성년자 조항이 모두 있지 않습니다.");
+  if (!p.termsLink) warn("이용약관에서 유료 서비스 안내로 연결되지 않습니다.");
+  if (!p.noindex) warn("유료 서비스 안내에 noindex가 없습니다(판매 개시 전 검색 노출).");
+  if (!p.sw) warn("서비스워커가 biz-info.js·billing-terms.html을 미리 저장하지 않습니다.");
+  if (p.dummy) critical("사업자 정보 자리표시자(000-00-00000)가 화면에 남아 있습니다.");
+  if (!p.active && p.nums) critical(`미등록 상태인데 사업자등록번호 형식(${p.nums}건)이 화면에 있습니다.`);
+  line(` [13단계] 사업자 정보 ${p.script ? "연결" : "누락"} · 푸터 ${p.line ? "적용" : "누락"} · 유료 안내 ${p.billing ? "미판매 고지" : "누락"} · 상태 ${p.active ? "등록" : "미등록(정상)"}`);
+}
+
 (async () => {
   try {
     await checkHttp();
@@ -706,6 +735,11 @@ function printSummary() {
     await checkPhase6(home.body || "", terms.status === 200 ? terms.body : "", core);
     checkPhase7(home.body || "", privacy.status === 200 ? privacy.body : "", swFile.body || "", core);
     checkPhase12(home.body || "", terms.status === 200 ? terms.body : "", privacy.status === 200 ? privacy.body : "", swFile.body || "", core);
+    const billing = await text(`${BASE}/billing-terms.html`);
+    const bizJs = await text(`${BASE}/biz-info.js`);
+    if (billing.status !== 200) critical(`유료 서비스 안내 페이지를 받지 못했습니다(${billing.status || billing.error}).`);
+    if (bizJs.status !== 200) critical(`사업자 정보 모듈을 받지 못했습니다(${bizJs.status || bizJs.error}).`);
+    checkPhase13(home.body || "", terms.status === 200 ? terms.body : "", privacy.status === 200 ? privacy.body : "", billing.body || "", swFile.body || "", bizJs.body || "");
     await checkNotices();
 
     result.exitCode = result.critical.length ? 1 : 0;
