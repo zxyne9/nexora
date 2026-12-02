@@ -107,6 +107,8 @@ const go = async (hash, wait = 1200) => {
 
 /* 1. 홈 ------------------------------------------------------------------ */
 await go("#/");
+// 홈은 HTML에 정적 hero가 먼저 있고 자바스크립트가 본문을 채웁니다. 링크가 채워질 때까지 기다립니다.
+await page.waitForFunction(() => document.querySelectorAll("#app a").length > 20, null, { timeout: 15000 }).catch(() => {});
 const home = await page.evaluate(() => ({
   h1: (document.querySelector("#app h1") || {}).textContent || "",
   cards: document.querySelectorAll("#app a").length,
