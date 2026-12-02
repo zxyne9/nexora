@@ -73,6 +73,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://nexora-blue-eight.vercel.app/university/gyeongdong-university/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://nexora-blue-eight.vercel.app/university/gyeongbuk-university/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
@@ -248,6 +254,12 @@
   </url>
   <url>
     <loc>https://nexora-blue-eight.vercel.app/university/geukdong-university/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nexora-blue-eight.vercel.app/university/gimcheon-university/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -656,6 +668,12 @@
   </url>
   <url>
     <loc>https://nexora-blue-eight.vercel.app/university/yewonyesul-university/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nexora-blue-eight.vercel.app/university/yongin-university/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
