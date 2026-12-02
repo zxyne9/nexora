@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEXORA 홈 · UI 프로토타입</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1E3A8A">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%231E3A8A'/%3E%3Cpath d='M12 27V13h3.4l7.2 9.6V13H26v14h-3.4l-7.2-9.6V27H12z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--ink-900:#0F172A;--ink-700:#334155;--ink-500:#64748B;--navy-800:#1E3A8A;--navy-600:#1D4ED8;--navy-50:#EFF6FF;--line:#E2E8F0;--surface:#FFFFFF;--bg:#F8FAFC;--accent:#B45309;--danger:#B91C1C;--success:#047857;--n:var(--navy-800);--b:var(--navy-600);--bl:var(--navy-50);--g:var(--bg);--sub:var(--ink-500);--ink:var(--ink-900);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:#fff;color:var(--ink);font-family:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.6;word-break:keep-all;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:inherit}a{color:inherit}
+:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#app a{text-decoration:underline;text-underline-offset:2px}
+#app a.btn,#app a.chip,#app a.logo,#app a.row,#app a.card,#app a.crdlg,#app h1 a,#app h2 a{text-decoration:none}
+#ft a{text-decoration:underline;text-underline-offset:2px}
+.top{border-bottom:1px solid var(--line);position:sticky;top:0;background:#fffffff2;z-index:5}
+.nav{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:0;padding:0 14px;height:56px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-ms-overflow-style:none}
+.nav::-webkit-scrollbar{display:none;height:0}
+@media (max-width:1150px){.nav a.m{padding:15px 7px;font-size:13px}.logo{margin-right:8px}.logo .wm{font-size:17px}}
+@media (max-width:900px){.nav a.m{padding:15px 8px;font-size:13px}}
+@media (max-width:900px){.nav{flex-wrap:nowrap;padding:0 16px}}
+.logo{display:flex;align-items:center;gap:7px;font-weight:700;color:var(--n);text-decoration:none;margin-right:12px;letter-spacing:-.02em;flex:none}
+.nav a.m{padding:15px 9px;text-decoration:none;font-size:14px;color:var(--sub);flex:none;letter-spacing:-.01em}.nav a.m:hover{color:var(--n)}
+.nav a.on{color:var(--n);font-weight:500;box-shadow:inset 0 -2px 0 var(--n)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 72px;min-height:calc(100vh - 56px)}
+.hero{padding:64px 0 8px;max-width:760px}
+.hero h1{font-size:clamp(34px,6.5vw,60px);line-height:1.12;margin:0 0 14px;color:var(--n);letter-spacing:-.035em}
+.hero p{margin:0 0 28px;color:var(--sub);font-size:17px}
+.sb{position:relative}
+.sb form{display:flex;border:1px solid var(--n);border-radius:4px;background:#fff}.sb form:focus-within{outline:2px solid var(--b);outline-offset:2px}
+.sb input{flex:1;min-width:0;border:0;font:inherit;font-size:17px;padding:15px 16px;outline:0;background:none}
+.sb .go{border:0;background:var(--n);color:#fff;padding:0 24px;font-weight:500;border-radius:0 3px 3px 0}
+.dd{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--n);border-radius:4px;z-index:6;max-height:60vh;overflow:auto}
+.sh{padding:8px 14px 2px;font-size:12px;color:var(--sub);display:flex;justify-content:space-between}.sh i{font-style:normal;background:var(--g);padding:0 6px;border-radius:3px}
+.sh button{border:0;background:none;color:var(--b);font-size:12px}
+.si{padding:8px 14px;display:flex;justify-content:space-between;cursor:pointer}.si:hover,.si.sel{background:var(--bl)}.si small{color:var(--sub)}.si b{color:var(--sub);padding:0 4px}
+.kwrow{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:14px;font-size:14px;color:var(--sub)}
+.kwrow a{text-decoration:none;color:var(--n);border-bottom:1px solid var(--line)}.kwrow a:hover{border-color:var(--n)}
+.kwrow.sbx{margin-top:10px;font-size:13px;gap:4px 10px}#app .kwrow a{text-decoration:none}
+.kwrow.sbx a{border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:#fff;display:inline-flex;align-items:center;min-height:34px}
+.kwrow.sbx a:hover{background:var(--n);color:#fff;border-color:var(--n)}
+.kwx{border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline;cursor:pointer;min-height:0;padding:2px 4px}
+.ulgb{display:flex;align-items:center;margin-top:12px}.ulgb .lg{width:56px;height:56px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px}
+.lgb{background:#fff;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;padding:6px;overflow:hidden;flex:none}
+.lgb.tx{border:0;color:#fff;letter-spacing:-.03em;font-weight:700}.lgb.tx span{color:#fff!important;line-height:1;letter-spacing:-.02em}
+@media(max-width:600px){h1 i{display:block;margin-top:4px;font-size:13px;font-weight:500}}
+@media print{.top,.tabbar,.ft,.dd,.sb,.pwa,.btn,.chip,.kwrow,.toc,#aux{display:none!important}.wrap{max-width:100%;padding:0}body{background:#fff}.pw table{font-size:10.5pt}}
+.lab{font-size:12px;letter-spacing:.03em;color:var(--sub);margin:0 0 8px;font-weight:500}
+.sec{margin-top:56px;animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sec{animation:none}}
+.sh2{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--n);padding-top:12px;margin-bottom:6px}
+.sh2 h2{margin:0;font-size:20px;color:var(--n);letter-spacing:-.02em}.sh2 small{color:var(--sub);font-size:12px}
+.feat{display:grid;grid-template-columns:1.7fr 1fr;border:1px solid var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+@media (max-width:760px){.feat,.two{grid-template-columns:1fr}.two{gap:48px}.hero{padding-top:40px}}
+.fm{padding:28px}.fm .dday{font-size:clamp(48px,9vw,84px);font-weight:700;color:var(--n);line-height:1;letter-spacing:-.04em}
+.fm h3{margin:10px 0 2px;font-size:22px;color:var(--n)}
+.fs{background:var(--g);padding:20px 22px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;align-items:flex-start}
+.row:hover b{color:var(--b)}.row b{font-weight:500;display:block}.row small{display:block;color:var(--sub);font-size:13px;line-height:1.45}
+.stt{font-size:12px;font-weight:500;padding:1px 8px;border-radius:3px;white-space:nowrap;border:1px solid;display:inline-block}
+.stt.g{color:#0a6b3d;border-color:#b9e0cb;background:#f1faf5}.stt.u{color:#a12a1b;border-color:#f0c3bc;background:#fdf3f1}
+.stt.p{color:#8a5a00;border-color:#efd9a8;background:#fffaf0}.stt.x{color:#565e6b;border-color:#d8dbe0;background:var(--g)}.stt.s{color:var(--n);border-color:#c8d3f0;background:var(--bl)}
+.notice{background:var(--g);padding:16px 18px;font-size:14px;color:var(--sub);margin-top:8px}
+main h1{color:var(--n);letter-spacing:-.03em}
+main h2{font-size:17px;margin:28px 0 8px;color:var(--n)}main h2 i{font-style:normal;font-size:12px;background:var(--g);padding:1px 8px;border-radius:3px;margin-left:6px;font-weight:400;color:var(--sub)}
+.chip{border:1px solid var(--line);background:#fff;border-radius:4px;padding:5px 12px;font-size:14px;text-decoration:none;display:inline-block}
+.chip.on{background:var(--n);color:#fff;border-color:var(--n)}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0;padding-bottom:4px;white-space:nowrap}
+@media (max-width:600px){.tabs{flex-wrap:wrap;white-space:normal;overflow:visible}}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:14px}
+select{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:#fff}
+.res{border-bottom:1px solid var(--line);padding:16px 0}
+.res h2,.res h3{margin:0 0 2px;font-size:18px}.res h2 a,.res h3 a{color:var(--n);text-decoration:none}.res h2 a:hover,.res h3 a:hover{color:var(--b);text-decoration:underline}
+.meta{font-size:13px;color:var(--sub)}.res p{margin:4px 0}
+.bd{font-size:12px;color:var(--n);background:var(--bl);padding:1px 8px;border-radius:3px;margin-right:4px;display:inline-block}.bd.o{background:none;border:1px solid var(--line);color:var(--sub)}
+.btn{display:inline-block;border:1px solid var(--n);background:var(--n);color:#fff;border-radius:4px;padding:8px 16px;text-decoration:none;font-size:14px;margin:6px 8px 0 0}.btn.s{background:#fff;color:var(--n)}
+.st{border:0;background:none;font-size:22px;line-height:1;color:#9aa6b8}.st.on{color:#c98f00}
+.kw{font-size:12px;color:var(--sub)}.kw span{margin-right:8px}
+.empty{background:var(--g);padding:18px}
+.box{border:1px solid var(--line);border-radius:4px;padding:4px 14px}.box a.l{display:block;padding:8px 0;text-decoration:none;border-bottom:1px solid var(--line)}.box a.l:last-child{border:0}.box a.l:hover{color:var(--b)}
+.note{font-size:13px;color:var(--sub);margin-top:48px;border-top:1px solid var(--line);padding-top:12px}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.cth{display:flex;align-items:center;gap:10px;min-width:0}.crdlg{width:46px;flex:none}.crdlg .lgb{height:40px;padding:4px}
+.hero{padding:72px 0 8px;max-width:820px}
+.hero h1{margin:0 0 14px;line-height:1.02}
+.hero .bn{display:block;font-size:clamp(48px,12vw,100px);font-weight:700;color:var(--n);letter-spacing:-.01em}
+.hero .sl{display:block;font-size:clamp(24px,5.2vw,46px);font-weight:500;color:var(--b);letter-spacing:-.03em;margin-top:6px}
+.hero .cl{margin:0 0 28px;color:var(--sub);font-size:15px;letter-spacing:.04em}
+.logo .wm,.wm{letter-spacing:.14em;font-weight:700}
+.tg{display:none;font-weight:400;color:var(--sub);font-size:12px;letter-spacing:0;margin-left:4px}
+@media (min-width:1260px){.tg{display:inline}}
+.bd.w{background:#fffaf0;color:#8a5a00;border:1px solid #efd9a8}
+.ft{border-top:1px solid var(--line);background:var(--g);margin-top:72px}
+.fi{max-width:1080px;margin:0 auto;padding:28px 16px;display:grid;grid-template-columns:1.3fr 1fr 1fr 1.6fr;gap:24px;font-size:13px;color:var(--sub)}
+.fi .wm{color:var(--n);font-size:18px}
+@media (max-width:760px){.fi{grid-template-columns:1fr}.hero{padding-top:40px}}
+button,.btn,select{min-height:40px}.chip{display:inline-flex;align-items:center;min-height:36px}
+.cv{aspect-ratio:16/6;min-height:120px;border-radius:var(--r-md);color:#fff;padding:18px 22px;display:flex;flex-direction:column;justify-content:flex-end;margin:12px 0;position:relative;overflow:hidden;background:var(--navy-800)}
+.cv.g1{background:var(--navy-800)}.cv.g2{background:var(--navy-800)}
+.cv:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,#ffffff0d 0 2px,transparent 2px 18px)}
+.cv>*{position:relative}.cv b{font-size:clamp(22px,5vw,38px);letter-spacing:-.02em;line-height:1.15}.cv small{opacity:.8;font-size:12px;margin-top:4px}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.why{color:var(--b)!important}
+ul.pl{margin:0;padding-left:18px}.pl li{margin:5px 0}
+.cmpw{overflow-x:auto}table.cmp{border-collapse:collapse;min-width:560px;width:100%;font-size:14px}.cmp th,.cmp td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+.cmp th{background:var(--g);font-weight:500}
+.cmp th>a{display:inline-block;min-height:24px;line-height:24px}
+.cmp.mini td{padding:6px 8px;font-size:13px}
+.cmp.mini th{padding:6px 8px;font-size:13px}
+.cmp.mini td:first-child,.cmp.mini th:first-child{width:auto;background:#fff;color:var(--ink)}
+.cmp.mini td{white-space:nowrap}
+@media(max-width:640px){table.cmp.narrow{min-width:0;font-size:13px}table.cmp.narrow th,table.cmp.narrow td{padding:8px 9px}}.cmp td:first-child,.cmp th:first-child{width:104px;color:var(--sub);background:var(--g)}
+.ulist a.l small{color:var(--sub)}
+.stats{display:flex;flex-wrap:wrap;gap:10px 36px;margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}.stats b{display:block;font-size:24px;color:var(--n);letter-spacing:-.02em;line-height:1.2}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.tile{display:flex;flex-direction:column;justify-content:flex-end;min-height:108px;padding:14px 16px;border-radius:var(--r-md);color:#fff;text-decoration:none;background:var(--navy-800);transition:none}
+.tile.g1{background:var(--navy-800)}.tile.g2{background:var(--navy-800)}.tile b{font-size:17px}.tile small{opacity:.9;line-height:1.4;font-size:14px}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}}
+.bc{font-size:14px;color:var(--ink-500);margin-top:24px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.bc a{min-height:44px;display:inline-flex;align-items:center}.bc a{text-decoration:none}.bc a:hover{color:var(--b)}
+.dl{display:grid;grid-template-columns:200px 1fr;gap:36px;align-items:start;margin-top:4px}.dm{min-width:0}.dm h2{scroll-margin-top:72px}
+.toc{position:sticky;top:76px;font-size:14px}.toc p{margin:0 0 6px;font-size:12px;color:var(--sub)}.toc button{display:block;border:0;background:none;padding:5px 0;color:var(--sub);text-align:left;min-height:0;line-height:1.35;white-space:normal}.toc button:hover{color:var(--n)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);margin:16px 0}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 0}
+.tgrid.one{grid-template-columns:1fr}
+@media (max-width:820px){.tgrid{grid-template-columns:1fr}}
+#tst{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);background:#151b28;color:#fff;font-size:14px;padding:11px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:99;box-shadow:0 10px 28px rgba(15,22,40,.22);max-width:88vw;text-align:center}
+#tst.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:520px){[data-print]{display:none}}
+.tcard{border:1px solid var(--line);border-top:3px solid var(--n);border-radius:4px;padding:14px 16px;background:#fff}
+.tcard .tl{margin:0 0 10px;font-size:12px;letter-spacing:.02em;color:var(--n);font-weight:700}
+.tcard dl{display:grid;grid-template-columns:62px 1fr;gap:7px 12px;margin:0;font-size:14px;line-height:1.5}
+.tcard dt{color:var(--sub);font-size:12.5px;padding-top:1px}
+.tcard dd{margin:0}
+.tcard .tmuted{margin:0;color:var(--sub);font-size:14px}
+.tmin{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 6px;border-radius:3px;margin-right:6px;vertical-align:1px}
+.tmin.y{background:#e8f6ee;color:#0a7d43}.tmin.n{background:#f1f2f5;color:#5b6575}.tmin.u{background:#eef2fc;color:#1f4fd8}.facts div{padding:12px 14px;border-right:1px solid var(--line);font-size:14px}.facts div:last-child{border:0}.facts small{display:block;color:var(--sub);font-size:12px}
+@media(max-width:900px){.dl{grid-template-columns:1fr;gap:0}.toc{position:static;display:flex;gap:16px;overflow-x:auto;white-space:nowrap;border-bottom:1px solid var(--line);margin-bottom:4px}.toc p{display:none}.toc button{padding:10px 0;white-space:nowrap;flex:0 0 auto;justify-content:center}}
+@media(max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.facts{grid-template-columns:1fr}.facts div{border-right:0;border-bottom:1px solid var(--line)}}
+.sk{height:14px;background:var(--g);margin:14px 0;border-radius:2px;animation:pu .9s ease-in-out infinite alternate}@keyframes pu{to{opacity:.4}}
+#up{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border:1px solid var(--line);background:#fff;border-radius:4px;font-size:18px;color:var(--n);z-index:4}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px 12px;z-index:10}
+@media print{.top,.ft,#up,.toc,.sb,.skip{display:none}}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);margin-top:10px}
+.steps a{padding:16px;border-right:1px solid var(--line);text-decoration:none;display:block}.steps a:last-child{border:0}.steps a:hover{background:var(--bl)}
+.steps small{color:var(--b);font-weight:700}.steps b{display:block;font-size:17px;color:var(--n)}.steps span{font-size:13px;color:var(--sub)}
+@media(max-width:760px){.steps{grid-template-columns:repeat(2,1fr)}.steps a:nth-child(2){border-right:0}.steps a:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.tabbar{display:none}
+@media(max-width:760px){.tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}.tabbar a{text-align:center;padding:13px 0;font-size:12.5px;text-decoration:none;color:var(--sub)}.tabbar a.on{color:var(--n);font-weight:700;box-shadow:inset 0 2px 0 var(--n)}.ft{margin-bottom:54px}#up{bottom:calc(68px + env(safe-area-inset-bottom,0px))}}
+@media print{.tabbar{display:none}}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sub)}
+.fl input,.fl select,textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:96px;resize:vertical}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:8px 0}
+.btn.big{padding:14px 24px;font-size:16px}
+.dash{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}.dash .box{padding:14px 16px}
+@media(max-width:760px){.dash{grid-template-columns:1fr}}
+.pgb{height:6px;background:var(--g);border-radius:2px;overflow:hidden}.pgb i{display:block;height:100%;background:var(--n)}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}.ck input{margin-top:5px;width:18px;height:18px}
+.ck b{font-weight:500}.ck small{display:block;color:var(--sub);font-size:13px;line-height:1.5}
+.lg{max-height:56px;max-width:160px;object-fit:contain;display:block;margin:12px 0 0}
+.gl dt{font-weight:500;color:var(--n);margin-top:14px}.gl dd{margin:2px 0 0;color:var(--ink)}
+.warn{background:#fffaf0;border:1px solid #efd9a8;color:#8a5a00;padding:12px 14px;font-size:14px;margin:10px 0}
+.pyr{display:flex;flex-direction:column;align-items:center;gap:6px;margin:14px 0}
+.lv{width:var(--w);border:1px solid var(--line);border-left:4px solid var(--c);background:#fff;padding:10px 12px}
+.lh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;font-size:14px}.lh b{color:var(--c);font-size:16px}.lh small{color:var(--sub)}.lh a{font-size:14px;color:var(--navy-600);text-decoration:none;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
+.lt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pt{display:flex;flex-direction:column;gap:4px;width:116px;text-decoration:none;text-align:center}.pt b{font-size:13px;font-weight:500;color:var(--ink)}.pt:hover b{color:var(--b)}
+.lgb{background:#fff;border:1px solid var(--line);border-radius:4px;display:flex;align-items:center;justify-content:center;padding:6px;overflow:hidden}
+.lgb img{max-width:100%;max-height:100%;object-fit:contain}.lgb span{font-size:13px;font-weight:700;color:var(--n);text-align:center;letter-spacing:-.02em;line-height:1.3}
+@media(max-width:760px){.pyr{gap:8px}.lv{width:100%;padding:10px}.lv .lh{flex-wrap:wrap;row-gap:2px}.lt{gap:6px}.pt{width:calc(33.333% - 4px);min-width:0}.pt b{font-size:12px;line-height:1.3;word-break:keep-all}}
+.uc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.uc{border:1px solid var(--line);border-radius:4px;padding:14px;display:flex;flex-direction:column;gap:6px}.uc h3{margin:6px 0 0;font-size:17px}.uc h3 a{text-decoration:none;color:var(--n)}.uc p{margin:4px 0}
+.cmp td .lgb{margin-bottom:4px;width:96px}
+
+/* --- 모바일 메뉴 / 표 카드화 / 기타 개선 (2026-12-01) --- */
+.mnav{display:none;margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:4px;height:36px;padding:0 12px;font-size:13px;color:var(--n);letter-spacing:-.01em}
+.mpanel{display:none;border-top:1px solid var(--line);background:#fff;box-shadow:0 8px 16px #0e23541a}
+.mpanel.on{display:block}
+.mpanel .inner{max-width:1200px;margin:0 auto;padding:6px 14px 12px;display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.mpanel a{display:block;padding:11px 2px;text-decoration:none;font-size:14px;color:var(--sub);border-bottom:1px solid var(--line)}
+.mpanel a.on{color:var(--n);font-weight:700}
+@media (max-width:900px){.nav a.m{display:none}.mnav{display:block}.nav{overflow:visible}.cta .btn{display:flex;justify-content:center;width:100%;margin:0 0 8px;box-sizing:border-box}.cta .btn + .btn{margin-left:0}}
+@media (max-width:640px){
+ .cmpw.cardify{overflow-x:visible}
+ table.cmp.cardify{min-width:0!important;border:0;font-size:13px;width:100%}
+ table.cmp.cardify thead{display:none}
+ table.cmp.cardify tbody{display:block}
+ table.cmp.cardify tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:8px}
+ table.cmp.cardify td{border:0;padding:0;white-space:normal;width:auto!important;background:none!important;color:var(--ink)!important;font-size:13px;line-height:1.45}
+ table.cmp.cardify td::before{content:attr(data-l);display:block;font-size:11px;color:var(--sub);line-height:1.4}
+ table.cmp.cardify td:nth-child(1),table.cmp.cardify td:nth-child(2),table.cmp.cardify td:nth-child(3){grid-column:span 2}
+ table.cmp.cardify td:nth-child(1){color:var(--sub)!important;font-size:12px;padding-bottom:2px}
+ table.cmp.cardify td:nth-child(2){font-weight:500;font-size:15px;color:var(--n)!important}
+ table.cmp.cardify td:nth-child(1)::before,table.cmp.cardify td:nth-child(2)::before{display:none}
+}
+.ex .chip[data-extra]{display:none}.ex.open .chip[data-extra]{display:inline-flex}
+.uhero{border:1px solid var(--line);border-left:5px solid var(--navy-800);background:var(--navy-50);padding:18px 20px;margin:12px 0 4px}
+.uhero h1{margin:0 0 2px;font-size:clamp(24px,5vw,32px);color:var(--n);letter-spacing:-.02em}
+.uhero .row2{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.uhero .row2 div{font-size:13px;color:var(--ink)}.uhero .row2 small{display:block;color:var(--sub);font-size:12px}
+.uhero .row2 b{font-size:17px;color:var(--n);letter-spacing:-.01em}
+/* --- 5차: 용어 풀이·미커 배지 --- */
+.bd.media{background:#e8f6ee;color:#0a6b3d;border:1px solid #b9e0cb}
+.tm{position:relative;border-bottom:1px dotted var(--sub);cursor:help;font:inherit;color:inherit}
+.tm .tp{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:9;width:250px;background:#151b28;color:#fff;font-size:12.5px;line-height:1.5;padding:9px 11px;border-radius:4px;box-shadow:0 10px 24px rgba(15,22,40,.22);font-weight:400;letter-spacing:0;white-space:normal;text-align:left}
+.tm:hover .tp,.tm:focus .tp,.tm:focus-within .tp{display:block}
+@media(max-width:600px){.tm .tp{left:auto;right:0;width:min(240px,80vw)}}
+.glstrip{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:16px;padding:10px 12px;background:var(--g);font-size:13px;color:var(--sub);border-left:3px solid var(--n)}
+.glstrip b{color:var(--n)}
+.glstrip a{color:var(--b);text-decoration:none}.glstrip a:hover{text-decoration:underline}
+.tcard dd{overflow-wrap:anywhere}
+.ppbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0 4px}
+.ppbox>div{border:1px solid var(--line);border-left:3px solid var(--n);padding:10px 12px;font-size:13px;color:var(--sub);line-height:1.55}
+.ppbox small{display:block;font-size:11.5px;color:var(--sub)}
+.ppbox b{color:var(--n);font-size:14px}
+.uc .bd{align-self:flex-start}
+.uc .uc-top{display:flex;align-items:center;gap:8px}
+.pp h2{scroll-margin-top:72px}
+.pycard{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+@media(max-width:760px){.pycard{grid-template-columns:1fr}}
+
+/* 수시 6장 · 대학 상세 학과 검색 · 자료 출처 (2026-12-02) */
+.dfind{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:12px 0 4px}
+.dfind .fl{flex:1 1 200px;min-width:0}
+.ex .chip.off,tr.off{display:none!important}
+.scard{border:1px solid var(--line);border-top:3px solid var(--n);border-radius:4px;padding:14px 16px;margin:10px 0;background:#fff}
+.scard h3{margin:0;font-size:17px;color:var(--n)}
+.scard .gchips{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 0}
+@media(max-width:600px){.scard{padding:12px}}
+/* ===== 모바일(390px) 가독성·조작성 개선 (2026-12-02) ===== */
+.mobonly{display:none}
+.tlist{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0 0;align-items:start}
+@media(min-width:760px){.tlist{grid-template-columns:1fr 1fr;gap:10px}}
+.tlist:not(.open) .trow[data-extra]{display:none}
+.trow{border:1px solid var(--line);border-left:3px solid var(--n);border-radius:4px;background:#fff;padding:10px 12px;min-width:0}
+.trow.off{display:none!important}
+.trtop{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.trtop b{font-size:15px;color:var(--n);letter-spacing:-.01em;font-weight:600}
+.trd{font-size:12px;font-weight:700;padding:2px 7px;border-radius:3px;white-space:nowrap;flex:none}
+.trd.up{background:#fdeceb;color:#b3261e}
+.trd.dn{background:#e8f6ee;color:#0a6b3d}
+.trd.eq{background:var(--g);color:var(--sub);font-weight:500}
+.tryears{display:flex;align-items:flex-end;gap:8px;margin-top:6px;flex-wrap:wrap}
+.tyr{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.tyr small{font-size:11px;color:var(--sub)}
+.tyr b{font-size:18px;color:var(--ink);letter-spacing:-.02em;white-space:nowrap}
+.tyr.at b{color:var(--b)}
+.tyrar{color:#9aa6b8;font-size:13px;padding-bottom:4px}
+.trfoot{font-size:12px;color:var(--sub);margin:4px 0 0;line-height:1.5}
+.trdet{margin-top:6px;border-top:1px dashed var(--line);padding-top:2px}
+.trdet summary{font-size:12.5px;color:var(--b);cursor:pointer;min-height:34px;display:flex;align-items:center;gap:4px;list-style:none}
+.trdet summary::-webkit-details-marker{display:none}
+.trdet summary::before{content:"＋";font-size:12px}
+.trdet[open] summary::before{content:"−"}
+.trdet ul{list-style:none;margin:2px 0 0;padding:0}
+.trdet li{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--sub);padding:3px 0;border-top:1px solid #f2f4f7}
+.trdet li b{color:var(--ink);font-weight:600;white-space:nowrap}
+.trmore{margin-top:12px}
+.uc[hidden]{display:none!important}
+.btn.xs{padding:5px 10px;font-size:12px;min-height:34px;margin:0}
+@media (max-width:640px){
+ .mobonly{display:block}
+ .top{background:#fff;box-shadow:0 1px 0 var(--line)}
+ main h2{font-size:19px;line-height:1.35;margin:36px 0 10px}
+ main h2 i{font-size:12.5px;padding:2px 8px;vertical-align:1px}
+ .wrap{padding-left:14px;padding-right:14px}
+ .bc{font-size:13.5px}
+ .meta,.note{font-size:13.5px;line-height:1.65}
+ .chip{min-height:44px;padding:10px 14px;font-size:14.5px}
+ .btn{padding:12px 16px;font-size:15px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;margin:8px 8px 0 0}
+ .btn.xs{padding:8px 10px;font-size:13px;min-height:40px;margin:0;width:100%}
+ .st{min-height:44px;min-width:40px}
+ table.cmp.cardify td:nth-child(1){font-size:13px}
+ .tyr small{font-size:11.5px}
+ select{min-height:44px;font-size:15px;padding:10px}
+ .bar{gap:10px;margin-bottom:12px}
+ .bar label{display:flex;align-items:center;gap:8px;width:100%;min-width:0;font-size:14px}
+ .bar label select{flex:1 1 auto;min-width:0}
+ .bar>span.meta{font-size:12.5px}
+ .toc{gap:6px;padding:6px 0 8px;margin-bottom:8px;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),transparent 100%)}
+ .toc::-webkit-scrollbar{display:none}
+ .toc button{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;scroll-snap-align:start;display:flex;align-items:center;font-size:13.5px;background:#fff;color:var(--ink)}
+ .toc button:hover{color:var(--n);border-color:var(--n)}
+ .facts div{padding:14px 16px}
+ .facts small{font-size:12.5px}
+ .uhero{padding:16px}
+ .uhero h1{font-size:26px}
+ .uhero .row2{gap:10px 24px}
+ .dfind .fl{flex:1 1 100%}
+ .notice,.warn,.empty{padding:14px;font-size:14px;line-height:1.6}
+ table.cmp td,table.cmp th{font-size:14px}
+ table.cmp.cardify{font-size:14px}
+ table.cmp.cardify td{font-size:14px;line-height:1.5}
+ table.cmp.cardify td::before{font-size:11.5px}
+ table.cmp.cardify tr{padding:12px;margin-bottom:10px;gap:8px 12px}
+ table.cmp.cardify td:nth-child(2){font-size:16px}
+ table.cmp.cardify td[data-sec]{display:none}
+ table.cmp.cardify td.mobonly{grid-column:span 2}
+ table.cmp.cardify td.mobonly .btn.xs{width:100%}
+ table.cmp.cardify tr.full td[data-sec]{display:block}
+ #up{width:38px;height:38px;bottom:calc(72px + env(safe-area-inset-bottom,0px));box-shadow:0 4px 14px rgba(15,22,40,.14);font-size:15px;opacity:.94}
+ .hero{padding-top:28px}
+ .kwrow{gap:6px 14px;font-size:14.5px}
+ .kwrow.sbx{gap:8px}
+ .kwrow.sbx a{padding:9px 14px;min-height:42px;font-size:14px}
+ .cmpw.cmp3{-webkit-overflow-scrolling:touch}
+ .cmpw.cmp3 table.cmp{min-width:470px;width:100%}
+ .cmpw.cmp3 table.cmp th,.cmpw.cmp3 table.cmp td{padding:9px 10px;font-size:13.5px}
+ .cmpw.cmp3 table.cmp td:first-child,.cmpw.cmp3 table.cmp th:first-child{position:sticky;left:0;z-index:2;width:92px;min-width:92px;font-size:12.5px;box-shadow:1px 0 0 var(--line)}
+ .cmpw.cmp3 table.cmp th:not(:first-child){min-width:120px}
+ .hero .bn{font-size:clamp(40px,13vw,64px)}
+ .uc{padding:16px}
+ .trow{padding:12px}
+ .trtop b{font-size:16px}
+ .tyr b{font-size:19px}
+ .trfoot{font-size:12.5px}
+ .trdet summary{min-height:40px;font-size:13px}
+ .trdet li{font-size:13px}
+}
+
+/* ============================================================
+   NEXORA UI 시스템 v3 — 2026-12-03 (모바일 퍼스트)
+   ① 토큰 ② 타이포그래피 ③ 헤더·검색·드로어 ④ 히어로·통계
+   ⑤ 카드·타임라인 ⑥ 폼·표·버튼 ⑦ 접근성·모션
+   ============================================================ */
+:root{
+  --ink-900:#0F172A; --ink-700:#334155; --ink-500:#64748B;
+  --navy-800:#1E3A8A; --navy-600:#1D4ED8; --navy-50:#EFF6FF;
+  --line:#E2E8F0; --surface:#FFFFFF; --bg:#F8FAFC;
+  --accent:#B45309; --danger:#B91C1C; --success:#047857;
+  /* 기존 변수 → 새 토큰 매핑(기존 화면이 같은 값을 쓰도록) */
+  --n:var(--navy-800); --b:var(--navy-600); --bl:var(--navy-50);
+  --g:var(--bg); --sub:var(--ink-500); --ink:var(--ink-900);
+  --r-sm:8px; --r-md:12px; --r-lg:16px;
+  --shadow-1:0 1px 3px rgba(15,23,42,.08);
+  --gap-sec:40px;
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  font-size:16px;line-height:1.65;letter-spacing:0;color:var(--ink-900);background:var(--surface);
+}
+h1,h2,h3,h4,.sh2 h2,.hero h1,.tl-title{line-height:1.3;letter-spacing:-.02em}
+:focus-visible{outline:2px solid var(--navy-600);outline-offset:2px}
+::selection{background:var(--navy-50)}
+
+/* ---------- 본문 바로가기 ---------- */
+.skip-link{position:fixed;left:16px;top:-100px;z-index:200;display:inline-flex;align-items:center;min-height:44px;
+  padding:10px 20px;background:var(--surface);color:var(--navy-800);border:2px solid var(--navy-600);
+  border-radius:var(--r-sm);font-size:16px;font-weight:700;text-decoration:none;box-shadow:var(--shadow-1)}
+.skip-link:focus{top:8px}
+
+/* ---------- 헤더 ---------- */
+.top{background:var(--surface);border-bottom:1px solid var(--line);position:relative;z-index:60}
+.hd{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;background:var(--surface);min-width:0}
+.hd-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;color:var(--ink-900);flex:none}
+.hd-logo .mark{width:28px;height:28px;flex:none;display:block}
+.hd-logo .wm{font-size:18px;font-weight:700;letter-spacing:.02em;color:var(--ink-900)}
+.hd-searchwrap{background:var(--surface);padding:0 16px 10px;border-bottom:1px solid var(--line)}
+.hd-search{position:relative;display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);height:44px}
+.hd-search:focus-within{border-color:var(--navy-600);outline:2px solid var(--navy-600);outline-offset:1px}
+.hd-search input{flex:1;min-width:0;height:42px;border:0;background:none;font:inherit;font-size:16px;padding:0 12px;outline:0;color:var(--ink-900)}
+.hd-search .go{flex:none;width:44px;height:42px;border:0;background:none;color:var(--navy-800);display:inline-flex;align-items:center;justify-content:center;border-radius:0 var(--r-sm) var(--r-sm) 0}
+.hd-search .go svg{flex:none;width:20px;height:20px;display:block}
+.nav{display:none;margin:0;height:auto;max-width:none;padding:0}
+.nav a.m{display:flex;align-items:center;justify-content:center;height:44px;min-width:44px;padding:0 10px;border-radius:var(--r-sm);text-decoration:none;
+  font-size:14px;color:var(--ink-700);white-space:nowrap;flex:none;letter-spacing:0}
+.nav a.m:hover{background:var(--navy-50);color:var(--navy-800)}
+.nav a.m.on{color:var(--navy-800);font-weight:700;background:var(--navy-50)}
+.nav::-webkit-scrollbar{display:none;height:0}
+.nav a.auth{margin-left:auto}
+.hd-menu{flex:none;width:44px;height:44px;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--navy-800)}
+.hd-menu svg{width:22px;height:22px}
+.hd-menu[aria-expanded="true"]{background:var(--navy-50);border-color:var(--navy-600)}
+/* 전체화면 드로어 */
+.mpanel{display:none;position:fixed;inset:0;z-index:120;background:var(--surface);overflow-y:auto;padding:12px 16px 32px}
+.mpanel.on{display:block}
+.mpanel .mp-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 12px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.mpanel .mp-title{font-size:18px;font-weight:700;color:var(--ink-900)}
+.mpanel .mp-close{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink-700)}
+.mpanel .inner{display:grid;grid-template-columns:1fr;gap:0;max-width:1200px;margin:0 auto}
+.mpanel a{display:flex;align-items:center;min-height:52px;padding:8px 4px;text-decoration:none;font-size:16px;color:var(--ink-700);border-bottom:1px solid var(--line)}
+.mpanel a.on{color:var(--navy-800);font-weight:700}
+.mpanel .mp-foot{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+.mpanel .mp-foot a{display:inline-flex;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--navy-800);border-bottom:1px solid var(--line)}
+
+/* ---------- 컨테이너 ---------- */
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px 64px;min-height:calc(100dvh - 56px)}
+#app p{max-width:68ch}
+#app a{text-decoration:underline;text-underline-offset:2px}
+
+/* ---------- 히어로 ---------- */
+.hero{padding:32px 0 0;max-width:none}
+.hero h1,.hero-title{font-size:32px;font-weight:700;color:var(--ink-900);margin:0;line-height:1.2;letter-spacing:-.02em}
+.hero-sub{font-size:16px;color:var(--ink-500);margin:6px 0 0;max-width:none}
+.hero-kicker{font-size:14px;color:var(--ink-500);margin:10px 0 0;letter-spacing:.04em;max-width:none}
+.hero-cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.hero-cta .btn{margin:0}
+.hstats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0 0;padding:0;max-width:760px}
+.hstat{border:1px solid var(--line);border-radius:var(--r-md);padding:14px;background:var(--surface);min-width:0}
+.hstat dt{font-size:14px;color:var(--ink-500);margin:0;line-height:1.3}
+.hstat dd{margin:4px 0 0;font-size:24px;font-weight:700;color:var(--ink-900);line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+/* ---------- 용어 안내 ---------- */
+.gloss{margin:24px 0 0;background:var(--navy-50);border:1px solid var(--line);border-radius:var(--r-md);padding:0}
+.gloss>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:52px;padding:12px 16px;font-size:16px;font-weight:600;color:var(--navy-800)}
+.gloss>summary::-webkit-details-marker{display:none}
+.gloss>summary .gl-ico{width:20px;height:20px;flex:none;color:var(--navy-600)}
+.gloss>summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--navy-800);border-bottom:2px solid var(--navy-800);transform:rotate(45deg);transition:transform .15s}
+.gloss[open]>summary::after{transform:rotate(-135deg)}
+.gloss .gl-body{padding:0 16px 16px}
+.terms{display:grid;grid-template-columns:1fr;gap:8px;margin:0}
+.term{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:0}
+.term>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:10px 14px;font-size:16px;font-weight:600;color:var(--ink-900)}
+.term>summary::-webkit-details-marker{display:none}
+.term>summary::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--navy-600);flex:none}
+.term p{margin:0;padding:0 14px 14px;font-size:14px;color:var(--ink-700);line-height:1.65}
+.term .gl-link{padding:0 14px 12px;margin:0;font-size:14px}
+
+/* ---------- 섹션 ---------- */
+.sec{margin-top:var(--gap-sec);animation:none}
+.sh2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-top:2px solid var(--navy-800);padding-top:12px;margin-bottom:8px}
+.sh2 h2{margin:0;font-size:20px;color:var(--ink-900);font-weight:700}
+.sh2 small,.sh2 .sh-more{color:var(--ink-500);font-size:14px}
+.sh2 small a,.sh2 .sh-more a{color:var(--navy-600)}
+#app h2 i,main h2 i{font-style:normal;font-size:14px;background:var(--bg);padding:2px 8px;border-radius:6px;margin-left:6px;font-weight:400;color:var(--ink-500);vertical-align:1px}
+main h2{font-size:20px;margin:32px 0 10px;color:var(--ink-900)}
+
+/* ---------- 공모전·활동 카드 ---------- */
+.cards{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:1fr;gap:16px}
+.card{position:relative;display:flex;flex-direction:column;height:100%;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow-1)}
+.card h3{margin:10px 0 6px;font-size:20px;font-weight:700;line-height:1.3;letter-spacing:-.02em;color:var(--ink-900)}
+#app .card h3 a{color:var(--ink-900);text-decoration:none;display:inline-block;padding:12px 0;margin:-12px 0}
+@media (hover:hover){#app .card h3 a:hover{color:var(--navy-600);text-decoration:underline}}
+.card .card-sum{margin:0;font-size:14px;color:var(--ink-700);line-height:1.65;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-right:96px;min-height:24px}
+.chip-cat{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:var(--navy-50);
+  color:var(--navy-800);font-size:12px;font-weight:600;line-height:1.2;letter-spacing:0;white-space:nowrap}
+.card .dday{flex:none;font-size:14px;font-weight:700;line-height:1.2;letter-spacing:0;
+  display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);color:var(--ink-500);background:var(--surface);white-space:nowrap}
+.card .dday i{font-style:normal}
+.card .dday.is-soon{color:var(--accent);border-color:#F3D9B6;background:#FEF8EF}
+.card .dday.is-past{color:var(--danger);border-color:#F2C6C6;background:#FDF2F2}
+.card .dday.is-open{color:var(--navy-800);border-color:#C7D5F5;background:var(--navy-50)}
+.card .meta3{display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px 8px;margin:12px 0 0;font-size:14px;line-height:1.5}
+.card .meta3 dt{color:var(--ink-500);margin:0}
+.card .meta3 dd{color:var(--ink-700);margin:0;overflow-wrap:anywhere;min-width:0}
+.card .card-foot{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--ink-500);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.card .card-foot a{color:var(--ink-700)}
+.card .star-btn{position:absolute;top:10px;right:12px;display:none}
+/* D-day 배지와 겹치지 않도록 찜 버튼은 제목 줄 앞에 둔다 */
+.card .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.card .card-foot .st{flex:none;width:44px;height:44px;min-height:44px;margin:-10px -8px -10px 0;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-sm);color:var(--ink-500);border:1px solid var(--line);background:var(--surface);font-size:18px}
+.card .card-foot .st.on{color:var(--accent);border-color:#F3D9B6;background:#FEF8EF}
+.card .card-top .st{flex:none;width:44px;height:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-sm);color:var(--ink-500);border:1px solid var(--line);background:var(--surface)}
+.card .card-top .st.on{color:var(--accent);border-color:#F3D9B6;background:#FEF8EF}
+.card .card-top .chips{padding-right:0}
+
+/* ---------- 일정 타임라인 ---------- */
+.tline{list-style:none;margin:8px 0 0;padding:0}
+.tl-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:16px 0;border-top:1px solid var(--line);position:relative}
+.tl-when{grid-column:1;grid-row:1;font-size:14px;color:var(--ink-500);font-variant-numeric:tabular-nums}
+.tl-when time{font-weight:600;color:var(--ink-700)}
+.tl-badge{grid-column:2;grid-row:1;justify-self:end;align-self:start}
+.tl-body{grid-column:1/-1;grid-row:2;min-width:0;margin-top:4px}
+.tl-org{margin:0 0 2px;font-size:14px;color:var(--ink-500)}
+.tl-title{margin:0 0 4px;font-size:18px;font-weight:700;color:var(--ink-900)}
+#app .tl-title a{color:var(--ink-900);text-decoration:none;display:inline-block;padding:12px 0;margin:-12px 0}
+@media (hover:hover){#app .tl-title a:hover{color:var(--navy-600);text-decoration:underline}}
+.tl-desc{margin:0;font-size:14px;color:var(--ink-700);line-height:1.6}
+.stt{font-size:14px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;border:1px solid;display:inline-flex;align-items:center;gap:4px;line-height:1.2}
+.stt.g{color:var(--success);border-color:#BAE1CD;background:#F1FAF5}
+.stt.u{color:var(--accent);border-color:#F3D9B6;background:#FEF8EF}
+.stt.p{color:#8A5A00;border-color:#EFD9A8;background:#FFFAF0}
+.stt.x{color:var(--ink-700);border-color:var(--line);background:var(--bg)}
+.stt.s{color:var(--navy-800);border-color:#C7D5F5;background:var(--navy-50)}
+
+/* ---------- 접이식 묶음(이번 주 소식) ---------- */
+.newsgroup{border:1px solid var(--line);border-radius:var(--r-lg);padding:0;background:var(--surface);margin-top:12px}
+.newsgroup>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:52px;padding:12px 16px;font-size:16px;font-weight:600;color:var(--ink-900)}
+.newsgroup>summary::-webkit-details-marker{display:none}
+.newsgroup>summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--ink-500);border-bottom:2px solid var(--ink-500);transform:rotate(45deg);transition:transform .15s}
+.newsgroup[open]>summary::after{transform:rotate(-135deg)}
+.newsgroup .ng-body{padding:0 16px 16px}
+.newsgroup h3{margin:16px 0 8px;font-size:18px;font-weight:700;color:var(--ink-900)}
+.newsgroup h3:first-child{margin-top:4px}
+
+/* ---------- 행 목록 ---------- */
+.row{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;align-items:flex-start;min-height:44px;flex-wrap:wrap}
+.row>span{min-width:0}
+.row>.stt{flex:none}
+.row b{font-weight:600;display:block;color:var(--ink-900);font-size:16px}
+.row small{display:block;color:var(--ink-500);font-size:14px;line-height:1.5}
+.row:hover b{color:var(--navy-600)}
+
+/* ---------- 버튼·칩·입력 ---------- */
+button,.btn,select,.chip{min-height:44px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--navy-800);background:var(--navy-800);color:#fff;
+  border-radius:var(--r-sm);padding:10px 18px;text-decoration:none;font-size:16px;font-weight:600;margin:6px 8px 0 0}
+.btn.s{background:var(--surface);color:var(--navy-800)}
+.btn.big{padding:12px 22px;font-size:16px}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:999px;
+  padding:8px 14px;font-size:14px;text-decoration:none;color:var(--ink-700);line-height:1.3}
+.chip.on{background:var(--navy-800);color:#fff;border-color:var(--navy-800)}
+select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink-900)}
+input[type=text],input[type=number],input[type=email],input:not([type]),textarea{font:inherit;font-size:16px}
+.kwrow{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:12px;font-size:14px;color:var(--ink-500);align-items:center}
+.kwrow>span{font-weight:600;color:var(--ink-700)}
+.kwrow a{text-decoration:none;color:var(--navy-800);border-bottom:1px solid transparent;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+.kwrow a:hover{border-bottom-color:var(--navy-800)}
+.kwrow.sbx a{border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:var(--surface);min-height:44px}
+.kwrow.sbx a:hover{background:var(--navy-50);border-color:var(--navy-600)}
+#app .kwrow a{text-decoration:none}
+.kwx{border:0;background:none;color:var(--ink-500);font-size:14px;text-decoration:underline;cursor:pointer;padding:8px 4px;min-height:44px}
+.lab{font-size:14px;letter-spacing:0;color:var(--ink-500);margin:0 0 8px;font-weight:600}
+.meta{font-size:14px;color:var(--ink-500);line-height:1.6}
+.note{font-size:14px;color:var(--ink-500);margin-top:48px;border-top:1px solid var(--line);padding-top:12px}
+.notice{background:var(--bg);padding:16px;font-size:14px;color:var(--ink-700);margin-top:8px;border:1px solid var(--line);border-radius:var(--r-md)}
+.notice a{display:inline-flex;align-items:center;min-height:44px}
+.empty{background:var(--bg);padding:18px;border:1px solid var(--line);border-radius:var(--r-md)}
+.box{border:1px solid var(--line);border-radius:var(--r-md);padding:4px 14px}
+.bd{font-size:14px;color:var(--navy-800);background:var(--navy-50);padding:2px 8px;border-radius:6px;margin-right:6px;display:inline-block;line-height:1.4}
+.bd.o{background:none;border:1px solid var(--line);color:var(--ink-500)}
+.bd.w{background:#FFFAF0;color:#8A5A00;border:1px solid #EFD9A8}
+.bd.media{background:#F1FAF5;color:var(--success);border:1px solid #BAE1CD}
+
+/* ---------- 검색 드롭다운 ---------- */
+.sb{position:relative}
+.dd{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--navy-600);border-radius:var(--r-md);z-index:130;max-height:60vh;overflow:auto;box-shadow:var(--shadow-1)}
+.sh{padding:10px 14px 4px;font-size:14px;color:var(--ink-500);display:flex;justify-content:space-between;align-items:center}
+.sh i{font-style:normal;background:var(--bg);padding:0 6px;border-radius:6px}
+.sh button{border:0;background:none;color:var(--navy-600);font-size:14px;min-height:44px;padding:0 8px}
+.si{padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;min-height:44px;font-size:16px}
+.si:hover,.si.sel{background:var(--navy-50)}
+.si small{color:var(--ink-500);font-size:14px}
+.si b{color:var(--ink-500);padding:0 4px}
+.si .si-ico{width:18px;height:18px;flex:none;color:var(--ink-500);margin-right:8px;display:inline-flex}
+.si .si-ico svg{width:18px;height:18px;display:block;flex:none}
+.si .si-txt{display:inline-flex;align-items:center;min-width:0}
+
+/* ---------- 표 ---------- */
+.cmpw{overflow-x:auto}
+table.cmp{border-collapse:collapse;min-width:560px;width:100%;font-size:14px}
+.cmp th,.cmp td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+.cmp th{background:var(--bg);font-weight:600}
+.cmp.mini td,.cmp.mini th{font-size:14px}
+.tw{overflow-x:auto}
+
+/* ---------- 푸터 ---------- */
+.ft{border-top:1px solid var(--line);background:var(--bg);margin-top:64px}
+.fi{max-width:1200px;margin:0 auto;padding:28px 16px;display:grid;grid-template-columns:1fr;gap:24px;font-size:14px;color:var(--ink-500);line-height:1.65}
+.fi .foot-brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.fi .foot-brand .mark{width:28px;height:28px;flex:none}
+.fi .wm{color:var(--ink-900);font-size:18px;font-weight:700;letter-spacing:.02em}
+.fi a{color:var(--navy-800);text-decoration:underline;text-underline-offset:2px}
+.fi .kwrow{gap:2px;margin:0;flex-direction:column}
+.fi .kwrow a{min-height:44px;justify-content:flex-start}
+.ft .lab{font-size:14px;color:var(--ink-700)}
+
+/* ---------- 아이콘 ---------- */
+.ico{width:20px;height:20px;display:inline-block;vertical-align:-4px;flex:none}
+svg{flex:none}
+
+/* ---------- 맨 위로 / 토스트 ---------- */
+#up{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border:1px solid var(--line);
+  background:var(--surface);border-radius:var(--r-sm);color:var(--navy-800);z-index:40;display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--shadow-1)}
+#up svg{width:20px;height:20px}
+#tst{border-radius:var(--r-md);box-shadow:var(--shadow-1);font-size:14px}
+.sk{background:var(--bg)}
+
+/* ---------- 하단 메뉴(모바일) ---------- */
+.tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--surface);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:50}
+.tabbar a{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 2px;font-size:14px;text-decoration:none;color:var(--ink-500)}
+.tabbar a.on{color:var(--navy-800);font-weight:700;box-shadow:inset 0 2px 0 var(--navy-800)}
+@media (min-width:768px){.tabbar{display:none}}
+
+/* ============================================================
+   브레이크포인트 480 / 768 / 1024 / 1280
+   ============================================================ */
+@media (min-width:480px){
+  .terms{grid-template-columns:1fr 1fr}
+  .card .meta3{grid-template-columns:80px minmax(0,1fr)}
+}
+
+@media (min-width:768px){
+  :root{--gap-sec:56px}
+  .hd{height:60px;gap:16px;padding:0 24px}
+  .hd-logo .mark{width:32px;height:32px}
+  .hd-logo .wm{font-size:20px}
+  .hd-searchwrap{display:none}
+  .top{position:sticky;top:0;display:grid;grid-template-columns:auto minmax(160px,280px) minmax(0,1fr) auto;
+    align-items:center;gap:16px;height:60px;padding:0 24px;max-width:1200px;margin:0 auto;border-bottom:0}
+  .top::before{content:"";position:fixed;left:0;right:0;top:0;height:60px;background:var(--surface);border-bottom:1px solid var(--line);z-index:-1}
+  .hd{display:contents}
+  .hd-logo{grid-column:1;grid-row:1}
+  .hd-searchwrap{display:block;grid-column:2;grid-row:1;padding:0;border:0}
+  .nav{display:flex;grid-column:3;grid-row:1;align-items:center;gap:2px;min-width:0;overflow:hidden;margin:0;height:auto}
+  .hd-menu{grid-column:4;grid-row:1;margin-left:0;display:inline-flex}
+  .wrap{padding:0 24px 72px;min-height:calc(100dvh - 60px)}
+  .hero{padding-top:40px}
+  .hstats{grid-template-columns:repeat(4,1fr);gap:14px}
+  .hstat dd{font-size:28px}
+  .cards{grid-template-columns:1fr 1fr;gap:20px}
+  .card{padding:18px}
+  .card .meta3{grid-template-columns:96px minmax(0,1fr)}
+  .fi{grid-template-columns:1fr 1fr;gap:24px}
+  .terms{grid-template-columns:1fr 1fr}
+  .mpanel{padding:16px 24px 32px}
+  .mpanel .inner{grid-template-columns:1fr 1fr;gap:0 24px}
+}
+
+@media (min-width:1024px){
+  :root{--gap-sec:80px}
+  .hd,.top{height:64px}
+  .top{grid-template-columns:auto 360px minmax(0,1fr) auto;padding:0 32px}
+  .top::before{height:64px}
+  .wrap{padding:0 32px 88px;min-height:calc(100dvh - 64px)}
+  .hero{padding-top:56px}
+  .hero h1,.hero-title{font-size:40px}
+  .hero-sub{font-size:18px}
+  .hstats{gap:20px}
+  .hstat{padding:16px}
+  .hstat dd{font-size:32px}
+  .cards{grid-template-columns:repeat(3,1fr);gap:24px}
+  .card{padding:20px}
+  .card .meta3{grid-template-columns:96px minmax(0,1fr)}
+  .sh2 h2{font-size:24px}
+  main h2{font-size:24px}
+  .sec.two{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:40px}
+  .sec.two>*{min-width:0}
+  .fi{grid-template-columns:1.3fr 1fr 1fr 1.6fr;gap:24px}
+  /* 데스크톱 타임라인: 날짜 88px + 세로선 + 내용 + 우측 배지 */
+  .tline{position:relative;padding-left:0;margin-top:16px}
+  .tline::before{content:"";position:absolute;left:87px;top:12px;bottom:12px;width:2px;background:var(--line)}
+  .tl-item{grid-template-columns:88px minmax(0,1fr) auto;gap:0 32px;padding:0 0 28px;border-top:0}
+  .tl-item::before{content:"";position:absolute;left:84px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--navy-600);box-shadow:0 0 0 4px var(--surface)}
+  .tl-when{grid-column:1;grid-row:1;font-size:14px;font-weight:600;color:var(--ink-700);padding-top:2px}
+  .tl-badge{grid-column:3;grid-row:1;justify-self:end}
+  .tl-body{grid-column:2;grid-row:1;margin-top:0}
+  .tl-title{font-size:20px}
+  .newsgroup .ng-body{padding:0 20px 20px}
+  .mpanel{width:460px;left:auto;right:0;border-left:1px solid var(--line);box-shadow:var(--shadow-1)}
+  .mpanel .inner{grid-template-columns:1fr}
+  .gloss .gl-body{padding:0 20px 20px}
+  .terms{grid-template-columns:1fr 1fr;gap:12px}
+}
+
+@media (min-width:768px){
+  .nav a.m:nth-child(n+5){display:none}
+  .nav a.m.auth{display:flex}
+}
+@media (min-width:1024px){
+  .nav a.m:nth-child(-n+5){display:flex}
+  .nav a.m:nth-child(n+6){display:none}
+  .nav a.m.auth{display:flex}
+}
+@media (min-width:1280px){
+  .nav a.m{padding:0 12px}
+  .nav a.m:nth-child(-n+6){display:flex}
+  .nav a.m:nth-child(n+7){display:none}
+  .nav a.m.auth{display:flex}
+  .top{grid-template-columns:auto 360px minmax(0,1fr) auto;gap:20px}
+}
+
+/* ---------- 마우스가 있는 기기에서만 hover ---------- */
+@media (hover:hover) and (pointer:fine){
+  .card{transition:border-color .15s ease,transform .15s ease}
+  .card:hover{border-color:var(--navy-600);transform:translateY(-2px)}
+  .row:hover b{color:var(--navy-600)}
+  .tile{transition:border-color .15s ease,transform .15s ease}
+}
+
+/* ---------- 모션 최소화 ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .card:hover{transform:none}
+}
+
+/* ---------- 인쇄 ---------- */
+@media print{.top,.tabbar,.ft,.dd,.sb,.pwa,.btn,.chip,.kwrow,.toc,#aux,#up,.skip-link{display:none!important}.wrap{max-width:100%;padding:0}}
+
+
+/* ---------- 잔여 터치 타깃·글자 크기 보정 ---------- */
+.st{min-width:44px;min-height:44px;width:44px}
+.chip{justify-content:center;min-width:44px}
+.btn.xs{min-height:44px;padding:10px 12px}
+.box a.l{padding:12px 0;min-height:44px;display:flex;align-items:center}
+.bc a{min-width:44px;justify-content:center}
+.pt{min-height:44px;justify-content:center;padding:6px 0}
+.toc button{font-size:14px;min-height:44px}
+#app h2 i,#app h3 i,#app h4 i,main h2 i{font-size:14px}
+#app td,#app th{font-size:14px}
+#app .meta,#app .note{font-size:14px}
+.tcard td,.tcard th{font-size:14px}
+.fl,.fl span{font-size:14px}
+.res h2,.res h3{font-size:18px}
+.lg{max-height:64px}
+
+/* ---------- 14px 하한(기존 화면의 작은 글씨 정리) ---------- */
+.sh,.sh button,.kwrow.sbx,.kwx,.lab,.sh2 small,.bd,.kw,.meta,.note,.tg,.fi,.cv small,
+.cmp.mini td,.cmp.mini th,.tcard dt,.tcard .tl,.tmin,.facts small,.toc p,.steps span,
+.fl,.ck small,.lh small,.lh a,.pt b,.lgb span,.tm .tp,.glstrip,.ppbox,.ppbox small,
+.trd,.tyr small,.trfoot,.trdet summary,.trdet li,.btn.xs,.uhero .row2 small,.bc,
+.cmp td,.cmp th,.cmp.mini td:first-child,.cmpw.cmp3 table.cmp th,.cmpw.cmp3 table.cmp td,
+table.cmp.cardify td,.cmp th>a,.tt,.shem,.dday,.stt{font-size:14px}
+.tmin{font-size:14px!important;padding:2px 6px}
+#app [style*="font-size:12px"],#app [style*="font-size:13px"],#app [style*="font-size:12.5px"],
+#ft [style*="font-size:12px"],#ft [style*="font-size:13px"]{font-size:14px!important}
+
+
+/* 프로토타입 전용 틀(사이트 CSS와 별개) */
+html.pv-embed,html.pv-embed body{background:var(--surface)}
+.pv-bar{position:sticky;top:0;z-index:300;background:var(--ink-900);color:#fff;font-family:inherit}
+.pv-in{max-width:1560px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:10px 16px;flex-wrap:wrap}
+.pv-name{font-weight:700;font-size:15px;letter-spacing:0}
+.pv-note{font-size:14px;color:#CBD5E1}
+.pv-btns{display:flex;gap:6px;margin-left:auto}
+.pv-btns button{min-height:40px;min-width:64px;padding:0 14px;border-radius:8px;border:1px solid #475569;background:#1E293B;color:#fff;font-size:14px;font-weight:600}
+.pv-btns button[aria-pressed="true"]{background:#fff;color:var(--ink-900);border-color:#fff}
+.pv-now{font-size:14px;color:#CBD5E1;min-width:120px;text-align:right}
+.pv-stage{background:#E2E8F0;padding:16px;display:flex;justify-content:center}
+#pvframe{background:#fff;border:0;border-radius:8px;box-shadow:0 0 0 1px #CBD5E1,0 1px 3px rgba(15,23,42,.08);display:block;height:calc(100dvh - 96px);max-width:100%}
+@media (max-width:1023.98px){.pv-bar{display:none!important}.pv-stage{display:none!important}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">본문 바로가기</a>
+
+<div class="pv-bar" id="pvbar" hidden>
+  <div class="pv-in">
+    <span class="pv-name">NEXORA 홈 프로토타입</span>
+    <span class="pv-note">예시 데이터로 만든 화면입니다</span>
+    <div class="pv-btns" role="group" aria-label="미리보기 폭">
+      <button type="button" data-w="390" aria-pressed="false">390</button>
+      <button type="button" data-w="768" aria-pressed="false">768</button>
+      <button type="button" data-w="1440" aria-pressed="true">1440</button>
+    </div>
+    <span class="pv-now" id="pvnow">현재 폭 1440px</span>
+  </div>
+</div>
+<div class="pv-stage" id="pvstage" hidden><iframe id="pvframe" title="NEXORA 미리보기" data-src="nexora-prototype.html?view=1" style="width:1440px"></iframe></div>
+<div id="pvinline">
+<header class="top"><div class="hd"><a class="hd-logo" href="#/" aria-label="NEXORA 홈"><svg class="mark" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="20" fill="#1E3A8A"></circle><path d="M12 27V13h3.4l7.2 9.6V13H26v14h-3.4l-7.2-9.6V27H12z" fill="#FFFFFF"></path><path d="M20 8.5l6 2.2-6 2.2-6-2.2 6-2.2z" fill="#FFFFFF" opacity="0.9"></path><circle cx="30.5" cy="10.5" r="1.6" fill="#B45309"></circle></svg><span class="wm">NEXORA</span></a><nav class="nav" id="nav" aria-label="주 메뉴"><a class="m m1 on" href="#/" aria-current="page">홈</a><a class="m m2 " href="#/pyramid">대학 피라미드</a><a class="m m3 " href="#/analysis">진학 분석</a><a class="m m4 " href="#/susi">수시 6장</a><a class="m m5 " href="#/t/%EB%8C%80%ED%95%99">대학 찾기</a><a class="m m6 " href="#/t/%ED%95%99%EA%B3%BC">학과 탐색</a><a class="m m7 " href="#/compare">대학 비교</a><a class="m m8 " href="#/record">학생부 분석</a><a class="m m9 " href="#/grades">내신 분석</a><a class="m m10 " href="#/roadmap">진학 로드맵</a><a class="m m11 " href="#/admission">입시 정보</a><a class="m m12 " href="#/act">공모전·활동</a><a class="m m13 " href="#/media">미커 학과</a><a class="m m14 " href="#/saved">관심 대학</a><span data-authlink="" style="display:contents" class="authwrap"><a class="m auth " href="#/login">로그인</a></span></nav><button class="hd-menu" id="mnavb" type="button" aria-expanded="false" aria-controls="mp" aria-label="전체 메뉴 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button></div><div class="hd-searchwrap sb"><form class="hd-search" id="sf" role="search"><label class="sr-only" for="sq">대학·학과·초성·줄임말 검색</label><input id="sq" name="q" value="" placeholder="학과·대학·전형 검색" autocomplete="off" enterkeyhint="search" data-bound="1"><button class="go" type="submit" aria-label="검색"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg></button><div class="dd" id="dd" hidden=""></div></form></div><div class="mpanel" id="mp" role="dialog" aria-modal="true" aria-label="전체 메뉴"><div class="mp-top"><span class="mp-title">전체 메뉴</span><button class="mp-close" type="button" data-mpclose="" aria-label="메뉴 닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div><div class="inner"><a class="on" href="#/">홈</a><a class="" href="#/pyramid">대학 피라미드</a><a class="" href="#/analysis">진학 분석</a><a class="" href="#/susi">수시 6장</a><a class="" href="#/t/%EB%8C%80%ED%95%99">대학 찾기</a><a class="" href="#/t/%ED%95%99%EA%B3%BC">학과 탐색</a><a class="" href="#/compare">대학 비교</a><a class="" href="#/record">학생부 분석</a><a class="" href="#/grades">내신 분석</a><a class="" href="#/roadmap">진학 로드맵</a><a class="" href="#/admission">입시 정보</a><a class="" href="#/act">공모전·활동</a><a class="" href="#/media">미커 학과</a><a class="" href="#/saved">관심 대학</a></div><div class="mp-foot"><a href="#/saved">관심 대학</a><a href="#/glossary">입시 용어</a><a href="#/about">서비스 안내</a><a href="#/feedback">오류 신고·의견</a></div></div></header>
+<main class="wrap" id="main" tabindex="-1"><div id="app"><section class="hero">
+ <h1 class="hero-title">NEXORA</h1><p class="hero-sub">더 넓게, 더 깊게.</p><p class="hero-kicker">직업 · 학과 · 대학 · 활동</p>
+ <dl class="hstats" aria-label="데이터 현황"><div class="hstat"><dt>학과 상세</dt><dd>61</dd></div><div class="hstat"><dt>대학</dt><dd>214</dd></div><div class="hstat"><dt>직업</dt><dd>25</dd></div><div class="hstat"><dt>공식 출처</dt><dd>24</dd></div></dl>
+ <div class="hero-cta"><a class="btn big" href="#/analysis">내 성적으로 대학 찾기 →</a><a class="btn s big" href="#/profile">진학 프로필 입력</a></div>
+ <div class="kwrow sbx"><span>최근 검색어</span><i class="meta">아직 없음</i></div><div class="kwrow sbx"><span>인기 검색어</span><a href="#/s/%EA%B3%A0%EB%A0%A4%EB%8C%80/">고려대</a><a href="#/s/%EC%97%B0%EC%84%B8%EB%8C%80/">연세대</a><a href="#/s/%EC%84%9C%EC%9A%B8%EC%8B%9C%EB%A6%BD%EB%8C%80/">서울시립대</a><a href="#/s/%ED%96%89%EC%A0%95%ED%95%99%EA%B3%BC/">행정학과</a><a href="#/s/%EA%B0%84%ED%98%B8%ED%95%99%EA%B3%BC/">간호학과</a><a href="#/s/%EC%BB%B4%ED%93%A8%ED%84%B0%EA%B3%B5%ED%95%99%EA%B3%BC/">컴퓨터공학과</a><a href="#/s/%EB%AF%B8%EC%BB%B4/">미컴</a><a href="#/s/%E3%84%B1%E3%84%B9%E3%84%B7/">ㄱㄹㄷ</a></div>
+ <p class="meta" style="margin:8px 0 0">예: <b>고대</b> · <b>ㄱㄹㄷ</b> · <b>미컴</b> · <b>행정학과</b></p>
+ <div class="kwrow"><span>추천 검색어</span><a href="#/s/%ED%96%89%EC%A0%95%ED%95%99%EA%B3%BC/">행정학과</a><a href="#/s/%EA%B3%B5%EB%AC%B4%EC%9B%90/">공무원</a><a href="#/s/%EC%BB%B4%ED%93%A8%ED%84%B0%EA%B3%B5%ED%95%99%EA%B3%BC/">컴퓨터공학과</a><a href="#/s/%EA%B0%84%ED%98%B8%ED%95%99%EA%B3%BC/">간호학과</a><a href="#/s/%EC%84%9C%EC%9A%B8%20%EB%8C%80%ED%95%99/">서울 대학</a><a href="#/s/%EC%A7%84%EB%A1%9C%20%EC%B2%B4%ED%97%98/">진로 체험</a></div>
+ <div class="kwrow"><span>관심사로 시작</span><a href="#/i/%EC%82%AC%EB%9E%8C%20%EB%8F%95%EA%B8%B0/">사람 돕기</a><a href="#/i/%EC%88%AB%EC%9E%90%C2%B7%EB%8D%B0%EC%9D%B4%ED%84%B0/">숫자·데이터</a><a href="#/i/%EC%BD%94%EB%94%A9%C2%B7%EA%B8%B0%EC%88%A0/">코딩·기술</a><a href="#/i/%EA%B8%80%C2%B7%EB%A7%90%C2%B7%EB%AF%B8%EB%94%94%EC%96%B4/">글·말·미디어</a><a href="#/i/%EA%B3%B5%EA%B3%B5%C2%B7%EC%82%AC%ED%9A%8C%20%EB%AC%B8%EC%A0%9C/">공공·사회 문제</a><a href="#/i/%EA%B1%B4%EA%B0%95%C2%B7%EC%9D%98%EB%A3%8C/">건강·의료</a><a href="#/i/%EC%95%84%EC%9D%B4%C2%B7%EA%B5%90%EC%9C%A1/">아이·교육</a></div>
+ <div class="kwrow"><span>관심 분야</span><a href="#/f/%EC%82%AC%ED%9A%8C/">사회 계열</a><a href="#/f/%EA%B3%B5%ED%95%99/">공학 계열</a><a href="#/f/%EC%9D%98%EC%95%BD/">의약 계열</a><a href="#/f/%EA%B5%90%EC%9C%A1/">교육 계열</a><a href="#/f/%EC%9E%90%EC%97%B0/">자연 계열</a><a href="#/f/%EC%98%88%EC%B2%B4%EB%8A%A5/">예체능 계열</a></div>
+ </section>
+ <details class="gloss"><summary><span>처음이라면</span> · 용어 4개 한 번에 보기</summary>
+ <div class="gl-body"><div class="terms"><details class="term" open=""><summary>70%컷</summary><p>최종 등록자 성적을 좋은 순으로 세웠을 때 70% 지점의 등급. 대학마다 산출 기준이 달라요.</p></details><details class="term" open=""><summary>수능최저</summary><p>수시 합격에 필요한 수능 최소 조건. 못 채우면 다른 평가가 좋아도 불합격.</p></details><details class="term" open=""><summary>환산점수</summary><p>대학이 자체 기준으로 교과·수능 성적을 점수로 바꾼 값.</p></details><details class="term" open=""><summary>충원</summary><p>합격자가 등록하지 않아 생긴 빈자리를 예비 순위로 채우는 추가 합격.</p></details></div>
+ <p class="gl-link"><a href="#/glossary">용어 전체 보기</a></p></div></details>
+
+ 
+ <section class="sec"><div class="sh2"><h2>학과 탐색</h2><small><a href="#/t/학과">전체 보기</a></small></div><div class="tiles"><a class="tile g1" href="#/d/%ED%96%89%EC%A0%95%ED%95%99%EA%B3%BC"><b>행정학과</b><small>사회 계열 · 행정학원론, 정책학원론</small></a><a class="tile g2" href="#/d/%EA%B2%BD%EC%98%81%ED%95%99%EA%B3%BC"><b>경영학과</b><small>사회 계열 · 경영학원론, 회계원리</small></a><a class="tile g1" href="#/d/%EA%B2%BD%EC%A0%9C%ED%95%99%EA%B3%BC"><b>경제학과</b><small>사회 계열 · 미시경제학, 거시경제학</small></a><a class="tile g1" href="#/d/%EB%B2%95%ED%95%99%EA%B3%BC"><b>법학과</b><small>사회 계열 · 헌법, 민법</small></a><a class="tile g1" href="#/d/%EC%8B%AC%EB%A6%AC%ED%95%99%EA%B3%BC"><b>심리학과</b><small>사회 계열 · 일반심리학, 실험심리학</small></a><a class="tile g2" href="#/d/%EC%82%AC%ED%9A%8C%EB%B3%B5%EC%A7%80%ED%95%99%EA%B3%BC"><b>사회복지학과</b><small>사회 계열 · 사회복지개론, 인간행동과 사회환경</small></a></div><div class="kwrow"><span>계열로 찾기</span><a href="#/f/%EC%82%AC%ED%9A%8C/">사회 18</a><a href="#/f/%EA%B3%B5%ED%95%99/">공학 9</a><a href="#/f/%EC%9D%98%EC%95%BD/">의약 10</a><a href="#/f/%EA%B5%90%EC%9C%A1/">교육 4</a><a href="#/f/%EC%9E%90%EC%97%B0/">자연 5</a><a href="#/f/%EC%98%88%EC%B2%B4%EB%8A%A5/">예체능 15</a></div><div class="kwrow"><span>예체능 · 실무 계열</span><a href="#/d/%EC%A0%9C%EA%B3%BC%EC%A0%9C%EB%B9%B5%EA%B3%BC">제과제빵과</a><a href="#/d/%EB%B7%B0%ED%8B%B0%EB%94%94%EC%9E%90%EC%9D%B8%EA%B3%BC">뷰티디자인과</a><a href="#/d/%EC%8B%A4%EC%9A%A9%EC%9D%8C%EC%95%85%EA%B3%BC">실용음악과</a><a href="#/d/%EB%AF%B8%EC%88%A0%ED%95%99%EA%B3%BC">미술학과</a><a href="#/d/%EC%9D%8C%EC%95%85%ED%95%99%EA%B3%BC">음악학과</a><a href="#/d/%EC%B2%B4%EC%9C%A1%ED%95%99%EA%B3%BC">체육학과</a><a href="#/d/%EC%82%B0%EC%97%85%EB%94%94%EC%9E%90%EC%9D%B8%ED%95%99%EA%B3%BC">산업디자인학과</a><a href="#/d/%EC%8B%9C%EA%B0%81%EB%94%94%EC%9E%90%EC%9D%B8%ED%95%99%EA%B3%BC">시각디자인학과</a><a href="#/d/%ED%8C%A8%EC%85%98%EB%94%94%EC%9E%90%EC%9D%B8%ED%95%99%EA%B3%BC">패션디자인학과</a><a href="#/d/%ED%95%AD%EA%B3%B5%EC%84%9C%EB%B9%84%EC%8A%A4%EA%B3%BC">항공서비스과</a><a href="#/d/%ED%98%B8%ED%85%94%EC%99%B8%EC%8B%9D%EC%A1%B0%EB%A6%AC%EA%B3%BC">호텔외식조리과</a><a href="#/d/%EB%B0%98%EB%A0%A4%EB%8F%99%EB%AC%BC%EB%B3%B4%EA%B1%B4%EA%B3%BC">반려동물보건과</a><a href="#/d/%EC%9B%B9%ED%88%B0%EA%B3%BC">웹툰과</a><a href="#/d/%EA%B2%8C%EC%9E%84%EC%BD%98%ED%85%90%EC%B8%A0%EA%B3%BC">게임콘텐츠과</a><a href="#/d/%EC%8A%A4%ED%8F%AC%EC%B8%A0%EC%9E%AC%ED%99%9C%EA%B3%BC">스포츠재활과</a><a href="#/d/%EC%97%B0%EA%B8%B0%EC%98%88%EC%88%A0%EA%B3%BC">연기예술과</a><a href="#/d/%EC%98%81%EC%83%81%EC%BD%98%ED%85%90%EC%B8%A0%EA%B3%BC">영상콘텐츠과</a></div><div class="kwrow"><span>지역별 대학</span><a href="#/s/%EC%84%9C%EC%9A%B8%20%EB%8C%80%ED%95%99/">서울 48</a><a href="#/s/%EA%B2%BD%EA%B8%B0%20%EB%8C%80%ED%95%99/">경기 37</a><a href="#/s/%EC%9D%B8%EC%B2%9C%20%EB%8C%80%ED%95%99/">인천 5</a><a href="#/s/%EA%B0%95%EC%9B%90%20%EB%8C%80%ED%95%99/">강원 8</a><a href="#/s/%EC%B6%A9%EB%B6%81%20%EB%8C%80%ED%95%99/">충북 11</a><a href="#/s/%EB%8C%80%EC%A0%84%20%EB%8C%80%ED%95%99/">대전 11</a><a href="#/s/%EB%B6%80%EC%82%B0%20%EB%8C%80%ED%95%99/">부산 15</a><a href="#/s/%EB%8C%80%EA%B5%AC%20%EB%8C%80%ED%95%99/">대구 6</a><a href="#/s/%EA%B2%BD%EB%B6%81%20%EB%8C%80%ED%95%99/">경북 16</a><a href="#/s/%EA%B4%91%EC%A3%BC%20%EB%8C%80%ED%95%99/">광주 8</a><a href="#/s/%EC%A0%84%EB%B6%81%20%EB%8C%80%ED%95%99/">전북 9</a><a href="#/s/%EC%9A%B8%EC%82%B0%20%EB%8C%80%ED%95%99/">울산 3</a><a href="#/s/%EA%B2%BD%EB%82%A8%20%EB%8C%80%ED%95%99/">경남 8</a><a href="#/s/%EC%A0%9C%EC%A3%BC%20%EB%8C%80%ED%95%99/">제주 3</a><a href="#/s/%EC%B6%A9%EB%82%A8%20%EB%8C%80%ED%95%99/">충남 14</a></div></section>
+ <section class="sec two"><div><div class="sh2"><h2>미디어커뮤니케이션 개설 대학</h2><small><a href="#/media">38건 전체 보기</a></small></div><p class="meta">학과명에 ‘미디어커뮤니케이션’이 들어간 학과·학부를 어디가 학과정보(2027)에서 확인했습니다. 검색창에 <b>미컴</b>·<b>언론</b>·<b>신문방송</b>을 쳐도 바로 찾을 수 있어요.</p><div class="kwrow"><a href="#/d/%EA%B0%95%EC%9B%90%EB%8C%80%ED%95%99%EA%B5%90">강원대학교</a><a href="#/d/%EA%B5%AD%EB%A6%BD%EA%B0%95%EB%A6%89%EC%9B%90%EC%A3%BC%EB%8C%80%ED%95%99%EA%B5%90">국립강릉원주대학교</a><a href="#/d/%EA%B0%80%EC%B2%9C%EB%8C%80%ED%95%99%EA%B5%90">가천대학교</a><a href="#/d/%EA%B1%B4%EA%B5%AD%EB%8C%80%ED%95%99%EA%B5%90">건국대학교</a><a href="#/d/%EA%B2%BD%EB%B6%81%EB%8C%80%ED%95%99%EA%B5%90">경북대학교</a><a href="#/d/%EA%B2%BD%EC%83%81%EA%B5%AD%EB%A6%BD%EB%8C%80%ED%95%99%EA%B5%90">경상국립대학교</a><a href="#/d/%EA%B2%BD%EC%84%B1%EB%8C%80%ED%95%99%EA%B5%90">경성대학교</a><a href="#/d/%EA%B2%BD%EC%9D%BC%EB%8C%80%ED%95%99%EA%B5%90">경일대학교</a><a href="#/d/%EA%B5%AD%EB%A6%BD%EC%B0%BD%EC%9B%90%EB%8C%80%ED%95%99%EA%B5%90">국립창원대학교</a><a href="#/d/%EB%8C%80%EC%A7%84%EB%8C%80%ED%95%99%EA%B5%90">대진대학교</a><a href="#/d/%EB%8F%99%EB%AA%85%EB%8C%80%ED%95%99%EA%B5%90">동명대학교</a><a href="#/d/%EB%8F%99%EC%95%84%EB%8C%80%ED%95%99%EA%B5%90">동아대학교</a><a href="#/d/%EB%8F%99%EC%9D%98%EB%8C%80%ED%95%99%EA%B5%90">동의대학교</a><a href="#/d/%EB%B6%80%EC%82%B0%EB%8C%80%ED%95%99%EA%B5%90">부산대학교</a><a href="#/d/%EC%84%B1%EC%8B%A0%EC%97%AC%EC%9E%90%EB%8C%80%ED%95%99%EA%B5%90">성신여자대학교</a><a href="#/d/%EC%84%B8%EC%A2%85%EB%8C%80%ED%95%99%EA%B5%90">세종대학교</a></div></div>
+ <div><div class="sh2"><h2>대학 유형별 찾기</h2><small>학사학위 취득 경로까지 비교</small></div><p class="meta">4년제 일반대, 교육대, 전문대학, 사이버·방통대를 나눠 봅니다. 전문대학은 2년제·3년제 수업연한과 학사학위 전공심화과정(1~2년 추가) 운영 여부를 함께 표시합니다.</p><div class="kwrow"><button class="chip" data-itype="gn">4년제 일반대 177</button><button class="chip" data-itype="edu">교육대 7</button><button class="chip" data-itype="col">전문대학 20</button><button class="chip" data-itype="sp">특성화·사이버·방통대 10</button><a href="#/grade">5등급제·9등급제 안내</a></div></div></section>
+
+ <section class="sec"><div class="sh2"><h2>이번 주 주요 정보</h2><small>기준일 2026-12-02</small></div>
+  <ol class="tline"><li class="tl-item">
+ <div class="tl-when"><time datetime="2026-12-11">2026.12.11</time></div>
+ <div class="tl-badge"><span class="stt p" role="note" aria-label="8일 뒤 시작">예정 · D-8</span></div>
+ <div class="tl-body"><p class="tl-org">한국교육과정평가원 · 2026.12.11</p>
+ <h3 class="tl-title"><a href="#/d/%EC%88%98%EB%8A%A5%20%EC%84%B1%EC%A0%81%20%ED%86%B5%EC%A7%80">수능 성적 통지</a></h3>
+ <p class="tl-desc">수능 성적 통지일.</p></div></li><li class="tl-item">
+ <div class="tl-when"><time datetime="2027-01-04">2027.01.04</time></div>
+ <div class="tl-badge"><span class="stt p" role="note" aria-label="32일 뒤 시작">예정 · D-32</span></div>
+ <div class="tl-body"><p class="tl-org">각 대학 · 2027.01.04 ~ 2027.01.07</p>
+ <h3 class="tl-title"><a href="#/d/2027%ED%95%99%EB%85%84%EB%8F%84%20%EC%A0%95%EC%8B%9C%EB%AA%A8%EC%A7%91%20%EC%9B%90%EC%84%9C%EC%A0%91%EC%88%98">2027학년도 정시모집 원서접수</a></h3>
+ <p class="tl-desc">대학별 3일 이상 접수. 군별 지원 대학과 세부 기간은 각 대학 입학처 확인.</p></div></li><li class="tl-item">
+ <div class="tl-when"><time datetime="2027-02-10">2027.02.10</time></div>
+ <div class="tl-badge"><span class="stt p" role="note" aria-label="69일 뒤 시작">예정 · D-69</span></div>
+ <div class="tl-body"><p class="tl-org">각 대학 · 2027.02.10 ~ 2027.02.12</p>
+ <h3 class="tl-title"><a href="#/d/2027%ED%95%99%EB%85%84%EB%8F%84%20%EC%A0%95%EC%8B%9C%20%ED%95%A9%EA%B2%A9%EC%9E%90%20%EB%93%B1%EB%A1%9D">2027학년도 정시 합격자 등록</a></h3>
+ <p class="tl-desc">정시 합격자 등록 기간.</p></div></li><li class="tl-item">
+ <div class="tl-when"><time datetime="2027-02-19">2027.02.19</time></div>
+ <div class="tl-badge"><span class="stt p" role="note" aria-label="78일 뒤 시작">예정 · D-78</span></div>
+ <div class="tl-body"><p class="tl-org">각 대학 · 2027.02.19 ~ 2027.02.26</p>
+ <h3 class="tl-title"><a href="#/d/2027%ED%95%99%EB%85%84%EB%8F%84%20%EC%B6%94%EA%B0%80%EB%AA%A8%EC%A7%91">2027학년도 추가모집</a></h3>
+ <p class="tl-desc">정원 미충원 대학의 마지막 모집.</p></div></li></ol>
+  <div class="kwrow" style="margin-top:20px"><span>공모전 · 대외활동</span><a href="#/act">전체 보기</a></div>
+ </section>
+ <section class="sec"><div class="sh2"><h2>이번 주 소식</h2><small><a href="#/act">전체 보기</a></small></div>
+ <details class="newsgroup" open=""><summary>공모전 · 대외활동 · 진로 체험 묶음</summary><div class="ng-body">
+  <h3>공모전 · 대외활동 <i>13건</i></h3>
+  <ul class="cards"><li class="card-li"><article class="card">
+ <div class="card-top">
+  <div class="chips"><span class="chip-cat">기회</span><span class="chip-cat">사회·정책</span></div>
+  <span class="dday is-open" role="note" aria-label="마감 10일 전">D-10</span>
+ </div>
+ <h3><a href="#/d/%EC%82%AC%ED%9A%8C%ED%98%81%EC%8B%A0%20%EB%A9%98%ED%86%A0%EB%A7%81%20%EC%B2%AD%EC%86%8C%EB%85%84%20%EB%A9%98%ED%8B%B0%20(%EC%97%B0%EC%84%B8%EB%8C%80%20%EA%B3%A0%EB%93%B1%EA%B5%90%EC%9C%A1%ED%98%81%EC%8B%A0%EC%9B%90)">사회혁신 멘토링 청소년 멘티 (연세대 고등교육혁신원)</a></h3>
+ <p class="card-sum">연세대 사회혁신 프로젝트 팀이 멘토가 되어 청소년 멘티와 7주 동안 활동하는 겨울방학 프로그램. 사회혁신 개념을 배우고 팀별 커리큘럼에 따라 결과물을 만듭니다.</p>
+ <dl class="meta3"><dt>주최</dt><dd>연세대학교 고등교육혁신원</dd><dt>대상</dt><dd>전국의 중·고등학생 및 동일 연령 청소년 (2026학년도 고등학교 3학년 제외)</dd><dt>접수</dt><dd>11.23 ~ 12.13</dd></dl>
+ <p class="card-sum" style="margin-top:10px"><b>참가 팁</b> · 신청서를 내려받아 작성해 engagement@yonsei.ac.kr로 보냅니다. 12월 16~17일에 희망 멘토 팀을 직접 골라야 하고, 2027년 1월 4일 오리엔테이션은 필수입니다. 활동은 대부분 비대면으로 진행합니다.</p>
+ <div class="kw"><span>#사회혁신</span><span>#멘토링</span><span>#청소년</span><span>#겨울방학</span><span>#대외활동</span><span>#고등학생</span><span>#비대면</span></div>
+ <p class="card-foot"><a href="https://ihei.yonsei.ac.kr/ihei/index.do" target="_blank" rel="noopener noreferrer">공식 안내</a> · 확인 2026-12-02<span style="margin-left:auto"><button class="st " data-s="사회혁신 멘토링 청소년 멘티 (연세대 고등교육혁신원)" aria-label="사회혁신 멘토링 청소년 멘티 (연세대 고등교육혁신원) 저장" aria-pressed="false">☆</button></span></p>
+ </article></li><li class="card-li"><article class="card">
+ <div class="card-top">
+  <div class="chips"><span class="chip-cat">기회</span><span class="chip-cat">자연·환경</span></div>
+  <span class="dday is-soon" role="note" aria-label="마감 4일 전">D-4 마감 임박</span>
+ </div>
+ <h3><a href="#/d/%EB%86%8D%EC%8B%9D%ED%92%88%20R%26D%20%EC%84%B1%EA%B3%BC%20%EC%BD%98%ED%85%90%EC%B8%A0%20%EA%B3%B5%EB%AA%A8%EC%A0%84%20(%EB%86%8D%EB%A6%BC%EC%8B%9D%ED%92%88%EA%B8%B0%EC%88%A0%EA%B8%B0%ED%9A%8D%ED%8F%89%EA%B0%80%EC%9B%90)">농식품 R&amp;D 성과 콘텐츠 공모전 (농림식품기술기획평가원)</a></h3>
+ <p class="card-sum">농기평이 배포한 농식품 연구개발 보도자료 가운데 하나를 골라, 연구 성과의 핵심과 가치를 네 컷 만화나 60초 이하 숏폼으로 다시 만드는 공모전.</p>
+ <dl class="meta3"><dt>주최</dt><dd>농림식품기술기획평가원</dd><dt>대상</dt><dd>중·고·대학생(휴학생 포함) 및 만 13~30세 비재학생 · 개인만 참가</dd><dt>접수</dt><dd>11.18 ~ 12.07</dd></dl>
+ <p class="card-sum" style="margin-top:10px"><b>참가 팁</b> · 농기평 홈페이지 보도자료에서 소재를 고르고 참가신청서와 작품을 이메일로 냅니다. 2차 심사에 대국민 온라인 투표가 들어가며, 생성형 AI를 쓴 경우 활용 내역을 적어야 합니다.</p>
+ <div class="kw"><span>#농식품</span><span>#연구개발</span><span>#공모전</span><span>#만화</span><span>#숏폼</span><span>#고등학생</span></div>
+ <p class="card-foot"><a href="https://ipet.re.kr/Notice/NoticeVP.asp?tbl_id=28209" target="_blank" rel="noopener noreferrer">공식 안내</a> · 확인 2026-12-02<span style="margin-left:auto"><button class="st " data-s="농식품 R&amp;D 성과 콘텐츠 공모전 (농림식품기술기획평가원)" aria-label="농식품 R&amp;D 성과 콘텐츠 공모전 (농림식품기술기획평가원) 저장" aria-pressed="false">☆</button></span></p>
+ </article></li><li class="card-li"><article class="card">
+ <div class="card-top">
+  <div class="chips"><span class="chip-cat">기회</span><span class="chip-cat">예체능·문화</span></div>
+  <span class="dday is-open" role="note" aria-label="마감 25일 전">D-25</span>
+ </div>
+ <h3><a href="#/d/2027%20%EA%B5%AD%EA%B0%80%EC%9C%A0%EC%82%B0%20%EC%9E%AC%EB%82%9C%EC%95%88%EC%A0%84%20%EA%B3%B5%EB%AA%A8%EC%A0%84">2027 국가유산 재난안전 공모전</a></h3>
+ <p class="card-sum">국가유산 방재의 날을 맞아 국가유산을 재난과 훼손에서 지키는 아이디어를 영상이나 포스터로 겨루는 공모전. 동영상(쇼츠 포함)과 포스터(광고·일러스트·웹툰) 두 부문입니다.</p>
+ <dl class="meta3"><dt>주최</dt><dd>국가유산청 · 운영사무국 (주)씽굿</dd><dt>대상</dt><dd>대한민국 국민 누구나 (개인 또는 대표 포함 3인 이내 팀)</dd><dt>접수</dt><dd>11.23 ~ 12.28</dd></dl>
+ <p class="card-sum" style="margin-top:10px"><b>참가 팁</b> · 포스터 부문 주제는 AI 기반 첨단기술을 활용한 국가유산 재난안전관리 아이디어입니다. AI로만 만든 작품과 미리캔버스 같은 무료 템플릿으로 만든 작품은 출품할 수 없습니다.</p>
+ <div class="kw"><span>#국가유산</span><span>#재난안전</span><span>#공모전</span><span>#영상</span><span>#포스터</span><span>#웹툰</span><span>#고등학생</span></div>
+ <p class="card-foot">공식 안내 · <a href="https://www.khs.go.kr/multiBbz/selectMultiBbzView.do?bbzId=newpublic&amp;id=21805&amp;mn=NS_01_01&amp;no=28465" target="_blank" rel="noopener noreferrer">국가유산청</a> · 확인 2026-12-02<span style="margin-left:auto"><button class="st " data-s="2027 국가유산 재난안전 공모전" aria-label="2027 국가유산 재난안전 공모전 저장" aria-pressed="false">☆</button></span></p>
+ </article></li></ul>
+  <div class="kwrow"><span>관심 분야</span><button class="chip " data-pf="in:사회·정책" aria-pressed="false">사회·정책</button><button class="chip " data-pf="in:공학·IT" aria-pressed="false">공학·IT</button><button class="chip " data-pf="in:의약·보건" aria-pressed="false">의약·보건</button><button class="chip " data-pf="in:교육" aria-pressed="false">교육</button><button class="chip " data-pf="in:자연·환경" aria-pressed="false">자연·환경</button><button class="chip " data-pf="in:예체능·문화" aria-pressed="false">예체능·문화</button></div>
+  <div style="margin-top:8px"><a class="btn s" href="#/act">전체 13건 보기</a></div>
+  <h3>진로 체험</h3><a class="row" href="#/d/%EA%BF%88%EA%B8%B8"><span><b>꿈길</b><small>학교 밖 진로체험 프로그램을 검색하고 신청하는 서비스.</small></span><span class="stt s">상시 운영</span></a><a class="row" href="#/d/YEEP%20%EC%B0%BD%EC%97%85%EC%B2%B4%ED%97%98"><span><b>YEEP 창업체험</b><small>창업 과정을 온라인으로 가상 체험하는 서비스.</small></span><span class="stt s">상시 운영</span></a><a class="row" href="#/d/%EC%9A%B8%EC%82%B0%20%EC%A7%80%EC%97%AD%20%EC%B2%AD%EC%86%8C%EB%85%84%ED%99%9C%EB%8F%99%20%EC%A0%95%EB%B3%B4%20(%EC%9A%B8%EC%82%B0%EA%B4%91%EC%97%AD%EC%8B%9C%EC%B2%AD%EC%86%8C%EB%85%84%ED%99%9C%EB%8F%99%EC%A7%84%ED%9D%A5%EC%84%BC%ED%84%B0)"><span><b>울산 지역 청소년활동 정보 (울산광역시청소년활동진흥센터)</b><small>울산 지역 청소년센터·문화의집의 겨울 프로그램, 동아리와 운영위원회 모집, 봉사활동을 한곳에서 안내하는 지역 청소년활동 게시판.</small></span><span class="stt s">상시 운영</span></a>
+  </div></details>
+ </section>
+ <section class="sec"><div class="sh2"><h2>장학금 · 청소년 지원</h2></div><a class="row" href="#/d/%ED%95%9C%EA%B5%AD%EC%9E%A5%ED%95%99%EC%9E%AC%EB%8B%A8"><span><b>한국장학재단</b><small>대학 진학 후 받을 수 있는 장학금과 학자금 지원 정보를 제공하는 기관.</small></span><span class="stt s">상시 운영</span></a><a class="row" href="#/d/%EB%B3%B5%EC%A7%80%EB%A1%9C"><span><b>복지로</b><small>청소년을 포함한 복지서비스와 지원 정책을 검색하는 공식 포털.</small></span><span class="stt s">상시 운영</span></a><a class="row" href="#/d/%EC%B2%AD%EC%86%8C%EB%85%84%EC%82%AC%EC%9D%B4%EB%B2%84%EC%83%81%EB%8B%B4%EC%84%BC%ED%84%B0%201388"><span><b>청소년사이버상담센터 1388</b><small>청소년이 온라인과 전화로 고민을 상담하는 공식 상담 창구.</small></span><span class="stt s">상시 운영</span></a></section>
+ <section class="sec"><div class="sh2"><h2>대학 피라미드</h2><small>참고용 분류</small></div><div class="pyr"><div class="lv" style="--w:46%;--wm:64%;--c:#0e2354"><div class="lh"><span><b>SKY</b> <small>최상위권</small></span><a href="#/grp/SKY">대학군 비교 →</a></div><div class="lt"><a class="pt" href="#/d/%EC%84%9C%EC%9A%B8%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#1b3a63" aria-hidden="true"><span style="font-size:14px;color:#fff">서울</span></div><b>서울대학교</b></a><a class="pt" href="#/d/%EA%B3%A0%EB%A0%A4%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#1e3f6b" aria-hidden="true"><span style="font-size:14px;color:#fff">고려</span></div><b>고려대학교</b></a><a class="pt" href="#/d/%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#0e2354" aria-hidden="true"><span style="font-size:14px;color:#fff">연세</span></div><b>연세대학교</b></a></div></div><div class="lv" style="--w:56%;--wm:72%;--c:#1f4fd8"><div class="lh"><span><b>서성한</b> <small>상위권</small></span><a href="#/grp/%EC%84%9C%EC%84%B1%ED%95%9C">대학군 비교 →</a></div><div class="lt"><a class="pt" href="#/d/%EC%84%9C%EA%B0%95%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#0f2a47" aria-hidden="true"><span style="font-size:14px;color:#fff">서강</span></div><b>서강대학교</b></a><a class="pt" href="#/d/%EC%84%B1%EA%B7%A0%EA%B4%80%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#22436b" aria-hidden="true"><span style="font-size:14px;color:#fff">성균</span></div><b>성균관대학교</b></a><a class="pt" href="#/d/%ED%95%9C%EC%96%91%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#1e3f6b" aria-hidden="true"><span style="font-size:14px;color:#fff">한양</span></div><b>한양대학교</b></a></div></div><div class="lv" style="--w:66%;--wm:78%;--c:#1f5f8f"><div class="lh"><span><b>중경외시</b> <small>상위권</small></span><a href="#/grp/%EC%A4%91%EA%B2%BD%EC%99%B8%EC%8B%9C">대학군 비교 →</a></div><div class="lt"><a class="pt" href="#/d/%EC%A4%91%EC%95%99%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#123152" aria-hidden="true"><span style="font-size:14px;color:#fff">중앙</span></div><b>중앙대학교</b></a><a class="pt" href="#/d/%EA%B2%BD%ED%9D%AC%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#17395c" aria-hidden="true"><span style="font-size:14px;color:#fff">경희</span></div><b>경희대학교</b></a><a class="pt" href="#/d/%ED%95%9C%EA%B5%AD%EC%99%B8%EA%B5%AD%EC%96%B4%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#22436b" aria-hidden="true"><span style="font-size:14px;color:#fff">외국</span></div><b>한국외국어대학교</b></a><a class="pt" href="#/d/%EC%84%9C%EC%9A%B8%EC%8B%9C%EB%A6%BD%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#1e3f6b" aria-hidden="true"><span style="font-size:14px;color:#fff">시립</span></div><b>서울시립대학교</b></a></div></div><div class="lv" style="--w:76%;--wm:84%;--c:#157070"><div class="lh"><span><b>건동홍</b> <small>중상위권</small></span><a href="#/grp/%EA%B1%B4%EB%8F%99%ED%99%8D">대학군 비교 →</a></div><div class="lt"><a class="pt" href="#/d/%EA%B1%B4%EA%B5%AD%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#16305f" aria-hidden="true"><span style="font-size:14px;color:#fff">건국</span></div><b>건국대학교</b></a><a class="pt" href="#/d/%EB%8F%99%EA%B5%AD%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#1b3a63" aria-hidden="true"><span style="font-size:14px;color:#fff">동국</span></div><b>동국대학교</b></a><a class="pt" href="#/d/%ED%99%8D%EC%9D%B5%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#0f2a47" aria-hidden="true"><span style="font-size:14px;color:#fff">홍익</span></div><b>홍익대학교</b></a></div></div><div class="lv" style="--w:86%;--wm:90%;--c:#2f6b33"><div class="lh"><span><b>국숭세단</b> <small>중상위권</small></span><a href="#/grp/%EA%B5%AD%EC%88%AD%EC%84%B8%EB%8B%A8">대학군 비교 →</a></div><div class="lt"><a class="pt" href="#/d/%EA%B5%AD%EB%AF%BC%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#22436b" aria-hidden="true"><span style="font-size:14px;color:#fff">국민</span></div><b>국민대학교</b></a><a class="pt" href="#/d/%EC%88%AD%EC%8B%A4%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#16305f" aria-hidden="true"><span style="font-size:14px;color:#fff">숭실</span></div><b>숭실대학교</b></a><a class="pt" href="#/d/%EC%84%B8%EC%A2%85%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#22436b" aria-hidden="true"><span style="font-size:14px;color:#fff">세종</span></div><b>세종대학교</b></a><a class="pt" href="#/d/%EB%8B%A8%EA%B5%AD%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#1b3a63" aria-hidden="true"><span style="font-size:14px;color:#fff">단국</span></div><b>단국대학교</b></a></div></div><div class="lv" style="--w:94%;--wm:95%;--c:#6b5f1f"><div class="lh"><span><b>광명상가</b> <small>그 외 주요 대학군</small></span><a href="#/grp/%EA%B4%91%EB%AA%85%EC%83%81%EA%B0%80">대학군 비교 →</a></div><div class="lt"><a class="pt" href="#/d/%EA%B4%91%EC%9A%B4%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#1e3f6b" aria-hidden="true"><span style="font-size:14px;color:#fff">광운</span></div><b>광운대학교</b></a><a class="pt" href="#/d/%EB%AA%85%EC%A7%80%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#17395c" aria-hidden="true"><span style="font-size:14px;color:#fff">명지</span></div><b>명지대학교</b></a><a class="pt" href="#/d/%EC%83%81%EB%AA%85%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#22436b" aria-hidden="true"><span style="font-size:14px;color:#fff">상명</span></div><b>상명대학교</b></a><a class="pt" href="#/d/%EA%B0%80%ED%86%A8%EB%A6%AD%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#123152" aria-hidden="true"><span style="font-size:14px;color:#fff">가톨</span></div><b>가톨릭대학교</b></a></div></div><div class="lv" style="--w:100%;--wm:100%;--c:#6e4630"><div class="lh"><span><b>한서삼</b> <small>그 외 주요 대학군</small></span><a href="#/grp/%ED%95%9C%EC%84%9C%EC%82%BC">대학군 비교 →</a></div><div class="lt"><a class="pt" href="#/d/%ED%95%9C%EC%84%B1%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#1b3a63" aria-hidden="true"><span style="font-size:14px;color:#fff">한성</span></div><b>한성대학교</b></a><a class="pt" href="#/d/%EC%84%9C%EA%B2%BD%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#0f2a47" aria-hidden="true"><span style="font-size:14px;color:#fff">서경</span></div><b>서경대학교</b></a><a class="pt" href="#/d/%EC%82%BC%EC%9C%A1%EB%8C%80%ED%95%99%EA%B5%90"><div class="lgb tx" style="height:44px;width:44px;background:#1b3a63" aria-hidden="true"><span style="font-size:14px;color:#fff">삼육</span></div><b>삼육대학교</b></a></div></div></div><p class="meta" style="text-align:center">일반적으로 쓰이는 참고용 분류이며 공식 대학 순위가 아님. 학과와 전형에 따라 실제 입시 결과가 달라질 수 있음. 대학 표시는 이름 배지로 통일했습니다.</p><div style="text-align:center"><a class="btn" href="#/pyramid">대학 탐색 · 입결 비교</a></div></section>
+  <section class="sec"><div class="sh2"><h2>대학 · 학과 추천</h2><small>예시</small></div><a class="row" href="#/d/%ED%96%89%EC%A0%95%ED%95%99%EA%B3%BC"><span><b>행정학과</b><small>정부와 공공기관이 정책을 만들고 집행하는 과정, 조직 운영과 공공서비스를 배우는 학과.</small></span></a><a class="row" href="#/d/%EA%B2%BD%EC%98%81%ED%95%99%EA%B3%BC"><span><b>경영학과</b><small>기업의 운영, 마케팅, 회계, 인사 등을 배우는 학과.</small></span></a><a class="row" href="#/d/%EA%B2%BD%EC%A0%9C%ED%95%99%EA%B3%BC"><span><b>경제학과</b><small>시장과 금융, 자원 배분, 정책 효과를 분석하는 방법을 배우는 학과.</small></span></a><a class="row" href="#/d/%EB%B2%95%ED%95%99%EA%B3%BC"><span><b>법학과</b><small>법의 원리와 제도를 배우고 법적 문제를 해결하는 방법을 익히는 학과.</small></span></a><a class="row" href="#/d/%EC%8B%AC%EB%A6%AC%ED%95%99%EA%B3%BC"><span><b>심리학과</b><small>인간의 마음과 행동을 과학적으로 연구하는 학과.</small></span></a><div class="notice">관심 분야 설정 시 맞춤 추천 · <a href="#/saved">관심 분야 설정</a></div><div class="kwrow"><a href="#/d/%EC%84%9C%EC%9A%B8%EB%8C%80%ED%95%99%EA%B5%90">서울대학교</a><a href="#/d/%EC%97%B0%EC%84%B8%EB%8C%80%ED%95%99%EA%B5%90">연세대학교</a><a href="#/d/%EA%B3%A0%EB%A0%A4%EB%8C%80%ED%95%99%EA%B5%90">고려대학교</a><a href="#/d/%EC%84%9C%EA%B0%95%EB%8C%80%ED%95%99%EA%B5%90">서강대학교</a><a href="#/d/%EC%84%B1%EA%B7%A0%EA%B4%80%EB%8C%80%ED%95%99%EA%B5%90">성균관대학교</a><a href="#/d/%ED%95%9C%EC%96%91%EB%8C%80%ED%95%99%EA%B5%90">한양대학교</a><a href="#/g/%EB%8C%80%ED%95%99%C2%B7%EC%9E%85%EC%8B%9C/%EB%8C%80%ED%95%99">대학 전체</a></div></section>
+
+ <section class="sec two"><div><div class="sh2"><h2>자격증 · 역량 개발</h2></div><a class="row" href="#/d/%ED%81%90%EB%84%B7(%EA%B5%AD%EA%B0%80%EA%B8%B0%EC%88%A0%EC%9E%90%EA%B2%A9)"><span><b>큐넷(국가기술자격)</b><small>국가기술자격 종목 정보와 시험 일정, 접수를 제공하는 서비스.</small></span><span class="stt s">상시 운영</span></a><a class="row" href="#/d/K-MOOC"><span><b>K-MOOC</b><small>대학 강의를 무료로 들을 수 있는 온라인 공개강좌.</small></span><span class="stt s">상시 운영</span></a></div>
+ <div><div class="sh2"><h2>최신 교육 소식</h2></div><p class="meta" style="margin:8px 0 0">공식 공지 확인</p><a class="row" href="https://www.moe.go.kr" target="_blank" rel="noopener noreferrer"><span><b>교육부</b><small>교육 정책·대입 공지</small></span><span class="stt s">공식</span></a><a class="row" href="https://www.kice.re.kr" target="_blank" rel="noopener noreferrer"><span><b>한국교육과정평가원</b><small>수능 시행계획·공고</small></span><span class="stt s">공식</span></a><a class="row" href="https://www.kcue.or.kr" target="_blank" rel="noopener noreferrer"><span><b>한국대학교육협의회</b><small>대입 전형 시행계획</small></span><span class="stt s">공식</span></a></div></section></div></main>
+<aside id="aux" aria-label="화면 보조"><p id="srlive" class="sr-only" role="status" aria-live="polite">NEXORA 화면으로 이동했습니다</p><button id="up" hidden="" aria-label="맨 위로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button></aside>
+<footer class="ft" id="ft"><div class="fi"><div><div class="foot-brand"><svg class="mark" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="20" fill="#1E3A8A"></circle><path d="M12 27V13h3.4l7.2 9.6V13H26v14h-3.4l-7.2-9.6V27H12z" fill="#FFFFFF"></path><path d="M20 8.5l6 2.2-6 2.2-6-2.2 6-2.2z" fill="#FFFFFF" opacity="0.9"></path><circle cx="30.5" cy="10.5" r="1.6" fill="#B45309"></circle></svg><b class="wm">NEXORA</b></div>더 넓게, 더 깊게.<br><br>학과 · 대학 · 직업 · 활동 정보 통합 검색</div><div><p class="lab">탐색</p><div class="kwrow" style="margin:0;flex-direction:column;gap:6px"><a href="#/g/%EB%8C%80%ED%95%99%C2%B7%EC%9E%85%EC%8B%9C">대학·입시</a><a href="#/g/%ED%99%9C%EB%8F%99%C2%B7%EA%B8%B0%ED%9A%8C">활동·기회</a><a href="#/g/%EC%9E%90%EA%B8%B0%EA%B3%84%EB%B0%9C">자기계발</a><a href="#/g/%EC%A7%81%EC%97%85%C2%B7%EC%A7%84%EB%A1%9C">직업·진로</a><a href="#/g/%EC%83%9D%ED%99%9C%20%EC%A7%80%EC%9B%90">생활 지원</a><a href="#/act">공모전·대외활동</a><a href="#/media">미커 개설 대학</a><a href="#/compare">비교</a><a href="#/f/예체능/">예체능 계열</a><a href="#/grade">5등급제·9등급제 안내</a><a href="#/saved">마이페이지</a><a href="#/about">서비스 안내</a><a href="#/feedback">오류 신고·의견</a><a href="/university/">대학 전체 목록</a><a href="/department/">학과 전체 목록</a><a href="privacy.html">개인정보 처리방침</a><a href="terms.html">이용약관</a><a href="billing-terms.html">유료 서비스 안내</a></div></div><div><p class="lab">공식 사이트</p><div class="kwrow" style="margin:0;flex-direction:column;gap:6px"><a href="https://www.career.go.kr" target="_blank" rel="noopener noreferrer">커리어넷</a><a href="https://www.adiga.kr" target="_blank" rel="noopener noreferrer">어디가</a><a href="https://www.academyinfo.go.kr" target="_blank" rel="noopener noreferrer">대학알리미</a><a href="https://www.kosaf.go.kr" target="_blank" rel="noopener noreferrer">한국장학재단</a></div></div><div>공식 출처 우선 표시. 참고 요약과 비공식 출처는 별도 표시.<br>모든 대학 표시는 NEXORA가 직접 만든 이름 배지를 쓰며 외부 대학 로고 이미지를 사용하지 않습니다. 대학 이름·상표는 각 대학 소유이며 제휴 관계 없음.<br>정보 출처 · 대교협 어디가 · 대학알리미 · 한국전문대학교육협의회 · 커리어넷 · 공공데이터포털 · 교육부·한국교육과정평가원<br>정보 기준일 2026-12-02<br>로그인하지 않으면 저장 정보는 이 기기에만 보관<br>광고·후원 없이 운영 · <a href="#/about">운영·후원·제휴 안내</a> · <a href="#/sources">출처별 이용 조건</a> · <a href="terms.html#rights">자료 출처·저작권</a><br>운영자 문의 <a href="mailto:nexora.help.kr@gmail.com">nexora.help.kr@gmail.com</a><br><span class="bizline">무료로 운영 중 · 사업자 정보는 유료·광고 개시 전 등록</span></div></div></footer>
+<nav class="tabbar" id="tb" aria-label="하단 메뉴"><a href="#/" class="on" aria-current="page">홈</a><a href="#/analysis" class="">내 분석</a><a href="#/pyramid" class="">대학</a><a href="#/t/%ED%95%99%EA%B3%BC" class="">학과</a><a href="#/saved" class="">관심</a></nav>
+</div>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search), embed=q.get("view")==="1";
+  var bar=document.getElementById("pvbar"), stage=document.getElementById("pvstage"), frame=document.getElementById("pvframe");
+  var now=document.getElementById("pvnow");
+  function show(w){
+    frame.style.width=w+"px";
+    now.textContent="현재 폭 "+w+"px";
+    [].forEach.call(document.querySelectorAll(".pv-btns button"),function(b){b.setAttribute("aria-pressed", b.dataset.w===String(w)?"true":"false");});
+  }
+  var inline=document.getElementById("pvinline");
+  if(embed){document.documentElement.classList.add("pv-embed");}
+  else if(window.innerWidth>=1024){
+    bar.hidden=false; stage.hidden=false; inline.hidden=true; frame.src=frame.dataset.src; show(1440);
+    [].forEach.call(document.querySelectorAll(".pv-btns button"),function(b){b.addEventListener("click",function(){show(b.dataset.w);});});
+  } else { bar.hidden=true; stage.hidden=true; }
+  // 드로어(전체 메뉴) 동작
+  var mb=document.getElementById("mnavb"), mp=document.getElementById("mp");
+  function closeM(){ if(!mp) return; mp.classList.remove("on"); if(mb){mb.setAttribute("aria-expanded","false");mb.setAttribute("aria-label","전체 메뉴 열기");} document.body.style.overflow=""; }
+  if(mb&&mp){
+    mb.addEventListener("click",function(){
+      var on=!mp.classList.contains("on");
+      mp.classList.toggle("on",on);
+      mb.setAttribute("aria-expanded",on?"true":"false");
+      document.body.style.overflow=on?"hidden":"";
+      if(on){var f=mp.querySelector(".mp-close"); if(f)f.focus();}
+    });
+    var cl=mp.querySelector("[data-mpclose]"); if(cl) cl.addEventListener("click",closeM);
+    document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeM(); });
+  }
+  // 프로토타입에서는 링크 이동을 막는다
+  document.addEventListener("click",function(e){ var a=e.target.closest&&e.target.closest("a[href^='#/']"); if(a){e.preventDefault();} });
+})();
+</script>
+</body>
+</html>
