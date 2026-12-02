@@ -23,7 +23,7 @@
 <meta name="twitter:title" content="NEXORA · 대입 입결·교과·면접·진학 분석">
 <meta name="twitter:description" content="전형별 70%컷·경쟁률부터 수능최저, 면접 방식까지. 어디가 공식 자료 기준.">
 <meta name="twitter:image" content="https://nexora-blue-eight.vercel.app/og-cover.png?v=2">
-<meta name="theme-color" content="#0e2354">
+<meta name="theme-color" content="#1E3A8A">
 <meta name="google-site-verification" content="xAG_Y2364TxoyR_XFgqvcp9zTZ5b_Nl07eL5n_SeZ4o">
 <meta name="naver-site-verification" content="38adbbde680a30724ee60571d885cdea25185bda">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nexora-blue-eight.vercel.app/#org","name":"Nexora","alternateName":["넥스로라","NEXORA"],"url":"https://nexora-blue-eight.vercel.app/","logo":"https://nexora-blue-eight.vercel.app/icons/icon-512.png","email":"nexora.help.kr@gmail.com","description":"학과·대학·직업·입시 정보를 공식 출처로 연결하는 대입 진로 정보 서비스","areaServed":{"@type":"Country","name":"대한민국"},"inLanguage":"ko"},{"@type":"WebSite","@id":"https://nexora-blue-eight.vercel.app/#website","name":"Nexora","alternateName":["넥스로라","NEXORA"],"url":"https://nexora-blue-eight.vercel.app/","publisher":{"@id":"https://nexora-blue-eight.vercel.app/#org"},"description":"학과·대학·직업·입시 정보를 공식 출처로 연결하는 대입 진로 정보 서비스","inLanguage":"ko","potentialAction":{"@type":"SearchAction","target":"https://nexora-blue-eight.vercel.app/#/s/{search_term_string}/","query-input":"required name=search_term_string"}}]}</script>
@@ -422,7 +422,7 @@ h1,h2,h3,h4,.sh2 h2,.hero h1,.tl-title{line-height:1.3;letter-spacing:-.02em}
 .mpanel .mp-foot a{display:inline-flex;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--navy-800);border-bottom:1px solid var(--line)}
 
 /* ---------- 컨테이너 ---------- */
-.wrap{max-width:1200px;margin:0 auto;padding:0 16px 64px;min-height:calc(100dvh - 56px)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px 64px;min-height:calc(100vh - 56px);min-height:calc(100dvh - 56px)}
 #app p{max-width:68ch}
 #app a{text-decoration:underline;text-underline-offset:2px}
 
@@ -734,6 +734,11 @@ svg{flex:none}
 .fl,.fl span{font-size:14px}
 .res h2,.res h3{font-size:18px}
 .lg{max-height:64px}
+
+/* ---------- 다크 모드 자리 ----------
+   이번 범위에서는 다크 모드를 켜지 않습니다. 화면 색은 모두 :root 토큰을 거치므로,
+   아래 토큰 값만 바꾸면 전체 화면이 따라옵니다. */
+@media (prefers-color-scheme: dark){ :root{color-scheme:light} }
 
 /* ---------- 14px 하한(기존 화면의 작은 글씨 정리) ---------- */
 .sh,.sh button,.kwrow.sbx,.kwx,.lab,.sh2 small,.bd,.kw,.meta,.note,.tg,.fi,.cv small,

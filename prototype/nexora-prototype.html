@@ -394,7 +394,7 @@ h1,h2,h3,h4,.sh2 h2,.hero h1,.tl-title{line-height:1.3;letter-spacing:-.02em}
 .mpanel .mp-foot a{display:inline-flex;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--navy-800);border-bottom:1px solid var(--line)}
 
 /* ---------- 컨테이너 ---------- */
-.wrap{max-width:1200px;margin:0 auto;padding:0 16px 64px;min-height:calc(100dvh - 56px)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px 64px;min-height:calc(100vh - 56px);min-height:calc(100dvh - 56px)}
 #app p{max-width:68ch}
 #app a{text-decoration:underline;text-underline-offset:2px}
 
@@ -706,6 +706,11 @@ svg{flex:none}
 .fl,.fl span{font-size:14px}
 .res h2,.res h3{font-size:18px}
 .lg{max-height:64px}
+
+/* ---------- 다크 모드 자리 ----------
+   이번 범위에서는 다크 모드를 켜지 않습니다. 화면 색은 모두 :root 토큰을 거치므로,
+   아래 토큰 값만 바꾸면 전체 화면이 따라옵니다. */
+@media (prefers-color-scheme: dark){ :root{color-scheme:light} }
 
 /* ---------- 14px 하한(기존 화면의 작은 글씨 정리) ---------- */
 .sh,.sh button,.kwrow.sbx,.kwx,.lab,.sh2 small,.bd,.kw,.meta,.note,.tg,.fi,.cv small,
