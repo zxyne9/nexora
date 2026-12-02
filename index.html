@@ -1294,6 +1294,8 @@ const SUSI_MAX=6,SUSI_YR="2028학년도",SUSI_DISC="참고용 시뮬레이션이
 const susiRows=()=>{const a=ls.get("susi",[]);return Array.isArray(a)?a.filter(x=>x&&x.u).slice(0,SUSI_MAX):[]};
 const susiSet=a=>ls.set("susi",a.slice(0,SUSI_MAX));
 const susiId=()=>"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+/* 담기 양식은 다시 그려져도 입력값이 남도록 초안을 들고 있습니다(회원 정보 아님, 이 화면에서만). */
+let SUSI_DRAFT={};
 /* 일정 문구에서 날짜·시기를 읽습니다. 예: 2027-11-20 / 11/20 / 11월 / 11월 중순 */
 function susiParse(txt){
  let rest=String(txt||"");const out=[],seen=new Set();
@@ -1381,11 +1383,11 @@ function susiPage(u0){
  ${list.length?list.map(susiCard).join(""):""}
  <h2>카드 담기</h2>
  <div class="box" style="padding:14px"><div class="fg">
- <label class="fl"><span>대학</span><input id="susi_u" list="susi_ul" value="${esc(pre)}" placeholder="예: 경희대학교" autocomplete="off"></label>
- <label class="fl"><span>모집단위(학과)</span><input id="susi_d" list="susi_dl" placeholder="예: 경영학부" autocomplete="off"></label>
- <label class="fl"><span>전형</span><select id="susi_t">${["교과","종합","논술","실기"].map(t=>`<option>${t}</option>`).join("")}</select></label>
- <label class="fl"><span>전형 이름(선택)</span><input id="susi_n" placeholder="예: 지역균형전형"></label></div>
- <label class="fl" style="margin-top:8px"><span>고사·면접·논술 일정(확인한 날짜만)</span><input id="susi_dt" placeholder="예: 2027-11-20, 2027-11-21 또는 11월 중순"></label>
+ <label class="fl"><span>대학</span><input id="susi_u" list="susi_ul" value="${esc(SUSI_DRAFT.u||pre)}" placeholder="예: 경희대학교" autocomplete="off"></label>
+ <label class="fl"><span>모집단위(학과)</span><input id="susi_d" list="susi_dl" value="${esc(SUSI_DRAFT.d||"")}" placeholder="예: 경영학부" autocomplete="off"></label>
+ <label class="fl"><span>전형</span><select id="susi_t">${["교과","종합","논술","실기"].map(t=>`<option ${SUSI_DRAFT.t===t?"selected":""}>${t}</option>`).join("")}</select></label>
+ <label class="fl"><span>전형 이름(선택)</span><input id="susi_n" value="${esc(SUSI_DRAFT.n||"")}" placeholder="예: 지역균형전형"></label></div>
+ <label class="fl" style="margin-top:8px"><span>고사·면접·논술 일정(확인한 날짜만)</span><input id="susi_dt" value="${esc(SUSI_DRAFT.dt||"")}" placeholder="예: 2027-11-20, 2027-11-21 또는 11월 중순"></label>
  <div><button class="btn" data-susiadd>카드 담기</button><button class="btn s" data-susiclr>카드 전체 빼기</button><button class="btn s" data-print>인쇄</button></div>
  <p class="meta">대학 이름은 NEXORA 대학 목록에서 골라 주세요. 모집단위를 비워 두어도 됩니다. 같은 대학을 두 번 담으면 수시 6장 규칙에 맞지 않는다는 안내가 나옵니다.</p></div>
  <datalist id="susi_ul">${dl.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
@@ -1448,12 +1450,14 @@ function susiAdd(){
  const list=susiRows();
  if(list.length>=SUSI_MAX){toast("수시는 6장까지 담을 수 있습니다");return}
  if(list.some(c=>c.u===u)){toast("이미 담은 대학입니다. 수시는 대학별 1회 지원이 원칙입니다");return}
- list.push({id:susiId(),u,d,t,n,dt,g:""});susiSet(list);KEEP=true;route();toast("수시 카드에 담았습니다 ("+list.length+"/6)");
+ list.push({id:susiId(),u,d,t,n,dt,g:""});susiSet(list);SUSI_DRAFT={};KEEP=true;route();toast("수시 카드에 담았습니다 ("+list.length+"/6)");
 }
 /* 수시 6장: 모집단위 추천 목록 */
 function initSusiForm(){
  const u=$("#susi_u"),dl=$("#susi_dl");if(!u||!dl)return;
  const fill=()=>{const L=UDL(String(u.value||"").trim());dl.innerHTML=L.map(x=>`<option value="${esc(x)}">`).join("")};
+ ["u","d","n","dt"].forEach(k=>{const el=$("#susi_"+k);if(el)el.addEventListener("input",()=>{SUSI_DRAFT[k]=el.value})});
+ const sel=$("#susi_t");if(sel)sel.addEventListener("change",()=>{SUSI_DRAFT.t=sel.value});
  u.addEventListener("input",fill);u.addEventListener("change",fill);fill();
 }
 let _susiT=null;
@@ -1518,7 +1522,7 @@ document.addEventListener("click",e=>{const t=e.target;
  if(t.closest("[data-susiadd]")){susiAdd();return}
  const sdel=t.closest("[data-susidel]");if(sdel){susiSet(susiRows().filter(c=>c.id!==sdel.dataset.susidel));KEEP=true;route();toast("카드를 뺐습니다");return}
  const sg2=t.closest("[data-susig]");if(sg2){const [sid,k]=sg2.dataset.susig.split(":");susiSet(susiRows().map(c=>c.id===sid?Object.assign({},c,{g:k}):c));KEEP=true;route();return}
- if(t.closest("[data-susiclr]")){if(!susiRows().length){toast("담은 카드가 없습니다");return}if(confirm("수시 카드를 모두 뺄까요? 이 기기에서 지워집니다.")){susiSet([]);KEEP=true;route();toast("카드를 모두 뺐습니다")}return}
+ if(t.closest("[data-susiclr]")){if(!susiRows().length){toast("담은 카드가 없습니다");return}if(confirm("수시 카드를 모두 뺄까요? 이 기기에서 지워집니다.")){susiSet([]);SUSI_DRAFT={};KEEP=true;route();toast("카드를 모두 뺐습니다")}return}
  if(t.closest("[data-skip]")){e.preventDefault();$("#app").focus();return}
  if(t.closest("#up")){window.scrollTo({top:0});return}
  if(t.closest("[data-more]")){F.n+=20;KEEP=true;route();return}
