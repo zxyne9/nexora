@@ -661,6 +661,10 @@ function printSummary() {
   if (p12) {
     line(`  [12단계] 학과 검색 ${p12.uniSearch ? "적용" : "누락"} · 수시 6장 ${p12.susi ? "적용" : "누락"}(${p12.susiSync ? "계정 저장 포함" : "로컬만"}) · 전형 비교 ${p12.tsRows ? "적용" : "누락"} · 출처 화면 ${p12.sources ? "적용" : "누락"} · 공공누리 ${p12.termsKogl ? "약관 반영" : "누락"} · 서비스워커 ${p12.sw || "-"}`);
   }
+  const p13 = result.data.phase13;
+  if (p13) {
+    line(`  [13단계] 사업자 정보 ${p13.script ? "연결" : "누락"} · 푸터 ${p13.line ? "적용" : "누락"} · 유료 안내 ${p13.billing ? "미판매 고지" : "누락"} · 상태 ${p13.active ? "등록" : "미등록(정상)"} · 화면 사업자번호 ${p13.nums}건`);
+  }
   const p6 = result.data.phase6;
   if (p6) {
     line(
@@ -717,7 +721,6 @@ function checkPhase13(home, terms, privacy, billing, swText, bizJs) {
   if (!p.sw) warn("서비스워커가 biz-info.js·billing-terms.html을 미리 저장하지 않습니다.");
   if (p.dummy) critical("사업자 정보 자리표시자(000-00-00000)가 화면에 남아 있습니다.");
   if (!p.active && p.nums) critical(`미등록 상태인데 사업자등록번호 형식(${p.nums}건)이 화면에 있습니다.`);
-  line(` [13단계] 사업자 정보 ${p.script ? "연결" : "누락"} · 푸터 ${p.line ? "적용" : "누락"} · 유료 안내 ${p.billing ? "미판매 고지" : "누락"} · 상태 ${p.active ? "등록" : "미등록(정상)"}`);
 }
 
 (async () => {
