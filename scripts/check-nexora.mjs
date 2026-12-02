@@ -219,6 +219,11 @@ const LOGO_RE = /logos\/[A-Za-z0-9._-]+\.(?:png|svg|jpe?g|webp)/g;
 async function checkLogos(indexHtml) {
   const refs = [...new Set(indexHtml.match(LOGO_RE) || [])];
   result.logos.referenced = refs.length;
+  if (refs.length) {
+    critical(
+      `대학 로고 이미지 참조가 ${refs.length}건 남아 있습니다(텍스트 배지 전용이어야 함): ${refs.slice(0, 5).join(", ")}`
+    );
+  }
 
   let local = null;
   try {
@@ -356,7 +361,8 @@ function checkPhase6(indexHtml, termsHtml, core) {
   p6.p7 = p6.p7Univs > 0;
   p6.deep7 = /function deep7\(e\)/.test(indexHtml) && indexHtml.includes("확인 항목 7가지");
   p6.pcolSrc = /procollege\.kr/.test(indexHtml);
-  p6.logoLegal = indexHtml.includes("대학 로고·상표는 각 대학 소유");
+  p6.logoLegal = indexHtml.includes("외부 대학 로고 이미지를 사용하지 않습니다");
+  p6.logoNoImage = /외부 대학 로고 이미지를 쓰지 않습니다/.test(termsHtml || "");
   p6.termsRights = /id="rights"/.test(termsHtml || "") && indexHtml.includes("terms.html#rights");
   result.data.phase6 = p6;
 
@@ -365,7 +371,8 @@ function checkPhase6(indexHtml, termsHtml, core) {
   if (!p6.deep7) critical("전문대학 전공심화 확인 항목(deep7·7가지)이 빠졌습니다.");
   if (!p6.p7) critical("전공심화 모집단위 자료(data/deep-programs.json)가 없습니다.");
   else if (p6.p7Univs < 18) warn(`전공심화 모집단위 자료가 ${p6.p7Univs}곳뿐입니다(전문대 20곳 기준).`);
-  if (!p6.logoLegal) critical("푸터에 대학 로고·상표 고지가 없습니다.");
+  if (!p6.logoLegal) critical("푸터에 대학 로고 이미지 미사용 고지가 없습니다.");
+  if (!p6.logoNoImage) warn("이용약관에 대학 로고 이미지 미사용 안내가 없습니다.");
   if (!p6.termsRights) warn("이용약관 자료 출처·저작권 항목(terms.html#rights)을 확인하세요.");
 }
 
@@ -411,7 +418,7 @@ function checkPhase7(indexHtml, privacyHtml, swText, core) {
   if (p7.udDepts < 7300) warn(`설치학과 수가 ${p7.udDepts}개입니다(기대 7,373개).`);
   if (p7.rows < 5300) warn(`입결이 ${p7.rows}건입니다(7단계 기대 5,410건).`);
   if (p7.univsWithRows < 150) warn(`입결이 있는 대학이 ${p7.univsWithRows}곳입니다(7단계 기대 155곳).`);
-  if (p7.swVersion !== "nexora-v18") warn(`서비스워커 캐시 버전이 ${p7.swVersion || "확인 실패"}입니다(기대 nexora-v18).`);
+  if (p7.swVersion !== "nexora-v19") warn(`서비스워커 캐시 버전이 ${p7.swVersion || "확인 실패"}입니다(기대 nexora-v19).`);
   if (!p7.swHasData) warn("서비스워커가 data/ 자료를 미리 저장하지 않습니다(오프라인에서 입결이 비어 보일 수 있음).");
   if (!p7.privacyRights) warn("privacy.html에 terms.html#rights 안내가 없습니다.");
   if (!p7.weddingKeyword) warn("실무 검색 키워드(예: 뷰티디자인과 웨딩)를 찾지 못했습니다.");
@@ -600,7 +607,7 @@ function printSummary() {
   );
 
   const l = result.logos;
-  line(`[데이터] 로고 ${l.ok}/${l.referenced} 정상${l.broken.length ? ` · 깨짐 ${l.broken.length}` : ""}`);
+  line(`[데이터] 외부 대학 로고 참조 ${l.referenced}건${l.referenced ? "" : " · 텍스트 배지 전용"}${l.broken.length ? ` · 깨짐 ${l.broken.length}` : ""}`);
   const c = result.data.contests || {};
   if (c.total) {
     line(

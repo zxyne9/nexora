@@ -43,7 +43,7 @@
 
 - 검색 설정: `canonical`, `meta description`(대학 105곳 기준)을 정리하고 JSON-LD를 `Organization` + `WebSite` + `SearchAction` 구조로 보강
 - `sitemap.xml`에 홈·`privacy.html`·`terms.html`의 `lastmod` 2026-12-01 유지, `robots.txt`에 `Disallow: /archive/` 추가(옛 버전 검색 노출 차단)
-- `scripts/check-nexora.mjs`: 서비스 응답(홈·privacy·terms·sitemap·robots·sw.js·매니페스트·오프라인·로고 53개), SEO 설정, 데이터 무결성(깨진 로고 참조·공모전 마감률·2028 일정), 4개 대학(서울시립대·경희대·동국대·국민대) 입학처 공지 제목을 점검. 외부 의존성 없음(Node 18+)
+- `scripts/check-nexora.mjs`: 서비스 응답(홈·privacy·terms·sitemap·robots·sw.js·매니페스트·오프라인), SEO 설정, 데이터 무결성(대학 로고 이미지 잔여 참조·공모전 마감률·2028 일정), 4개 대학(서울시립대·경희대·동국대·국민대) 입학처 공지 제목을 점검. 외부 의존성 없음(Node 18+)
 - `.github/workflows/nexora-monitor.yml`: 매일 08:00(KST) 점검 실행, 결과 JSON을 아티팩트로 보관
 - `#/about`에 「서비스 운영·후원·제휴」 항목과 푸터 안내 링크 추가. 광고·후원은 아직 넣지 않았고, 도입 시 개인정보 처리방침을 먼저 고친다는 원칙만 적음
 - `privacy.html` 8항목과 `terms.html` 7항목에 광고·후원·제휴 조항 정리, `sw.js` 캐시 버전 `nexora-v10`
@@ -165,7 +165,7 @@
 | `tests/browser-smoke.mjs` | 브라우저 기능·접근성 점검(CI) |
 | `.github/workflows/ci.yml` | GitHub Actions 자동 검사·운영 모니터링 |
 | `privacy.html`, `terms.html` | 개인정보 처리방침·이용약관(고정 URL) |
-| `logos/`, `icons/` | 대학 로고·앱 아이콘 |
+| `icons/` | 앱 아이콘 |
 | `sw.js`, `manifest.webmanifest`, `offline.html` | 오프라인 지원(PWA) |
 | `404.html`, `_headers`, `_redirects`, `robots.txt`, `sitemap.xml`, `og-cover.png` | 호스팅·검색·공유 설정 |
 | `archive/` | 이전에 올렸던 초기 작업물(참고용 보관) |
@@ -185,7 +185,7 @@
 - 결과는 정확도순, `대학 N곳 · 학과 N곳` 요약과 유형 탭으로 구분. 검색창 아래에 최근 검색어(localStorage)·인기 검색어 표시.
 
 ### 2) 로고
-- 53개 대학은 공식 로고 이미지, 나머지 116개는 대학명 두 글자를 쓰는 통일 배지(남색 계열 고정 팔레트)로 표시. 깨진 이미지는 자동으로 배지로 바뀝니다(`logoErr`).
+- 53개 대학은 공식 로고 이미지, 나머지 116개는 대학명 두 글자를 쓰는 통일 배지(남색 계열 고정 팔레트)로 표시. 깨진 이미지는 자동으로 배지로 바뀝니다(`logoErr`). → **11단계에서 로고 이미지를 모두 걷어내고 214곳 전부 텍스트 배지로 전환**
 
 ### 3) 내신 분석 (학생용 `#/grades`)
 - 학년·학기·교과·과목·**이수단위**·등급 입력, 이수단위 가중 평균, 학기별 추이 그래프(직접 그린 SVG), 교과별 분석, 과목 목록.
@@ -235,3 +235,16 @@
 - `window.onerror`·`unhandledrejection`·자료 로드 실패를 잡아 Supabase `client_error_logs`에 최소 필드만 보냅니다(시각·화면 주소 자리표시자·유형·300자 요약·앱 버전·화면 크기·브라우저 종류). IP·이메일·이름·성적·검색어는 보내지 않습니다.
 - 익명은 INSERT만, 조회·해결 표시는 admin만(RLS). `#/dev` → 「오류 로그」 탭에서 최근 50건과 이 브라우저에 남은 20건을 보고 "해결 표시"를 누를 수 있습니다.
 - SQL: `supabase/2026-12-02-client-error-logs.sql` (90일 지난 로그 정리 함수 포함).
+
+## 11단계(2026-12-02) — 대학 표시 전면 텍스트 배지 전환 · 전용 문의 메일
+
+### 1) 대학 로고 이미지 전면 제거
+- 상표권·저작권 위험을 없애기 위해 외부 대학 로고 이미지(위키미디어 공용 출처 53곳)를 표시하지 않습니다. **대학 214곳 전부** 대학명에서 뽑은 두 글자와 남색 계열 고정 팔레트를 쓰는 자체 제작 텍스트 배지로 통일했습니다.
+- `index.html`에서 `LOGOF`·`logoSrc`·`logoSrcOf`·`logoErr`와 로고 허가 안내 문구를 걷어내고, `logoBox`가 항상 배지를 그리도록 단순화했습니다. 데이터 관리 화면의 「대학 로고 일괄 등록」과 대학 프로필의 로고 주소 입력도 삭제했습니다.
+- `logos/` 파일 54개를 저장소에서 지웠고, `vercel.json`의 로고 전용 캐시 헤더는 `icons/`만 남겼습니다.
+- 푸터·`privacy.html`·`terms.html`·`#/about` 고지를 실제 상태로 고쳤습니다: 모든 대학 표시는 NEXORA가 직접 만든 이름 배지를 쓰며 외부 대학 로고 이미지를 사용하지 않습니다. 대학 이름·상표는 각 대학 소유이고 제휴 관계는 없습니다.
+- `scripts/check-nexora.mjs`는 로고 이미지 참조가 1건이라도 남으면 실패로 잡고, 이용약관의 미사용 안내도 확인합니다. `tests/browser-smoke.mjs`는 화면에 로고 이미지가 0개인지 검사합니다. 서비스워커 캐시 `nexora-v19`.
+
+### 2) 전용 문의 메일
+- 공개 문의처를 개인 메일 `kimjy4068@gmail.com`에서 서비스 전용 `nexora.help.kr@gmail.com`으로 바꿨습니다. 대상은 `index.html`(푸터·`#/about`·`#/feedback`·구조화 데이터), `privacy.html`(보호책임자·열람·삭제·처리정지 요청), `terms.html`(문의·신고), 오류 신고 화면의 `mailto` 링크입니다.
+- Supabase 관리자 계정과 `handle_new_user()`의 admin 부여 기준(`kimjy4068@gmail.com`)은 내부 기준이라 그대로 두었습니다.
