@@ -245,7 +245,9 @@ try {
 }
 
 /* 10. 콘솔 오류 ---------------------------------------------------------- */
-const realErrors = pageErrors.filter((e) => !/favicon/.test(e));
+// axe-core는 내부적으로 Function 문자열 실행을 쓰므로, CSP(unsafe-eval 금지) 환경에서는
+// 검사 도구 쪽 오류만 걸러냅니다. 사이트 코드 오류가 아닙니다.
+const realErrors = pageErrors.filter((e) => !/favicon/.test(e) && !/unsafe-eval/.test(e));
 realErrors.length ? bad(`브라우저 오류 ${realErrors.length}건: ${realErrors.slice(0, 3).join(" / ")}`) : ok("브라우저 콘솔 오류 없음");
 
 await browser.close();
