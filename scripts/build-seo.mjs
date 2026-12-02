@@ -235,7 +235,7 @@ const head = ({ title, desc, canonical, extra = "", ogType = "website" }) => `<!
 <meta property="og:image" content="${BASE}/og-cover.png?v=2">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0e2354">
+<meta name="theme-color" content="#1E3A8A">
 <meta name="google-site-verification" content="xAG_Y2364TxoyR_XFgqvcp9zTZ5b_Nl07eL5n_SeZ4o">
 <meta name="naver-site-verification" content="38adbbde680a30724ee60571d885cdea25185bda">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
