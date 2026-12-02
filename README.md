@@ -299,3 +299,31 @@
 - `sw.js` 캐시 `nexora-v22`( `scripts/check-nexora.mjs` 기대값도 v22 ).
 - `node scripts/verify-data.mjs` 오류 0 · `node scripts/build-seo.mjs` 정상 · `node tests/browser-smoke.mjs` 통과 86·경고 0·실패 0(로컬·실서버 모두).
 - 실서버 `https://nexora-blue-eight.vercel.app` 기준 `scripts/check-nexora.mjs` 문제 없음 · GitHub Actions `NEXORA CI` 성공.
+
+## 15단계(2026-12-03) — 반응형 UI/UX 재설계 · 접근성 11항목 · 단독 프로토타입
+
+### 1) 디자인 시스템
+- `:root`에 토큰을 정의하고 기존 변수를 새 값으로 매핑했습니다: `--ink-900 #0F172A` · `--ink-700 #334155` · `--ink-500 #64748B` · `--navy-800 #1E3A8A` · `--navy-600 #1D4ED8` · `--navy-50 #EFF6FF` · `--line #E2E8F0` · `--surface #FFFFFF` · `--bg #F8FAFC` · `--accent #B45309` · `--danger #B91C1C` · `--success #047857`. 기존 `--n/--b/--bl/--g/--sub/--ink`는 이 토큰을 가리킵니다.
+- 타이포그래피: Pretendard 1순위 + 시스템 폰트 폴백(외부 웹폰트 요청 제거), 본문 16px·줄간격 1.65, 제목 1.3, 배지 1.2, 한글 제목 자간 -0.02em. 본문 최대 68자.
+- 14px 하한: 기존 화면의 11~13px 글자를 전부 14px로 올렸습니다(예외: 카테고리 칩 12px — 지시서 E에 명시).
+- 그라디언트·과한 그림자를 제거하고 그림자는 카드 1단계(`0 1px 3px rgba(15,23,42,.08)`)만 씁니다. 이모지 UI(🕘 🔎 🎙 ↗ ↑)는 인라인 SVG로 교체했습니다.
+
+### 2) 반응형(모바일 퍼스트)
+- 브레이크포인트 480/768/1024/1280, 기본 스타일이 모바일입니다.
+- 헤더: 데스크톱 64px sticky(로고 · 360px 검색 · 내비 · 전체메뉴), 태블릿 60px, 모바일 56px(엠블럼 28px+NEXORA 18px · 햄버거 44×44). 모바일 검색창은 헤더 아래 전체폭 44px 별도 줄(sticky 아님).
+- 전체화면 드로어: body 스크롤 잠금 · ESC 닫기 · 포커스 트랩 · 바깥 탭 닫기.
+- 히어로 H1 40/32px, 통계 4칸(데스크톱 4열 · 태블릿 4열 · 모바일 2×2), 카드 1/2/3열, 섹션 간격 40→80px, 일정 타임라인은 모바일에서 날짜 위·배지 우상단으로 재배치.
+
+### 3) 섹션 순서(A~H)
+- ①히어로 ②용어 4개 접이식 ③대학·학과 찾기(학과 탐색 · 미커 개설 대학 · 대학 유형별) ④이번 주 주요 정보(타임라인) ⑤이번 주 소식(공모전 카드 3개+진로 체험, 기본 열림) ⑥장학금·청소년 지원, 이후 대학 피라미드·추천·자격증·교육 소식.
+- 공모전 카드: `<ul><li><article>`, 카테고리 칩 분리, D-day 배지(`마감 7일 이내` 앰버·`지난 것` 레드·`aria-label` 문장), 제목 H3 20px, 요약 2줄 말줄임, 메타 3행(주최/대상/접수, 라벨 96px·모바일 72px), 중복 주최 표기 제거.
+- 일정은 `<time datetime>` 타임라인(데스크톱 날짜 88px+세로선+점 8px, 모바일 세로 스택).
+
+### 4) 접근성
+- 본문 바로가기(`#main`), H1 1개·H2·H3 위계, 모든 링크·버튼 44×44 이상, `:focus-visible` 전역 2px, 아이콘 전용 버튼 `aria-label`, 장식 SVG `aria-hidden`, 검색 `<label class="sr-only">`, 색 외 아이콘·텍스트 병행, `prefers-reduced-motion` 대응, 320px 가로 스크롤 0.
+
+### 5) 산출물
+- `favicon.svg` + 엠블럼 SVG(헤더 28/36px, 푸터 28px), `icons/apple-touch-icon.png`(180px) 재생성.
+- `prototype/nexora-prototype.html`: 외부 의존 0 단독 파일. 홈 전체를 인라인 CSS/JS로 재현하고 상단 `[390] [768] [1440]` 전환 바(iframe 폭 변경, 현재 폭 표시, 데스크톱에서만 노출).
+- 정적 SEO 페이지 347개 템플릿도 같은 토큰·로고로 재생성했습니다.
+- `sw.js` 캐시 `nexora-v23`(`scripts/check-nexora.mjs` 기대값 동일). 검사: `verify-data` 오류 0 · `build-seo` 정상 · `browser-smoke` 통과 86·경고 0·실패 0.
