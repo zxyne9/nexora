@@ -1331,8 +1331,12 @@ function susiRef(c){
  if(!rs.length)rs=adm().filter(r=>r.univ===c.u);
  const cand=rs.filter(r=>r.c70!=null||r.avg!=null);
  if(!cand.length)return{t:"공개 입결 없음 · 모집요강 확인",k:""};
- const yr=Math.max(...cand.map(r=>yrNum(r.year))),top=cand.filter(r=>yrNum(r.year)===yr);
- top.sort((a,b)=>(b.type==="교과")-(a.type==="교과")||(dmatch(b,c.d)?1:0)-(dmatch(a,c.d)?1:0));
+ /* 카드의 전형 종류와 같은 자료를 먼저 봅니다(교과 카드에 종합 결과를 붙이지 않음). */
+ let pool=cand;
+ if(c.t==="교과"){const g=cand.filter(r=>r.type==="교과");if(g.length)pool=g}
+ else if(c.t==="종합"){const j=cand.filter(r=>r.type==="종합");if(j.length)pool=j}
+ const yr=Math.max(...pool.map(r=>yrNum(r.year))),top=pool.filter(r=>yrNum(r.year)===yr);
+ top.sort((a,b)=>(dmatch(b,c.d)?1:0)-(dmatch(a,c.d)?1:0));
  const r=top[0],j=judge(r,p,S,mg),cut=r.c70!=null?r.c70:r.avg;
  return{r,j,cut,k:["상향","적정","안정"].includes(j.k)?j.k:"",t:r.year+" "+r.dept+" · "+r.track+" · "+(r.c70!=null?"70%컷":"최종등록자 평균")+" "+f2(cut)+(j.my!=null?" · 내 "+f2(j.my):"")+(j.d!=null?" (차이 "+(j.d>0?"+":"")+f2(j.d)+")":"")+(j.k&&j.k!=="보류"&&j.k!=="종합"?" · "+j.k:"")}
 }
