@@ -415,6 +415,52 @@ srcp.h1.includes("자료 출처") && srcp.rows >= 16
   ? ok("공공누리·어디가 문의 안내")
   : bad("공공누리·어디가 문의 안내 없음");
 
+/* 8-3. 사업자 정보(BIZ_INFO) -------------------------------------------- */
+await go("#/", 1200);
+const bizHome = await page.evaluate(() => {
+  const t = document.body.innerText;
+  return {
+    line: (document.querySelector("#ft") || {}).innerText || "",
+    htm: document.documentElement.outerHTML,
+    num: (t.match(/\d{3}-\d{2}-\d{5}/) || [])[0] || "",
+    hasScript: !!document.querySelector('script[src="biz-info.js"]'),
+    api: typeof window.NEXORA_BIZ,
+  };
+});
+bizHome.hasScript && bizHome.api === "object" ? ok("사업자 정보 모듈(biz-info.js) 로드") : bad(`사업자 정보 모듈 로드 실패(${bizHome.api})`);
+!bizHome.num ? ok("미등록 상태: 화면에 사업자등록번호 없음") : bad(`미등록인데 사업자등록번호 노출: ${bizHome.num}`);
+/무료로 운영 중/.test(bizHome.line) ? ok("푸터에 무료 운영 안내 표시") : bad(`푸터 사업자 안내 없음: ${bizHome.line.slice(-80)}`);
+await go("#/about", 1200);
+const bizAbout = await page.evaluate(() => ({
+  h: !!document.querySelector("#biz"),
+  t: (document.querySelector("#biz") ? document.querySelector("#biz").parentElement.innerText : ""),
+}));
+bizAbout.h && /무료로 운영하고 있습니다/.test(bizAbout.t) ? ok("서비스 안내 사업자 정보 절(무료 운영 안내)") : bad("서비스 안내 사업자 정보 절 없음");
+await page.goto(base + "/billing-terms.html", { waitUntil: "load" });
+await page.waitForTimeout(600);
+const bill = await page.evaluate(() => ({
+  h1: (document.querySelector("h1") || {}).textContent || "",
+  t: document.body.innerText,
+  robots: (document.querySelector('meta[name="robots"]') || {}).content || "",
+  biz: !!document.querySelector('[data-biz="full"]'),
+  num: (document.body.innerText.match(/\d{3}-\d{2}-\d{5}/) || [])[0] || "",
+}));
+bill.h1.includes("유료 서비스 안내") ? ok("유료 서비스 안내 페이지") : bad(`유료 서비스 안내 제목 이상(${bill.h1})`);
+/지금은 유료 서비스를 판매하지 않습니다/.test(bill.t) && /청약철회/.test(bill.t) && /해지/.test(bill.t) && /미성년자/.test(bill.t)
+  ? ok("미판매 고지·청약철회·해지·미성년자 조항")
+  : bad("유료 서비스 안내 필수 조항 누락");
+/미정|상품명|가격/.test(bill.t) && !bill.num ? ok("미등록 상태: 유료 안내에도 사업자번호 없음") : bad(`유료 안내 사업자번호 노출(${bill.num})`);
+/^noindex/.test(bill.robots) ? ok("유료 안내 noindex(판매 개시 전 검색 노출 방지)") : warn("유료 안내에 noindex 없음");
+await page.goto(base + "/terms.html", { waitUntil: "load" });
+await page.waitForTimeout(500);
+const termsBiz = await page.evaluate(() => ({
+  t: document.body.innerText,
+  link: !!document.querySelector('a[href="/billing-terms.html"]'),
+  num: (document.body.innerText.match(/\d{3}-\d{2}-\d{5}/) || [])[0] || "",
+}));
+termsBiz.link ? ok("이용약관 → 유료 서비스 안내 연결") : bad("이용약관에 유료 서비스 안내 링크 없음");
+/무료로 운영 중/.test(termsBiz.t) && !termsBiz.num ? ok("이용약관 푸터: 무료 운영 안내(사업자번호 없음)") : bad("이용약관 푸터 사업자 표시 이상");
+
 /* 9. 접근성(axe) --------------------------------------------------------- */
 try {
   const axeSrc = await (await page.request.get("https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js")).text();

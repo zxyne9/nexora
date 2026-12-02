@@ -219,6 +219,46 @@ if (!swV) err("sw.js에서 캐시 버전을 찾지 못했습니다");
 else say(`서비스워커 캐시 ${swV}`);
 if (indexHtml.includes("nexora-v14")) err("index.html에 이전 서비스워커 버전 표기가 남아 있습니다");
 
+/* 8. 사업자 정보 표시(BIZ_INFO) -------------------------------------------- */
+{
+  let biz = "";
+  try { biz = await readText("biz-info.js"); } catch (e) { err(`biz-info.js를 읽지 못했습니다: ${e.message}`); }
+  const active = /active:\s*true/.test(biz);
+  const termsHtml = await readText("terms.html");
+  const privacyHtml = await readText("privacy.html");
+  let billingHtml = "";
+  try { billingHtml = await readText("billing-terms.html"); } catch (e) { err(`billing-terms.html을 읽지 못했습니다: ${e.message}`); }
+  if (biz) {
+    for (const f of [["index.html", indexHtml], ["terms.html", termsHtml], ["privacy.html", privacyHtml], ["billing-terms.html", billingHtml]]) {
+      if (!/biz-info\.js/.test(f[1])) err(`${f[0]}이 biz-info.js를 불러오지 않습니다`);
+    }
+    if (!/NEXORA_BIZ\.line\(\)/.test(indexHtml)) err("index.html 푸터에 NEXORA_BIZ.line()이 없습니다");
+    if (!/NEXORA_BIZ\.full\(\)/.test(indexHtml)) err("index.html 서비스 안내에 NEXORA_BIZ.full()이 없습니다");
+    if (!/data-biz="full"/.test(termsHtml)) err("terms.html에 사업자 정보 표시 자리(data-biz)가 없습니다");
+    if (!/지금은 유료 서비스를 판매하지 않습니다/.test(billingHtml)) err("billing-terms.html에 미판매 고지가 없습니다");
+    if (!/<meta name="robots" content="noindex/.test(billingHtml)) warn("billing-terms.html에 noindex가 없습니다");
+    if (!/청약철회/.test(billingHtml) || !/자동으로 갱신/.test(billingHtml) || !/미성년자/.test(billingHtml) || !/해지/.test(billingHtml)) err("billing-terms.html에 청약철회·자동갱신·해지·미성년자 조항이 모두 있지 않습니다");
+    if (/billing-terms\.html/.test(termsHtml) === false) warn("terms.html에서 유료 서비스 안내로 연결되지 않습니다");
+    if (/000-00-00000/.test(indexHtml + termsHtml + privacyHtml + billingHtml + biz)) err("사업자 정보 자리표시자(000-00-00000)가 남아 있습니다");
+    if (!active) {
+      const hit = (indexHtml + termsHtml + privacyHtml + billingHtml).match(/\d{3}-\d{2}-\d{5}/g) || [];
+      if (hit.length) err(`미등록 상태인데 사업자등록번호 형식이 화면 파일에 있습니다: ${hit.join(", ")}`);
+      say("사업자 정보: 미등록(무료 운영) 상태 · 사업자번호·주소 미표시");
+    } else {
+      const need = [
+        [/representative:\s*"[^"]{2,}"/, "대표자"],
+        [/bizNo:\s*"\d{3}-\d{2}-\d{5}"/, "사업자등록번호"],
+        [/address:\s*"[^"]{10,}"/, "사업장 주소"],
+        [/tel:\s*"0\d{1,2}-\d{3,4}-\d{4}"/, "전화번호"],
+        [/privacyOfficer:\s*"[^"]{2,}"/, "개인정보 보호책임자"],
+      ];
+      for (const [re, name] of need) if (!re.test(biz)) err(`BIZ_INFO가 활성 상태인데 ${name} 값이 비었거나 형식이 틀렸습니다`);
+      if (!/mailOrderNo:\s*"[^"]+"/.test(biz) && !/mailOrderExempt:\s*true/.test(biz)) err("BIZ_INFO에 통신판매업 신고번호도, 면제 표시도 없습니다");
+      say("사업자 정보: 등록 상태 · 필수 항목 확인");
+    }
+  }
+}
+
 /* 결과 ------------------------------------------------------------------- */
 for (const s of info) console.log("· " + s);
 if (warns.length) {

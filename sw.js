@@ -1,8 +1,9 @@
 /* Nexora service worker. 같은 출처 GET만 처리: 네트워크 우선, 실패 시 캐시.
    서버(Supabase)·글꼴 등 외부 요청과 POST는 건드리지 않아 회원 데이터가 캐시되지 않음. */
-const V = "nexora-v20";
+const V = "nexora-v21";
 const SHELL = ["./", "index.html", "offline.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
-  "vendor/supabase.min.js", "data/uni-depts.json", "data/deep-programs.json", "data/adm-rows.json", "data/sources.json"];
+  "vendor/supabase.min.js", "data/uni-depts.json", "data/deep-programs.json", "data/adm-rows.json", "data/sources.json",
+  "biz-info.js", "billing-terms.html"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); });   // 자동 skipWaiting 없음: 화면의 '새 버전 적용' 버튼으로 갱신
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
