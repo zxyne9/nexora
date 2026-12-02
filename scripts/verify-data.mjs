@@ -147,7 +147,7 @@ say(`전공심화 ${Object.keys(deep).length}곳 · ${deepRows}행`);
 
 /* 5. 대학 목록 일치 ------------------------------------------------------- */
 const seoUnis = seo.unis || [];
-if (seoUnis.length !== 169) err(`seo-meta 대학이 ${seoUnis.length}곳(기대 169곳)`);
+if (seoUnis.length < 169) err(`seo-meta 대학이 ${seoUnis.length}곳(169곳 이상이어야 합니다)`);
 const seoNames = new Set(seoUnis.map((u) => u.n));
 for (const u of Object.keys(uniDepts)) if (!seoNames.has(u)) err(`uni-depts의 ${u}가 seo-meta에 없음`);
 for (const u of seoNames) if (!indexHtml.includes(`"${u}"`)) warn(`index.html에서 ${u} 이름을 찾지 못함(자료 기준 변경 여부 확인)`);

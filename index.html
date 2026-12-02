@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NEXORA · 대입 입결·교과·면접·진학 분석</title>
-<meta name="description" content="Nexora(넥스로라)는 전국 대학 169곳의 설치학과 7,373개와 입결·전형·모집요강, 학과·직업 정보를 공식 출처로 연결해 보여주는 대입 진로 정보 서비스입니다. 5등급제·9등급제 성적 분석과 2028학년도 대입 일정도 한곳에서 확인할 수 있습니다.">
+<meta name="description" content="Nexora(넥스로라)는 전국 대학 172곳의 설치학과와 입결·전형·모집요강, 학과·직업 정보를 공식 출처로 연결해 보여주는 대입 진로 정보 서비스입니다. 5등급제·9등급제 성적 분석과 2028학년도 대입 일정도 한곳에서 확인할 수 있습니다.">
 <meta name="keywords" content="Nexora, 넥스로라, 대입, 입시, 진로, 학과, 대학, 입결, 70%컷, 내신, 수시, 정시, 학생부교과, 학생부종합, 미디어커뮤니케이션, 미컴, 언론, 신문방송">
 <meta name="author" content="Nexora">
 <meta name="robots" content="index,follow">
@@ -573,6 +573,9 @@ const COL2=[
 ["부산보건대학교","부산","사립"],
 ["제주한라대학교","제주","사립"]
 ];
+/* 9단계: 공식 홈페이지 접속으로 확인한 미수록 대학 3곳(2026-12-02). 설치학과·입결 자료는 아직 수집하지 않았습니다. */
+const UN9=[["경동대학교","강원","사립","https://www.kduniv.ac.kr"],["용인대학교","경기","사립","https://www.yongin.ac.kr"],["김천대학교","경북","사립","https://www.gimcheon.ac.kr"]];
+UN9.forEach(([n,rg,kd,home])=>{A("대학",n,"",`${rg} 소재 ${kd} 대학. 설치학과·입결 자료는 아직 수집 전이며, 학과·전형은 대학 공식 입학처와 대학알리미에서 확인하세요.`,"대학 공식 홈페이지(2026-12-02 접속 확인) · 대학알리미","https://www.academyinfo.go.kr",`${rg},${kd},대학,${n}`);const e=D[D.length-1];e.rg=rg;e.kd=kd;e.it="gn";e.home=home;e.udsrc="대학 공식 홈페이지(2026-12-02 접속 확인) · 대학알리미";e.udate="2026-12-02"});
 COL2.forEach(([n,rg,kd])=>{A("대학",n,"",`${rg} 소재 ${kd} 전문대학. 어디가 학과정보(2027)에서 확인한 설치학과(모집단위) ${UDL(n).length}개. 수업연한과 학사학위 전공심화과정은 대학 입학처와 대학알리미 확인.`,"대교협 어디가 학과정보(2027) · 대학알리미","https://www.academyinfo.go.kr",`${rg},${kd},전문대학,${n}`);const e=D[D.length-1];e.rg=rg;e.kd=kd;e.it="col";e.udsrc="대교협 대입정보포털 어디가 학과정보(2027학년도) · 대학알리미";e.udate="2026-12-01"});
 D.forEach(e=>{if(e.t!=="대학"||e.it)return;e.it=ITEDU.includes(e.n)?"edu":(ITSCI.includes(e.n)||ITSPC.includes(e.n)||ITIND.includes(e.n))?"sp":"gn";
  if(ITSCI.includes(e.n))e.ist="sci";if(ITSPC.includes(e.n))e.ist="spc";if(ITIND.includes(e.n))e.ist="ind"});
@@ -1279,7 +1282,7 @@ function parts(){return location.hash.slice(1).split("/").map(x=>{try{return dec
 const PAGES=new Set(["grade","act","media","a","","s","t","g","f","compare","login","account","admin","dev","notice","privacy","terms","pyramid","grp","dr","analysis","profile","sim","record","roadmap","admission","glossary","data","about","i","d","saved","feedback","grades","teacher"]);
 const notFound=()=>`<div class="empty" style="margin-top:56px"><h1 style="font-size:22px;margin:0 0 6px">페이지를 찾을 수 없습니다</h1><p class="meta" style="margin:8px 0 14px">주소가 바뀌었거나 없는 화면입니다.</p><a class="btn" href="#/">홈으로</a><a class="btn s" href="#/t/${enc("대학")}">대학 찾기</a><a class="btn s" href="#/t/${enc("학과")}">학과 탐색</a></div>`;
 const LOADV=new Set(["d","analysis","sim","roadmap","admission","pyramid","grp","dr","data","compare","record","grades"]);
-const loadingPage=()=>`<div class="empty" style="margin-top:56px" aria-busy="true"><p>자료를 불러오는 중입니다.</p><p class="meta">대학 169곳의 설치학과와 입결 자료를 받아 오고 있습니다.</p></div>`;
+const loadingPage=()=>`<div class="empty" style="margin-top:56px" aria-busy="true"><p>자료를 불러오는 중입니다.</p><p class="meta">대학 설치학과와 입결 자료를 받아 오고 있습니다.</p></div>`;
 function view(p){const v=p[1]||"";
  if(!PAGES.has(v))return notFound();
  if(!DATAOK&&LOADV.has(v))return loadingPage();
