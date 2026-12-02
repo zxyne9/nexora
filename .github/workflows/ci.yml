@@ -1,0 +1,13 @@
+name: NEXORA CI
+
+# 저장소가 바뀔 때마다 자료 무결성·브라우저 기능·SEO를 검사합니다.
+# GitHub 웹 편집기의 자동 들여쓰기 때문에 이 파일은 들여쓰기를 줄이지 않는
+# 흐름(flow) 표기로 작성했습니다. YAML 표준 표기이며 동작은 같습니다.
+on: {push: {branches: [main]}, pull_request: {}, workflow_dispatch: {}, schedule: [{cron: "10 23 * * *"}]}
+permissions: {contents: read}
+concurrency: {group: "nexora-ci-${{ github.ref }}", cancel-in-progress: true}
+jobs:
+  data: {name: "자료 무결성 · 정적 SEO", runs-on: ubuntu-latest, steps: [{uses: actions/checkout@v4}, {uses: actions/setup-node@v4, with: {node-version: 20}}, {name: "자료 검사", run: "node scripts/verify-data.mjs"}, {name: "생성 페이지가 자료와 같은지", run: "node scripts/build-seo.mjs --check"}]}
+  browser: {name: "브라우저 기능 · 접근성", runs-on: ubuntu-latest, steps: [{uses: actions/checkout@v4}, {uses: actions/setup-node@v4, with: {node-version: 20}}, {name: "Playwright 설치", run: "npm i playwright@1.49.1 --no-audit --no-fund --no-save && npx playwright install --with-deps chromium"}, {name: "브라우저 점검(로컬 서버)", run: "node tests/browser-smoke.mjs"}]}
+  monitor: {name: "운영 사이트 점검", if: "github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'", runs-on: ubuntu-latest, steps: [{uses: actions/checkout@v4}, {uses: actions/setup-node@v4, with: {node-version: 20}}, {name: "지난 상태 복원", uses: actions/cache@v4, with: {path: .nexora-state.json, key: "nexora-state-${{ github.run_id }}", restore-keys: nexora-state-}}, {name: "운영 점검", run: "node scripts/check-nexora.mjs --json check-result.json --state .nexora-state.json"}, {name: "결과 보관", uses: actions/upload-artifact@v4, with: {name: "nexora-check-${{ github.run_id }}", path: check-result.json}}, {name: "상태 파일 보관", uses: actions/cache/save@v4, if: always(), with: {path: .nexora-state.json, key: "nexora-state-${{ github.run_id }}"}}]}
+  links: {name: "대학 홈페이지·입학처 링크 점검", if: "github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'", runs-on: ubuntu-latest, continue-on-error: true, steps: [{uses: actions/checkout@v4}, {uses: actions/setup-node@v4, with: {node-version: 20}}, {name: "링크 점검", run: "node scripts/check-links.mjs --json link-result.json || true"}, {name: "결과 보관", uses: actions/upload-artifact@v4, if: always(), with: {name: "nexora-links-${{ github.run_id }}", path: link-result.json}}]}
