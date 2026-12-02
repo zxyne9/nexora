@@ -2070,6 +2070,7 @@ function initSearch(){
 document.addEventListener("click",e=>{const t=e.target;
  const _tm=t.closest(".tm");document.querySelectorAll(".tm.on").forEach(x=>{if(!_tm||x!==_tm){x.classList.remove("on");x.setAttribute("aria-expanded","false")}});
  if(_tm){const on=_tm.classList.toggle("on");_tm.setAttribute("aria-expanded",on?"true":"false");return}
+ if(t.closest(".skip-link")){e.preventDefault();const _m=document.getElementById("main");if(_m){_m.focus();if(!location.hash.startsWith("#/"))history.replaceState(null,"",location.pathname+location.search+(location.hash||"#/"))}return}
  if(t.closest("#mnavb")){MOPEN?closeMenu(true):openMenu();return}
  if(t.closest("[data-mpclose]")){closeMenu(true);return}
  const cm2=t.closest("[data-chipmore]");if(cm2){const ex=cm2.closest(".ex"),open=ex.classList.toggle("open");cm2.textContent=open?"접기":"+"+cm2.dataset.chipmore+"개 더";return}
