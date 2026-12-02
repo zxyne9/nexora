@@ -246,6 +246,13 @@ const twOk = await page.evaluate(() => {
   return { a: t.includes("과목별 현황"), s: t.includes("학생별 가중 평균"), n: t.includes("3명"), local: t.includes("이 브라우저") };
 });
 twOk.a && twOk.s && twOk.n && twOk.local ? ok("교사용 반·학생·성적·분석(CSV 가져오기)") : bad(`교사용 화면 이상 ${JSON.stringify(twOk)}`);
+const twMode = await page.evaluate(() => {
+  const chips = [...document.querySelectorAll("[data-twmode]")].map((x) => x.dataset.twmode);
+  return { chips, localOn: !!document.querySelector('[data-twmode="local"].on'), srv: document.body.innerText.includes("서버 저장") };
+});
+twMode.chips.includes("local") && twMode.localOn && twMode.srv
+  ? ok("교사용 저장 위치 선택(로컬 기본 · 서버 저장 안내)")
+  : bad(`교사용 저장 위치 선택 이상 ${JSON.stringify(twMode)}`);
 
 await go("#/t/대학", 900);
 const broken = await page.evaluate(() => [...document.querySelectorAll(".lgb img")].filter((i) => i.complete && i.naturalWidth === 0).length);

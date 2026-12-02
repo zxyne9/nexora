@@ -17,6 +17,8 @@
  *   2. A가 자기 행은 읽고 쓸 수 있는지
  *   3. A가 B의 행을 조회·생성·수정·삭제할 수 없는지 (B도 A에 대해 같은 검사)
  *   4. 검사 중에 A·B의 원래 자료가 그대로 남아 있는지
+ *   5. 교사용 서버 저장(teacher_classes·teacher_students·teacher_grades)에서
+ *      교사 A와 교사 B가 서로의 학급·학생·성적을 읽거나 고칠 수 없는지
  *
  * 안전 규칙
  *   · 계정을 만들거나 지우지 않습니다(가입·탈퇴 RPC 호출 없음).
@@ -244,6 +246,82 @@ for (const [label, u] of [["A", A], ["B", B]]) {
   add(`${label} 자료 되돌림 확인`, same, before.existed ? "원래 값 복구" : "임시 행 삭제");
 }
 
+/* ---------------------------------- 3. 교사용 서버 저장(학급·학생·성적) 격리 */
+const TAG = "__rlstest_" + Date.now().toString(36);
+const insOne = async (path, u, body) => {
+  const r = await req(path, { method: "POST", token: u.token, body, prefer: "return=representation" });
+  return { r, row: r.ok && Array.isArray(r.json) ? r.json[0] || null : null };
+};
+const blocked = (r) => denied(r) || !r.ok || rows(r) === 0;
+{
+  const c = await insOne("/rest/v1/teacher_classes", A, { teacher_id: A.id, name: TAG + "-A반" });
+  add("교사 A · 자기 학급 생성", !!c.row, `HTTP ${c.r.status}${c.row ? "" : " · " + String(c.r.text || "").slice(0, 100)}`);
+  if (!c.row) {
+    add("교사 A 학급 생성 실패로 교사 격리 검사 실행 불가", false, "teacher 테이블·RLS 정책과 계정 role(teacher/admin) 확인이 필요합니다");
+  } else {
+    const cid = c.row.id;
+    const own = await req(`/rest/v1/teacher_classes?select=id,name&id=eq.${cid}`, { token: A.token });
+    add("교사 A · 자기 학급 조회", own.ok && rows(own) === 1, `HTTP ${own.status} · ${rows(own)}행`);
+
+    const x = await req(`/rest/v1/teacher_classes?select=id,name&id=eq.${cid}`, { token: B.token });
+    add("교사 B → A 학급 조회 차단", blocked(x), `HTTP ${x.status} · ${rows(x)}행`);
+
+    const xl = await req(`/rest/v1/teacher_classes?select=id&name=eq.${encodeURIComponent(TAG + "-A반")}`, { token: B.token });
+    add("교사 B · 학급 목록에 A 학급 없음", blocked(xl), `HTTP ${xl.status} · ${rows(xl)}행`);
+
+    const xf = await insOne("/rest/v1/teacher_students", B, { class_id: cid, teacher_id: B.id, student_no: "1", name: TAG + "-침입" });
+    add("교사 B → A 학급에 학생 생성 차단", !xf.r.ok, `HTTP ${xf.r.status}`);
+
+    const xi = await insOne("/rest/v1/teacher_students", B, { class_id: cid, teacher_id: A.id, student_no: "1", name: TAG + "-사칭" });
+    add("교사 B → A 명의(teacher_id) 학생 생성 차단", !xi.r.ok, `HTTP ${xi.r.status}`);
+
+    const xc = await insOne("/rest/v1/teacher_classes", B, { teacher_id: A.id, name: TAG + "-사칭반" });
+    add("교사 B → A 명의 학급 생성 차단", !xc.r.ok, `HTTP ${xc.r.status}`);
+
+    const st = await insOne("/rest/v1/teacher_students", A, { class_id: cid, teacher_id: A.id, student_no: "1", name: TAG + "-학생" });
+    add("교사 A · 자기 학급 학생 생성", !!st.row, `HTTP ${st.r.status}`);
+
+    if (st.row) {
+      const xs = await req(`/rest/v1/teacher_students?select=id&class_id=eq.${cid}`, { token: B.token });
+      add("교사 B → A 학생 조회 차단", blocked(xs), `HTTP ${xs.status} · ${rows(xs)}행`);
+
+      const g = await insOne("/rest/v1/teacher_grades", A, { class_id: cid, student_id: st.row.id, teacher_id: A.id, subject: "공통수학1", semester: "2-1", credit: 4, grade: 2 });
+      add("교사 A · 자기 학생 성적 생성", !!g.row, `HTTP ${g.r.status}`);
+
+      if (g.row) {
+        const xg = await req(`/rest/v1/teacher_grades?select=id&student_id=eq.${st.row.id}`, { token: B.token });
+        add("교사 B → A 성적 조회 차단", blocked(xg), `HTTP ${xg.status} · ${rows(xg)}행`);
+
+        const ug = await req(`/rest/v1/teacher_grades?id=eq.${g.row.id}`, { method: "PATCH", token: B.token, body: { grade: 9 }, prefer: "return=representation" });
+        add("교사 B → A 성적 수정 차단", blocked(ug), `HTTP ${ug.status} · ${rows(ug)}행`);
+
+        const dg = await req(`/rest/v1/teacher_grades?id=eq.${g.row.id}`, { method: "DELETE", token: B.token, prefer: "return=representation" });
+        add("교사 B → A 성적 삭제 차단", blocked(dg), `HTTP ${dg.status} · ${rows(dg)}행`);
+
+        const chk = await req(`/rest/v1/teacher_grades?select=grade&id=eq.${g.row.id}`, { token: A.token });
+        const gv = chk.ok && rows(chk) === 1 ? Number(chk.json[0].grade) : null;
+        add("A 성적이 그대로(2등급) 남아 있음", gv === 2, `현재 ${gv == null ? "확인 실패" : gv + "등급"}`);
+      }
+
+      const ds = await req(`/rest/v1/teacher_students?id=eq.${st.row.id}`, { method: "DELETE", token: B.token, prefer: "return=representation" });
+      add("교사 B → A 학생 삭제 차단", blocked(ds), `HTTP ${ds.status} · ${rows(ds)}행`);
+    }
+
+    const dc = await req(`/rest/v1/teacher_classes?id=eq.${cid}`, { method: "DELETE", token: B.token, prefer: "return=representation" });
+    add("교사 B → A 학급 삭제 차단", blocked(dc), `HTTP ${dc.status} · ${rows(dc)}행`);
+
+    const still = await req(`/rest/v1/teacher_classes?select=id&id=eq.${cid}`, { token: A.token });
+    add("A 학급이 그대로 남아 있음", still.ok && rows(still) === 1, `HTTP ${still.status} · ${rows(still)}행`);
+
+    const clean = await req(`/rest/v1/teacher_classes?id=eq.${cid}`, { method: "DELETE", token: A.token, prefer: "return=representation" });
+    add("교사 A · 검사용 학급 정리", clean.ok, `HTTP ${clean.status} · ${rows(clean)}행`);
+    const leftC = await req(`/rest/v1/teacher_classes?select=id&id=eq.${cid}`, { token: A.token });
+    const leftS = await req(`/rest/v1/teacher_students?select=id&class_id=eq.${cid}`, { token: A.token });
+    const leftG = await req(`/rest/v1/teacher_grades?select=id&class_id=eq.${cid}`, { token: A.token });
+    add("검사 자료가 남지 않음(학급·학생·성적)", rows(leftC) === 0 && rows(leftS) === 0 && rows(leftG) === 0, `학급 ${rows(leftC)} · 학생 ${rows(leftS)} · 성적 ${rows(leftG)}`);
+  }
+}
+
 /* 결과 */
 const fails = results.filter((r) => !r.pass);
 const lines = results.map((r) => `${r.pass ? "PASS" : "FAIL"}\t${r.name}\t${r.detail}`);
@@ -253,6 +331,7 @@ const report = {
   mode: "two-accounts",
   total: results.length,
   failed: fails.length,
+  sections: ["anon", "two-accounts", "teacher-isolation"],
   results,
 };
 if (JSON_OUT) {

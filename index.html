@@ -24,6 +24,8 @@
 <meta name="twitter:description" content="전형별 70%컷·경쟁률부터 수능최저, 면접 방식까지. 어디가 공식 자료 기준.">
 <meta name="twitter:image" content="https://nexora-blue-eight.vercel.app/og-cover.png?v=2">
 <meta name="theme-color" content="#0e2354">
+<meta name="google-site-verification" content="xAG_Y2364TxoyR_XFgqvcp9zTZ5b_Nl07eL5n_SeZ4o">
+<meta name="naver-site-verification" content="38adbbde680a30724ee60571d885cdea25185bda">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nexora-blue-eight.vercel.app/#org","name":"Nexora","alternateName":["넥스로라","NEXORA"],"url":"https://nexora-blue-eight.vercel.app/","logo":"https://nexora-blue-eight.vercel.app/icons/icon-512.png","email":"kimjy4068@gmail.com","description":"학과·대학·직업·입시 정보를 공식 출처로 연결하는 대입 진로 정보 서비스","areaServed":{"@type":"Country","name":"대한민국"},"inLanguage":"ko"},{"@type":"WebSite","@id":"https://nexora-blue-eight.vercel.app/#website","name":"Nexora","alternateName":["넥스로라","NEXORA"],"url":"https://nexora-blue-eight.vercel.app/","publisher":{"@id":"https://nexora-blue-eight.vercel.app/#org"},"description":"학과·대학·직업·입시 정보를 공식 출처로 연결하는 대입 진로 정보 서비스","inLanguage":"ko","potentialAction":{"@type":"SearchAction","target":"https://nexora-blue-eight.vercel.app/#/s/{search_term_string}/","query-input":"required name=search_term_string"}}]}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -1666,23 +1668,58 @@ function gradesPage(){
 }
 /* ===== 내신 관리(교사용) : 이 브라우저 안에서만 동작 ===== */
 let TWD=null,TWC="",TWS="",TWTAB="students";
-const twGet=()=>{if(TWD)return TWD;const o=ls.get("tw",null);TWD=o&&Array.isArray(o.cls)?o:{cls:[]};return TWD};
-const twSave=()=>{ls.set("tw",TWD)};
+const twGet=()=>{if(TWMODE==="server")return TWSV||{cls:[]};if(TWD)return TWD;const o=ls.get("tw",null);TWD=o&&Array.isArray(o.cls)?o:{cls:[]};return TWD};
+const twSave=()=>{if(TWMODE!=="server")ls.set("tw",TWD)};
 const twCls=()=>twGet().cls.find(c=>c.id===TWC)||twGet().cls[0]||null;
 const twNid=()=>"t"+Math.random().toString(36).slice(2,9);
+/* 서버 저장 모드(교사 계정) : teacher_classes/teacher_students/teacher_grades, RLS로 본인 행만 */
+let TWMODE="local",TWSV=null,TWLOAD=false,TWERR="",TWBUSY=false;
+const twCanServer=()=>!!(sbOn()&&SESS&&ME&&(ME.role==="teacher"||ME.role==="admin"));
+const twUid=()=>SESS&&SESS.user?SESS.user.id:"";
+const twIns=(tbl,rows)=>SBC.from(tbl).insert(rows).select();
+async function twLoadServer(force){
+ if(!(sbOn()&&SESS)||TWLOAD)return;
+ if(TWSV&&!force)return;
+ TWLOAD=true;TWERR="";
+ try{
+  const r=await Promise.all([
+   SBC.from("teacher_classes").select("id,name,created_at").order("created_at"),
+   SBC.from("teacher_students").select("id,class_id,student_no,name"),
+   SBC.from("teacher_grades").select("id,class_id,student_id,subject,semester,credit,grade")]);
+  const er=r[0].error||r[1].error||r[2].error;if(er)throw er;
+  const cls=(r[0].data||[]).map(x=>({id:x.id,name:x.name,stu:[],sc:[]})),idx={};
+  cls.forEach(x=>{idx[x.id]=x});
+  (r[1].data||[]).forEach(x=>{const p=idx[x.class_id];if(p)p.stu.push({id:x.id,no:x.student_no||"",name:x.name})});
+  (r[2].data||[]).forEach(x=>{const p=idx[x.class_id];if(p)p.sc.push({id:x.id,sid:x.student_id,subj:x.subject,sem:x.semester,unit:+x.credit,grade:+x.grade})});
+  TWSV={cls};
+  if(!TWC||!idx[TWC])TWC=cls[0]?cls[0].id:"";
+ }catch(e){TWERR=(e&&(e.message||e.details))||String(e);TWSV={cls:[]}}
+ finally{TWLOAD=false}
+}
+async function twSrv(fn,msg){
+ if(!(sbOn()&&SESS)){TWMODE="local";KEEP=true;route();return false}
+ if(TWBUSY)return false;
+ TWBUSY=true;TWERR="";
+ try{await fn();await twLoadServer(true);if(msg)toast(msg);return true}
+ catch(e){TWERR=(e&&(e.message||e.details))||String(e);toast("서버 저장 실패: "+TWERR);return false}
+ finally{TWBUSY=false;KEEP=true;route()}
+}
 const twAvg=(sc,st,mx)=>{const a=sc.filter(x=>x.sid===st.id&&+x.grade>=1&&+x.grade<=mx);const w=a.reduce((s,x)=>s+(+x.unit||0),0);return w?a.reduce((s,x)=>s+(+x.unit||0)*(+x.grade),0)/w:null};
 const twParseStu=(txt,cls)=>{const er=[];String(txt||"").split(/\r?\n/).forEach((l,i)=>{l=l.trim();if(!l||/^번호/.test(l))return;const c=l.split(/,|\t/).map(x=>x.trim());const no=c[0],name=c[1];if(!name){er.push(`${i+1}행: 이름 없음`);return}if(cls.stu.some(s=>s.name===name)){er.push(`${i+1}행: ${name} 이미 있음`);return}cls.stu.push({id:twNid(),no:no||String(cls.stu.length+1),name})});return er};
 const twParseSc=(txt,cls)=>{const er=[];String(txt||"").split(/\r?\n/).forEach((l,i)=>{l=l.trim();if(!l||/^번호/.test(l))return;const c=l.split(/,|\t/).map(x=>x.trim());if(c.length<5){er.push(`${i+1}행: 값 ${c.length}개`);return}const [,name,subj,sem,unit,grade]=c;const st=cls.stu.find(s=>s.name===name);if(!st){er.push(`${i+1}행: 학생 ${name||"?"} 없음`);return}const u=parseFloat(unit),g=parseFloat(grade);if(!isFinite(u)||!isFinite(g)){er.push(`${i+1}행: 이수단위·등급 확인`);return}cls.sc.push({sid:st.id,subj:subj||"기타",sem:sem||"1-1",unit:u,grade:g})});return er};
 function teacherPage(){
+ const srv=TWMODE==="server";
  const T=twGet();
- if(!T.cls.length){T.cls.push({id:twNid(),name:"1학년 1반",stu:[],sc:[]});twSave()}
- if(!twCls())TWC=T.cls[0].id;
+ if(!srv&&!T.cls.length){T.cls.push({id:twNid(),name:"1학년 1반",stu:[],sc:[]});twSave()}
+ if(!twCls())TWC=(T.cls[0]||{}).id||"";
  const c=twCls(),mx=GS_MX();
  const tabs=`<div class="tabs">${[["students","학생"],["scores","성적"],["analysis","분석"],["io","가져오기·내보내기"]].map(([k,l])=>`<button class="chip ${TWTAB===k?"on":""}" data-twt="${k}">${l}</button>`).join("")}</div>`;
- let h=`<h1 style="margin-top:36px">교사용 내신 관리 <i>이 브라우저 안에서만</i></h1>
- <div class="warn"><b>서버에 저장하지 않습니다.</b> 학생 이름·성적은 이 브라우저(localStorage)에만 남고 외부로 전송되지 않습니다. 공용 PC에서는 쓰지 말고, 학급 단위 서버 저장·교사 인증·학급별 접근 권한(RLS)은 준비되면 별도로 켭니다.</div>
+ const modeRow=`<div class="kwrow" style="margin-top:6px"><span>저장 위치</span><button class="chip ${srv?"":"on"}" data-twmode="local">이 브라우저(로컬)</button>${twCanServer()?`<button class="chip ${srv?"on":""}" data-twmode="server">서버 저장(교사 계정)</button>`:`<a class="chip" href="#/login">서버 저장 · 교사 로그인 필요</a>`}${TWBUSY?` <span class="meta">저장 중…</span>`:""}</div>${srv?`<p class="meta">${ME&&ME.role==="teacher"?"교사 계정":"최고 관리자 계정"} · 내 계정의 학급만 저장·조회됩니다. 다른 교사의 학급은 보이지 않습니다(RLS).</p>`:""}${TWERR?`<div class="warn">서버 오류: ${esc(TWERR)}</div>`:""}`;
+ const warnBox=srv?`<div class="warn"><b>서버 저장 모드입니다.</b> 입력한 학급·학생 이름·성적이 Supabase 서버에 저장되고, 교사 본인 계정만 읽고 쓸 수 있습니다(행 수준 보안). 학생 개인정보이므로 학교 규정과 보호자 동의 범위를 확인하고, 필요 없어진 자료는 학급 삭제로 바로 지우세요.</div>`:`<div class="warn"><b>서버에 저장하지 않습니다.</b> 학생 이름·성적은 이 브라우저(localStorage)에만 남고 외부로 전송되지 않습니다. 공용 PC에서는 쓰지 말고, 학급을 서버에 저장하려면 위에서 '서버 저장'을 고르세요.</div>`;
+ let h=`<h1 style="margin-top:36px">교사용 내신 관리 <i>${srv?"서버 저장 모드":"이 브라우저 안에서만"}</i></h1>${modeRow}
+ ${warnBox}
  <div class="kwrow" style="margin-top:6px"><span>학급</span>${T.cls.map(x=>`<button class="chip ${x.id===c.id?"on":""}" data-twc="${x.id}">${esc(x.name)} (${x.stu.length})</button>`).join("")}<button class="chip" data-twcadd>+ 학급</button>${c?`<button class="chip" data-twcrename>이름 변경</button><button class="chip" data-twcdel>학급 삭제</button>`:""}</div>${tabs}`;
- if(!c)return h+`<div class="empty">학급을 먼저 만들어 주세요.</div>`;
+ if(!c)return h+(srv?(TWLOAD?`<div class="notice">서버에서 학급을 불러오는 중입니다…</div>`:`<div class="empty">서버에 저장된 학급이 없습니다. '+ 학급'을 눌러 새로 만드세요.</div>`):`<div class="empty">학급을 먼저 만들어 주세요.</div>`);
  if(TWTAB==="students"){
   h+=`<h2>학생 <i>${esc(c.name)}</i></h2><div class="fg"><label class="fl"><span>번호</span><input id="tw_no" inputmode="numeric" placeholder="예: 12"></label><label class="fl"><span>이름</span><input id="tw_name" placeholder="이름"></label></div><div><button class="btn" data-twsadd>학생 추가</button></div>`;
   h+=c.stu.length?`<div class="cmpw" style="margin-top:14px"><table class="cmp"><thead><tr><th>번호</th><th>이름</th><th>과목 수</th><th>가중 평균</th><th>성적표</th><th>삭제</th></tr></thead><tbody>${c.stu.slice().sort((a,b)=>(+a.no||0)-(+b.no||0)).map(s=>`<tr><td data-l="번호">${esc(s.no)}</td><td data-l="이름">${esc(s.name)}</td><td data-l="과목 수">${c.sc.filter(x=>x.sid===s.id).length}</td><td data-l="가중 평균">${f2(twAvg(c.sc,s,mx))}</td><td><button class="btn s" data-twcard="${s.id}">보기</button></td><td><button class="btn s" data-twsdel="${s.id}">삭제</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="notice" style="margin-top:12px">학생을 추가하거나 '가져오기'에서 CSV를 붙여넣으세요.</div>`;
@@ -1691,7 +1728,7 @@ function teacherPage(){
    <p class="meta">이수단위 가중 평균 ${f2(twAvg(c.sc,st,mx))} · ${esc(prof().sc||"9")}등급제 기준</p>
    ${sc.length?`<div class="tw"><table><thead><tr><th>학기</th><th>과목</th><th>이수단위</th><th>등급</th></tr></thead><tbody>${sc.map(x=>`<tr><td>${esc(x.sem)}</td><td>${esc(x.subj)}</td><td>${x.unit}</td><td>${x.grade}</td></tr>`).join("")}</tbody></table></div>`:`<div class="notice">성적 없음</div>`}
    <div style="margin-top:12px"><button class="btn s" data-print>인쇄 · PDF 저장</button></div>
-   <p class="meta">이 성적표는 이 브라우저에 입력된 값만 보여줍니다. 학교 공식 성적과 대조해 확인하세요.</p></div>`}}
+   <p class="meta">이 성적표는 ${srv?"서버에 저장된":"이 브라우저에 입력된"} 값만 보여줍니다. 학교 공식 성적과 대조해 확인하세요.</p></div>`}}
  }
  else if(TWTAB==="scores"){
   h+=`<h2>성적 입력 <i>${esc(c.name)}</i></h2>`;
@@ -1701,7 +1738,7 @@ function teacherPage(){
    <label class="fl"><span>학기</span><select id="tw_sem">${["1-1","1-2","2-1","2-2","3-1"].map(k=>`<option>${k}</option>`).join("")}</select></label>
    <label class="fl"><span>이수단위</span><input id="tw_unit" type="number" min="1" max="10" step="1" inputmode="numeric"></label>
    <label class="fl"><span>등급</span><input id="tw_grade" type="number" min="1" max="${mx}" step="1" inputmode="numeric"></label></div><div><button class="btn" data-twscadd>성적 추가</button></div>`;
-   const sc=c.sc;h+=sc.length?`<div class="cmpw" style="margin-top:14px"><table class="cmp"><thead><tr><th>학생</th><th>과목</th><th>학기</th><th>이수단위</th><th>등급</th><th>삭제</th></tr></thead><tbody>${sc.slice(0,200).map((x,i)=>{const st=c.stu.find(s=>s.id===x.sid);return `<tr><td data-l="학생">${esc(st?st.no+" "+st.name:"?")}</td><td data-l="과목">${esc(x.subj)}</td><td data-l="학기">${esc(x.sem)}</td><td data-l="이수단위">${x.unit}</td><td data-l="등급">${x.grade}</td><td><button class="btn s" data-twscdel="${i}">삭제</button></td></tr>`}).join("")}</tbody></table></div>${sc.length>200?`<p class="meta">200건까지만 표시합니다.</p>`:""}`:"";
+   const sc=c.sc;h+=sc.length?`<div class="cmpw" style="margin-top:14px"><table class="cmp"><thead><tr><th>학생</th><th>과목</th><th>학기</th><th>이수단위</th><th>등급</th><th>삭제</th></tr></thead><tbody>${sc.slice(0,200).map((x,i)=>{const st=c.stu.find(s=>s.id===x.sid);return `<tr><td data-l="학생">${esc(st?st.no+" "+st.name:"?")}</td><td data-l="과목">${esc(x.subj)}</td><td data-l="학기">${esc(x.sem)}</td><td data-l="이수단위">${x.unit}</td><td data-l="등급">${x.grade}</td><td><button class="btn s" data-twscdel="${x.id||("i"+i)}">삭제</button></td></tr>`}).join("")}</tbody></table></div>${sc.length>200?`<p class="meta">200건까지만 표시합니다.</p>`:""}`:"";
   }
  }
  else if(TWTAB==="analysis"){
@@ -1710,7 +1747,7 @@ function teacherPage(){
   if(!subj.length)h+=`<div class="notice">성적을 입력하면 과목별 평균·분포가 나옵니다.</div>`;
   else h+=`<div class="cmpw"><table class="cmp"><thead><tr><th>과목</th><th>학생</th><th>가중 평균</th>${Array.from({length:mx},(_,i)=>`<th>${i+1}등급</th>`).join("")}</tr></thead><tbody>${subj.map(sb=>{const a=c.sc.filter(x=>x.subj===sb&&+x.grade>=1&&+x.grade<=mx);const cnt=i=>a.filter(x=>+x.grade===i).length;return `<tr><td data-l="과목">${esc(sb)}</td><td data-l="학생">${a.length}명</td><td data-l="가중 평균">${f2((()=>{const w=a.reduce((s,x)=>s+(+x.unit||0),0);return w?a.reduce((s,x)=>s+(+x.unit||0)*(+x.grade),0)/w:null})())}</td>${Array.from({length:mx},(_,i)=>`<td data-l="${i+1}등급">${cnt(i+1)||""}</td>`).join("")}</tr>`}).join("")}</tbody></table></div>`;
   h+=`<h2>학생별 가중 평균</h2>${c.stu.length?`<div class="cmpw"><table class="cmp"><thead><tr><th>번호</th><th>이름</th><th>과목 수</th><th>가중 평균</th><th>석차(참고)</th></tr></thead><tbody>${(()=>{const l=c.stu.map(s=>({s,a:twAvg(c.sc,s,mx)})).filter(x=>x.a!=null).sort((x,y)=>x.a-y.a);return l.map((x,i)=>`<tr><td data-l="번호">${esc(x.s.no)}</td><td data-l="이름">${esc(x.s.name)}</td><td data-l="과목 수">${c.sc.filter(y=>y.sid===x.s.id).length}</td><td data-l="가중 평균">${f2(x.a)}</td><td data-l="석차">${i+1}/${l.length}</td></tr>`).join("")})()}</tbody></table></div>`:`<div class="notice">학생 없음</div>`}`;
-  h+=`<p class="meta">석차는 이 브라우저에 입력된 반 안에서만 계산한 참고값입니다. 석차등급(1~${mx}등급)은 학교 규정과 동석차 처리 방식에 따라 달라집니다.</p>`;
+  h+=`<p class="meta">석차는 ${srv?"서버에 저장된":"이 브라우저에 입력된"} 반 안에서만 계산한 참고값입니다. 석차등급(1~${mx}등급)은 학교 규정과 동석차 처리 방식에 따라 달라집니다.</p>`;
   h+=`<div style="margin-top:10px"><button class="btn s" data-print>이 화면 인쇄 · PDF 저장</button></div>`;
  }
  else{
@@ -1720,7 +1757,7 @@ function teacherPage(){
   <h2>내보내기</h2><div><button class="btn s" data-twes>학생 CSV</button> <button class="btn s" data-twec>성적 CSV</button> <button class="btn s" data-print>인쇄 · PDF</button></div>
   <p class="meta">내려받은 파일은 이 기기에 저장됩니다. 학생 개인정보가 들어 있으니 공유·전송에 주의하세요.</p>`;
  }
- h+=`<p class="note">교사용 화면은 로컬 모드입니다. 실제 학급 운영에 쓰려면 교사 인증과 학급별 접근 권한(서버 RLS)이 먼저 필요하며, 그 부분은 승인 후 별도로 준비합니다.</p>`;
+ h+=`<p class="note">${srv?"서버 저장 모드입니다. 교사 본인 계정의 학급·학생·성적만 서버에 저장되고, 다른 계정은 접근할 수 없습니다(RLS).":"로컬 모드입니다. 입력한 자료는 이 브라우저에만 남습니다."} 학생 개인정보는 학교 규정과 보호자 동의 범위 안에서 다루세요.</p>`;
  return h;
 }
 let RECMEM={se:"",club:"",career:"",inq:""},RA=false;
@@ -2009,7 +2046,7 @@ async function initSB(){if(!sbOn())return;
   const r=await SBC.auth.getSession();SESS=r.data.session;
   SBC.auth.onAuthStateChange(async(ev,s)=>{SESS=s;
    if(ev==="PASSWORD_RECOVERY"){RECOV=true;location.hash="#/account"}
-   if(ev==="SIGNED_OUT"){ME=null;MEE=false;PULLED="";DEV.loaded=false}
+   if(ev==="SIGNED_OUT"){ME=null;MEE=false;PULLED="";DEV.loaded=false;TWSV=null;if(TWMODE==="server"){TWMODE="local";TWC="";TWS=""}}
    if(s){await loadMe();await pullSaved()}refreshAuth();KEEP=true;route()});
   if(SESS){await loadMe();await pullSaved()}
   await loadRemote();injectSch();refreshAuth();route()}catch(e){AMSG="서버 연결 실패: "+e.message;route()}}
@@ -2284,23 +2321,50 @@ document.addEventListener("click",e=>{const t=e.target;
  if(t.closest("[data-gsclear]")){if(confirm("이 기기에 입력한 과목 성적을 모두 지웁니다. 계속할까요?")){GSC={rows:[]};gsSet();KEEP=true;route();toast("지웠습니다")}return}
  const twt=t.closest("[data-twt]");
  if(twt){TWTAB=twt.dataset.twt;TWS="";KEEP=true;route();return}
+ const twm=t.closest("[data-twmode]");
+ if(twm){const m=twm.dataset.twmode;
+  if(m==="server"){if(!twCanServer()){alert("교사 계정(교사 승인)으로 로그인해야 서버 저장을 쓸 수 있습니다.");return}TWMODE="server";TWSV=null;TWC="";TWS="";TWERR="";twLoadServer(true).then(()=>{KEEP=true;route()});KEEP=true;route();return}
+  TWMODE="local";TWSV=null;TWC="";TWS="";TWERR="";KEEP=true;route();return}
  const twc=t.closest("[data-twc]");
  if(twc){TWC=twc.dataset.twc;TWS="";KEEP=true;route();return}
- if(t.closest("[data-twcadd]")){const n=prompt("학급 이름","새 학급");if(n&&n.trim()){const T=twGet();const id=twNid();T.cls.push({id,name:n.trim(),stu:[],sc:[]});TWC=id;twSave();KEEP=true;route()}return}
- if(t.closest("[data-twcrename]")){const c=twCls();if(!c)return;const n=prompt("학급 이름",c.name);if(n&&n.trim()){c.name=n.trim();twSave();KEEP=true;route()}return}
- if(t.closest("[data-twcdel]")){const c=twCls();if(!c)return;if(confirm("'"+c.name+"' 학급과 학생·성적을 이 브라우저에서 지웁니다.")){const T=twGet();T.cls=T.cls.filter(x=>x.id!==c.id);TWC="";TWS="";twSave();KEEP=true;route()}return}
- if(t.closest("[data-twsadd]")){const c=twCls();if(!c)return;const no=gv("tw_no")||String(c.stu.length+1),name=gv("tw_name");if(!name){alert("이름을 넣어 주세요");return}if(c.stu.some(x=>x.name===name)){alert("같은 이름이 이미 있습니다");return}c.stu.push({id:twNid(),no,name});twSave();KEEP=true;route();return}
+ if(t.closest("[data-twcadd]")){const n=prompt("학급 이름","새 학급");if(!n||!n.trim())return;
+  if(TWMODE==="server"){const nm=n.trim(),uid=twUid();twSrv(async()=>{const r=await twIns("teacher_classes",[{teacher_id:uid,name:nm}]);if(r.error)throw r.error;if(r.data&&r.data[0])TWC=r.data[0].id},"학급을 서버에 만들었습니다");return}
+  const T=twGet();const id=twNid();T.cls.push({id,name:n.trim(),stu:[],sc:[]});TWC=id;twSave();KEEP=true;route();return}
+ if(t.closest("[data-twcrename]")){const c=twCls();if(!c)return;const n=prompt("학급 이름",c.name);if(!n||!n.trim())return;
+  if(TWMODE==="server"){const nm=n.trim(),cid=c.id;twSrv(async()=>{const r=await SBC.from("teacher_classes").update({name:nm,updated_at:new Date().toISOString()}).eq("id",cid);if(r.error)throw r.error},"학급 이름을 바꿨습니다");return}
+  c.name=n.trim();twSave();KEEP=true;route();return}
+ if(t.closest("[data-twcdel]")){const c=twCls();if(!c)return;const srv=TWMODE==="server";if(!confirm("'"+c.name+"' 학급과 학생·성적을 "+(srv?"서버에서":"이 브라우저에서")+" 지웁니다."))return;
+  if(srv){const cid=c.id;TWC="";TWS="";twSrv(async()=>{const r=await SBC.from("teacher_classes").delete().eq("id",cid);if(r.error)throw r.error},"학급을 삭제했습니다");return}
+  const T=twGet();T.cls=T.cls.filter(x=>x.id!==c.id);TWC="";TWS="";twSave();KEEP=true;route();return}
+ if(t.closest("[data-twsadd]")){const c=twCls();if(!c)return;const no=gv("tw_no")||String(c.stu.length+1),name=gv("tw_name");if(!name){alert("이름을 넣어 주세요");return}if(c.stu.some(x=>x.name===name)){alert("같은 이름이 이미 있습니다");return}
+  if(TWMODE==="server"){const cid=c.id,uid=twUid();twSrv(async()=>{const r=await twIns("teacher_students",[{class_id:cid,teacher_id:uid,student_no:String(no),name}]);if(r.error)throw r.error},name+" 학생을 서버에 추가했습니다");return}
+  c.stu.push({id:twNid(),no,name});twSave();KEEP=true;route();return}
  const twsdel=t.closest("[data-twsdel]");
- if(twsdel){const c=twCls();if(!c)return;const id=twsdel.dataset.twsdel;const st=c.stu.find(x=>x.id===id);if(st&&confirm(st.name+" 학생과 성적을 지웁니다.")){c.stu=c.stu.filter(x=>x.id!==id);c.sc=c.sc.filter(x=>x.sid!==id);if(TWS===id)TWS="";twSave();KEEP=true;route()}return}
+ if(twsdel){const c=twCls();if(!c)return;const id=twsdel.dataset.twsdel;const st=c.stu.find(x=>x.id===id);if(!st||!confirm(st.name+" 학생과 성적을 지웁니다."))return;
+  if(TWMODE==="server"){if(TWS===id)TWS="";twSrv(async()=>{const r=await SBC.from("teacher_students").delete().eq("id",id);if(r.error)throw r.error},st.name+" 학생을 삭제했습니다");return}
+  c.stu=c.stu.filter(x=>x.id!==id);c.sc=c.sc.filter(x=>x.sid!==id);if(TWS===id)TWS="";twSave();KEEP=true;route();return}
  const twcard=t.closest("[data-twcard]");
  if(twcard){TWS=twcard.dataset.twcard;KEEP=true;route();return}
  if(t.closest("[data-twscadd]")){const c=twCls();if(!c)return;const sid=gv("tw_stu"),subj=gv("tw_subj"),sem=gv("tw_sem"),unit=parseFloat(gv("tw_unit")),grade=parseFloat(gv("tw_grade")),mx=GS_MX();
   if(!subj){alert("과목명을 넣어 주세요");return}if(!isFinite(unit)||unit<1){alert("이수단위를 확인해 주세요");return}if(!isFinite(grade)||grade<1||grade>mx){alert("등급을 1~"+mx+" 사이로 넣어 주세요");return}
+  if(TWMODE==="server"){const cid=c.id,uid=twUid();twSrv(async()=>{const r=await twIns("teacher_grades",[{class_id:cid,student_id:sid,teacher_id:uid,subject:subj,semester:sem,credit:unit,grade}]);if(r.error)throw r.error},"성적을 서버에 추가했습니다");return}
   c.sc.push({sid,subj,sem,unit,grade});twSave();KEEP=true;route();return}
  const twsd=t.closest("[data-twscdel]");
- if(twsd){const c=twCls();if(!c)return;c.sc.splice(+twsd.dataset.twscdel,1);twSave();KEEP=true;route();return}
- if(t.closest("[data-twistu]")){const c=twCls();if(!c)return;const er=twParseStu(gv("tw_stu_csv"),c);twSave();KEEP=true;route();toast(c.stu.length+"명");if(er.length)alert("넣지 못한 줄:\n"+er.slice(0,6).join("\n"));return}
- if(t.closest("[data-twisc]")){const c=twCls();if(!c)return;const er=twParseSc(gv("tw_sc_csv"),c);twSave();KEEP=true;route();toast(c.sc.length+"건");if(er.length)alert("넣지 못한 줄:\n"+er.slice(0,6).join("\n"));return}
+ if(twsd){const c=twCls();if(!c)return;const k=String(twsd.dataset.twscdel);
+  if(TWMODE==="server"){const row=c.sc.find(x=>x.id===k);if(!row)return;twSrv(async()=>{const r=await SBC.from("teacher_grades").delete().eq("id",row.id);if(r.error)throw r.error},"성적을 삭제했습니다");return}
+  c.sc.splice(+k.replace(/^i/,""),1);twSave();KEEP=true;route();return}
+ if(t.closest("[data-twistu]")){const c=twCls();if(!c)return;
+  if(TWMODE==="server"){const tmp={stu:[]};const er=twParseStu(gv("tw_stu_csv"),tmp);const uid=twUid();
+   const rows=tmp.stu.filter(x=>!c.stu.some(y=>y.name===x.name)).map(x=>({class_id:c.id,teacher_id:uid,student_no:String(x.no||""),name:x.name}));
+   if(rows.length)twSrv(async()=>{const r=await SBC.from("teacher_students").upsert(rows,{onConflict:"class_id,name",ignoreDuplicates:true});if(r.error)throw r.error},rows.length+"명을 서버에 추가했습니다");else toast("새로 넣을 학생이 없습니다");
+   if(er.length)alert("넣지 못한 줄:\n"+er.slice(0,6).join("\n"));return}
+  const er=twParseStu(gv("tw_stu_csv"),c);twSave();KEEP=true;route();toast(c.stu.length+"명");if(er.length)alert("넣지 못한 줄:\n"+er.slice(0,6).join("\n"));return}
+ if(t.closest("[data-twisc]")){const c=twCls();if(!c)return;
+  if(TWMODE==="server"){const tmp={stu:c.stu.slice(),sc:[]};const er=twParseSc(gv("tw_sc_csv"),tmp);const uid=twUid();
+   const rows=tmp.sc.map(x=>({class_id:c.id,student_id:x.sid,teacher_id:uid,subject:x.subj,semester:x.sem,credit:x.unit,grade:x.grade}));
+   if(rows.length)twSrv(async()=>{const r=await twIns("teacher_grades",rows);if(r.error)throw r.error},rows.length+"건을 서버에 저장했습니다");else toast("새로 넣을 성적이 없습니다");
+   if(er.length)alert("넣지 못한 줄:\n"+er.slice(0,6).join("\n"));return}
+  const er=twParseSc(gv("tw_sc_csv"),c);twSave();KEEP=true;route();toast(c.sc.length+"건");if(er.length)alert("넣지 못한 줄:\n"+er.slice(0,6).join("\n"));return}
  if(t.closest("[data-twes]")){const c=twCls();if(!c)return;dl("class-"+c.name+"-students.csv","번호,이름\n"+c.stu.map(x=>x.no+","+x.name).join("\n"));toast("학생 CSV를 내려받았습니다");return}
  if(t.closest("[data-twec]")){const c=twCls();if(!c)return;dl("class-"+c.name+"-scores.csv","번호,이름,과목,학기,이수단위,등급\n"+c.sc.map(x=>{const st=c.stu.find(y=>y.id===x.sid);return [st?st.no:"",st?st.name:"",x.subj,x.sem,x.unit,x.grade].join(",")}).join("\n"));toast("성적 CSV를 내려받았습니다");return}
  const at=t.closest("[data-at]");if(at){AT=at.dataset.at;AMSG="";KEEP=true;route();return}
