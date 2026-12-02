@@ -208,10 +208,15 @@ sugg.some((x) => x.includes("최근")) && sugg.some((x) => x.includes("인기"))
   ? ok("검색창 아래 최근·인기 검색어")
   : bad("검색창 아래 최근·인기 검색어 없음");
 const sTop = async (q) => page.evaluate((q) => (typeof search === "function" ? search(q).slice(0, 2).map((x) => x.e.n) : []), q);
-for (const [q, want] of [["ㄱㄹㄷ", "고려대학교"], ["ㅅㄱㄷ", "서경대학교"], ["ㄱㄱㄷ", "건국대학교"], ["고대", "고려대학교"], ["시립대", "서울시립대학교"], ["연대", "연세대학교"], ["yonsei", "연세대학교"], ["고려대하교", "고려대학교"]]) {
+for (const [q, want] of [["ㄱㄹㄷ", "고려대학교"], ["ㄱㄱㄷ", "건국대학교"], ["고대", "고려대학교"], ["시립대", "서울시립대학교"], ["연대", "연세대학교"], ["yonsei", "연세대학교"], ["고려대하교", "고려대학교"]]) {
   const r = await sTop(q);
   r[0] === want ? ok(`검색 "${q}" → ${want}`) : bad(`검색 "${q}" 첫 결과가 ${r[0] || "없음"}(기대 ${want})`);
 }
+/* 초성이 같은 대학(서경대·서강대)이 둘 다 결과에 있어야 합니다. */
+const sg = await page.evaluate(() => (typeof search === "function" ? search("ㅅㄱㄷ").map((x) => x.e.n) : []));
+["서경대학교", "서강대학교"].every((n) => sg.includes(n))
+  ? ok(`초성 "ㅅㄱㄷ" → 서경대·서강대 모두 노출(${sg.slice(0, 3).join(", ")})`)
+  : bad(`초성 "ㅅㄱㄷ" 결과 누락: ${sg.slice(0, 6).join(", ") || "없음"}`);
 const weird = await page.evaluate(() => [search("!!!"), search("ㅁㅁㅁㅁ"), search(" ")].map((x) => x.length));
 weird.every((n) => n === 0) ? ok("특수문자·없는 초성 검색 안전") : bad(`특수문자 검색 결과 ${weird.join(",")}`);
 
