@@ -2043,7 +2043,8 @@ const SYNCG={grades:["prof","mg","tg"],favorites:["pf","sv","cp","rm","rv"]};
    보내지 않는 것: IP(서버가 자동 수집하지 않도록 별도 컬럼 없음), 이메일, 이름, 성적, 검색어. */
 const ERRK="nexora_errdiag";
 const errRoute=()=>{let h=(location.hash||"#/").split("?")[0];
- h=h.replace(/^#\/s\/[^/]*/,"#/s/[검색어]").replace(/^#\/d\/[^/]*/,"#/d/[대학]").replace(/^#\/f\/[^/]*/,"#/f/[분야]");
+ h=h.replace(/%[0-9A-F]{2}/gi,"·");  /* URL 인코딩된 값(한글 검색어·학과명)은 남기지 않습니다. */
+ h=h.replace(/^#\/([A-Za-z]+)\/.*$/,(m,p)=>"#/"+p+"/[값]");
  return h.replace(/\d/g,"#").slice(0,80)};
 const errUA=()=>{const u=navigator.userAgent;return /Android/i.test(u)?"android":/iPhone|iPad/i.test(u)?"ios":/Windows/i.test(u)?"windows":/Mac/i.test(u)?"mac":"other"};
 const errClean=m=>String(m||"").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,"[메일]").replace(/01[016789]-?\d{3,4}-?\d{4}/g,"[전화]").replace(/\d{6}-?[1-4]\d{6}/g,"[번호]").replace(/\s+/g," ").slice(0,300);
