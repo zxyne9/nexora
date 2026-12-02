@@ -1383,7 +1383,7 @@ function susiPage(u0){
  ${list.length?list.map(susiCard).join(""):""}
  <h2>카드 담기</h2>
  <div class="box" style="padding:14px"><div class="fg">
- <label class="fl"><span>대학</span><input id="susi_u" list="susi_ul" value="${esc(SUSI_DRAFT.u||pre)}" placeholder="예: 경희대학교" autocomplete="off"></label>
+ <label class="fl"><span>대학</span><input id="susi_u" list="susi_ul" value="${esc(pre||SUSI_DRAFT.u)}" placeholder="예: 경희대학교" autocomplete="off"></label>
  <label class="fl"><span>모집단위(학과)</span><input id="susi_d" list="susi_dl" value="${esc(SUSI_DRAFT.d||"")}" placeholder="예: 경영학부" autocomplete="off"></label>
  <label class="fl"><span>전형</span><select id="susi_t">${["교과","종합","논술","실기"].map(t=>`<option ${SUSI_DRAFT.t===t?"selected":""}>${t}</option>`).join("")}</select></label>
  <label class="fl"><span>전형 이름(선택)</span><input id="susi_n" value="${esc(SUSI_DRAFT.n||"")}" placeholder="예: 지역균형전형"></label></div>
