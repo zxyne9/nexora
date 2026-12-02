@@ -199,6 +199,60 @@ mob.scrollX <= 2 ? ok("모바일 가로 넘침 없음") : bad(`모바일 가로 
 mob.tabbar !== "none" ? ok("모바일 하단 메뉴 표시") : warn("모바일 하단 메뉴가 숨겨져 있음");
 await mctx.close();
 
+/* 7-2. 검색(초성·줄임말·영문·오타) · 내신 분석 · 교사용 ------------------ */
+await go("#/");
+const ph = await page.evaluate(() => (document.querySelector("#sq") || {}).placeholder || "");
+/초성/.test(ph) && /줄임말/.test(ph) ? ok(`검색창 안내 문구 "${ph}"`) : bad(`검색창 안내 문구가 "${ph}"`);
+const sugg = await page.evaluate(() => [...document.querySelectorAll(".kwrow.sbx")].map((x) => x.textContent.slice(0, 6)));
+sugg.some((x) => x.includes("최근")) && sugg.some((x) => x.includes("인기"))
+  ? ok("검색창 아래 최근·인기 검색어")
+  : bad("검색창 아래 최근·인기 검색어 없음");
+const sTop = async (q) => page.evaluate((q) => (typeof search === "function" ? search(q).slice(0, 2).map((x) => x.e.n) : []), q);
+for (const [q, want] of [["ㄱㄹㄷ", "고려대학교"], ["ㅅㄱㄷ", "서경대학교"], ["ㄱㄱㄷ", "건국대학교"], ["고대", "고려대학교"], ["시립대", "서울시립대학교"], ["연대", "연세대학교"], ["yonsei", "연세대학교"], ["고려대하교", "고려대학교"]]) {
+  const r = await sTop(q);
+  r[0] === want ? ok(`검색 "${q}" → ${want}`) : bad(`검색 "${q}" 첫 결과가 ${r[0] || "없음"}(기대 ${want})`);
+}
+const weird = await page.evaluate(() => [search("!!!"), search("ㅁㅁㅁㅁ"), search(" ")].map((x) => x.length));
+weird.every((n) => n === 0) ? ok("특수문자·없는 초성 검색 안전") : bad(`특수문자 검색 결과 ${weird.join(",")}`);
+
+await page.evaluate(() => { const p = JSON.parse(localStorage.getItem("prof") || "{}"); p.sc = "9"; localStorage.setItem("prof", JSON.stringify(p)); });
+await go("#/grades", 900);
+await page.fill("#gs_csv", "2,1,수학,공통수학1,4,2\n2,1,영어,공통영어1,4,3\n2,2,수학,수학Ⅰ,4,1\n2,2,국어,문학,4,2");
+await page.click("[data-gsimport]");
+await page.waitForTimeout(700);
+const gsum = await page.evaluate(() => {
+  const t = document.body.innerText.replace(/\n+/g, "|");
+  return { avg: (t.match(/이수단위 가중 평균\|([\d.]+)/) || [])[1], n: (t.match(/과목 수\|(\d+)개/) || [])[1], sec: ["학기별 변화", "교과별 분석", "입결과 비교"].every((x) => t.includes(x)) };
+});
+gsum.avg === "2.00" && gsum.n === "4" && gsum.sec
+  ? ok(`내신 분석(과목 4개 · 가중 평균 ${gsum.avg} · 학기·교과·비교 표)`)
+  : bad(`내신 분석 이상(평균 ${gsum.avg}, 과목 ${gsum.n}, 표 ${gsum.sec})`);
+const mixWarn = await page.evaluate(() => document.body.innerText.includes("등급제"));
+mixWarn ? ok("내신 분석 등급제 표기") : warn("내신 분석 등급제 안내 없음");
+
+await go("#/teacher", 900);
+await page.click('[data-twt="io"]');
+await page.waitForTimeout(300);
+await page.fill("#tw_stu_csv", "1,김하늘\n2,이준\n3,박서연");
+await page.click("[data-twistu]");
+await page.waitForTimeout(500);
+await page.fill("#tw_sc_csv", "1,김하늘,공통수학1,2-1,4,2\n2,이준,공통수학1,2-1,4,3\n3,박서연,공통수학1,2-1,4,1");
+await page.click("[data-twisc]");
+await page.waitForTimeout(500);
+await page.click('[data-twt="analysis"]');
+await page.waitForTimeout(600);
+const twOk = await page.evaluate(() => {
+  const t = document.body.innerText.replace(/\n+/g, "|");
+  return { a: t.includes("과목별 현황"), s: t.includes("학생별 가중 평균"), n: t.includes("3명"), local: t.includes("이 브라우저") };
+});
+twOk.a && twOk.s && twOk.n && twOk.local ? ok("교사용 반·학생·성적·분석(CSV 가져오기)") : bad(`교사용 화면 이상 ${JSON.stringify(twOk)}`);
+
+await go("#/t/대학", 900);
+const broken = await page.evaluate(() => [...document.querySelectorAll(".lgb img")].filter((i) => i.complete && i.naturalWidth === 0).length);
+broken === 0 ? ok("대학 로고 깨진 이미지 0") : bad(`깨진 로고 ${broken}개`);
+const badges = await page.evaluate(() => document.querySelectorAll(".lgb.tx").length);
+badges > 0 ? ok(`이름 배지 로고 ${badges}개 표시`) : warn("이름 배지 로고가 보이지 않음");
+
 /* 8. 정적 SEO 페이지 ----------------------------------------------------- */
 for (const p of ["/university/", "/department/"]) {
   const r = await page.goto(base + p, { waitUntil: "load" });
@@ -225,7 +279,7 @@ const robots = await (await page.request.get(base + "/robots.txt")).text();
 /* 9. 접근성(axe) --------------------------------------------------------- */
 try {
   const axeSrc = await (await page.request.get("https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js")).text();
-  for (const h of ["#/", "#/d/행정학과", "#/admission", "#/feedback", "#/analysis"]) {
+  for (const h of ["#/", "#/d/행정학과", "#/admission", "#/feedback", "#/analysis", "#/grades", "#/teacher"]) {
     await go(h, 1200);
     await page.waitForTimeout(600);
     await page.addScriptTag({ content: axeSrc });
