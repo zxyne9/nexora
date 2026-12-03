@@ -640,6 +640,27 @@ const devGuard = await ap.evaluate(() => devPage());
 /접근 차단/.test(devGuard) && /최고 권한이 없습니다/.test(devGuard)
   ? ok("개발자 콘솔: 일반 회원 접근 차단")
   : bad("일반 회원에게 개발자 콘솔이 열림");
+
+/* 권한 표시: 프로필 로드 전·로드 실패·최고 권한 계정 */
+const roleUI = await ap.evaluate(() => {
+  const out = {};
+  ME = null; MEE = false; MEERR = "";
+  out.loading = accountPage();
+  ME = null; MEE = false; MEERR = "timeout";
+  out.failed = accountPage(); out.failedDev = devPage();
+  ME = { email: "tester@example.com", role: "admin" }; MEE = true; MEERR = "";
+  out.admin = accountPage(); DEV.loaded = true; out.adminDev = devPage();
+  return out;
+});
+/권한 확인 중/.test(roleUI.loading) && !/학생 회원/.test(roleUI.loading)
+  ? ok("프로필 로드 전: '권한 확인 중' 표시(학생 회원으로 단정하지 않음)")
+  : bad(`프로필 로드 전 표시 이상 ${roleUI.loading.slice(0, 200)}`);
+/권한 다시 확인/.test(roleUI.failed) && /권한 다시 확인/.test(roleUI.failedDev) && !/접근 차단/.test(roleUI.failedDev)
+  ? ok("프로필 로드 실패: 안내·다시 확인(콘솔을 접근 차단으로 표시하지 않음)")
+  : bad(`프로필 로드 실패 표시 이상 ${roleUI.failed.slice(0, 200)}`);
+/최고 권한 개발자/.test(roleUI.admin) && /Developer Console/.test(roleUI.adminDev) && !/접근 차단/.test(roleUI.adminDev)
+  ? ok("최고 권한 계정: '최고 권한 개발자' 표시·개발자 콘솔 열림")
+  : bad(`최고 권한 표시 이상 ${roleUI.admin.slice(0, 200)}`);
 await actx.close();
 
 /* 검색: 지우기 버튼·기록 끄기·저장 */
