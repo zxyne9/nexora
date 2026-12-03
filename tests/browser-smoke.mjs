@@ -661,6 +661,41 @@ const roleUI = await ap.evaluate(() => {
 /최고 권한 개발자/.test(roleUI.admin) && /Developer Console/.test(roleUI.adminDev) && !/접근 차단/.test(roleUI.adminDev)
   ? ok("최고 권한 계정: '최고 권한 개발자' 표시·개발자 콘솔 열림")
   : bad(`최고 권한 표시 이상 ${roleUI.admin.slice(0, 200)}`);
+
+/* 권한 확인 데드락: Auth 콜백 안에서 프로필 조회가 영원히 멈춰도 '확인 중'에 갇히지 않고
+   세션 토큰으로 REST를 직접 불러 권한을 받아와야 합니다(2026-12-03 실서버 신고 재현). */
+const dl = await ap.evaluate(async () => {
+  const origFrom = SBC.from, origFetch = window.fetch;
+  let direct = 0;
+  SBC.from = () => ({ select() { return this; }, eq() { return this; }, maybeSingle() { return new Promise(() => {}); } });
+  window.fetch = (u, o) => {
+    if (String(u).indexOf("/rest/v1/profiles") >= 0) {
+      direct++;
+      return Promise.resolve(new Response(JSON.stringify([{ id: "33333333-3333-3333-3333-333333333333", email: "tester@example.com", role: "admin" }]), { status: 200, headers: { "Content-Type": "application/json" } }));
+    }
+    return origFetch(u, o);
+  };
+  try {
+    ME = null; MEE = false; MEERR = ""; MEP = null;
+    const sess = { access_token: "test-token", user: { id: "33333333-3333-3333-3333-333333333333", email: "tester@example.com" } };
+    const t0 = performance.now();
+    const ret = handleAuth("SIGNED_IN", sess);
+    const cbMs = performance.now() - t0;
+    const syncReturn = !(ret && typeof ret.then === "function");
+    const notYet = !MEE;                       // 콜백 안에서 서버 응답을 기다리지 않음(‘확인 중’ 상태로 바로 반환)
+    const t1 = performance.now();
+    while (!MEE && performance.now() - t1 < 20000) await new Promise((r) => setTimeout(r, 200));
+    return { cbMs, syncReturn, notYet, mee: MEE, role: (ME && ME.role) || "", err: MEERR, direct, gotMs: performance.now() - t1 };
+  } finally {
+    SBC.from = origFrom; window.fetch = origFetch; SESS = null; ME = null; MEE = false; MEERR = ""; MEP = null;
+  }
+});
+dl.syncReturn && dl.cbMs < 150 && dl.notYet
+  ? ok(`Auth 상태 변경 콜백은 서버 조회를 기다리지 않고 즉시 반환(${Math.round(dl.cbMs)}ms)`)
+  : bad(`Auth 콜백이 서버 조회를 기다림 ${JSON.stringify(dl)}`);
+dl.mee && dl.role === "admin" && dl.direct > 0
+  ? ok(`프로필 조회가 멈춰도 직접 REST로 권한 확인(${Math.round(dl.gotMs)}ms)`)
+  : bad(`권한 조회 타임아웃·직접 REST 폴백 실패 ${JSON.stringify(dl)}`);
 await actx.close();
 
 /* 검색: 지우기 버튼·기록 끄기·저장 */

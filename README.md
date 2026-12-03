@@ -383,3 +383,19 @@
 ### 3) 검사
 - `tests/browser-smoke.mjs`에 3항목 추가: 프로필 로드 전 ‘권한 확인 중’, 로드 실패 시 재확인 안내(접근 차단 아님), 최고 권한 계정에서 ‘최고 권한 개발자’ 표시·콘솔 열림.
 - `sw.js` 캐시 `nexora-v26`.
+
+## 18단계(2026-12-03) — 권한 확인 무한 대기(데드락) 수정
+
+### 1) 원인
+- Supabase JS v2는 `onAuthStateChange` 콜백이 실행되는 동안 Auth 세션 락을 쥡니다. 콜백 안에서 `SBC.from("profiles")`(`loadMe`)·`pullSaved`·`loadConsents`를 `await`해 REST를 호출하면 락을 기다리며 응답이 멈추고, `MEE`가 `false`로 남아 계정·개발자 콘솔 화면이 "권한 정보를 확인하는 중입니다"에서 빠져나오지 못했습니다(2026-12-03 실서버 신고).
+- `loadMe()`에는 타임아웃이 없어 한 번 멈추면 같은 세션 동안 회복되지 않았습니다.
+
+### 2) 수정
+- `hookAuth()` 콜백은 `handleAuth()`를 동기로 호출해 `SESS`와 로그아웃 상태만 바꾸고, `route()`·`loadMe()`·`pullSaved()`·`loadConsents()`는 `setTimeout(…, 0)`으로 Auth 락 밖(다음 매크로태스크)에서 실행합니다.
+- `loadMe()`: `profiles` 조회에 5초 타임아웃(`withTimeout`)을 걸고, 응답이 없으면 세션 `access_token`으로 `/rest/v1/profiles`를 직접 `fetch`해 권한을 받아옵니다. 계정이 도중에 바뀌면 늦게 도착한 결과는 버립니다.
+- 토큰 갱신처럼 권한이 이미 확인된 이벤트에서는 화면을 다시 그리지 않아 입력 중이던 값이 유지됩니다.
+- `sw.js` 캐시 `nexora-v27`, 설치 즉시 `skipWaiting()`으로 새 버전이 대기 없이 적용됩니다(활성화 시 `clients.claim()` 유지).
+
+### 3) 검사
+- `tests/browser-smoke.mjs` 2항목 추가: 프로필 조회가 영원히 멈춰도 Auth 콜백은 즉시 반환(0ms), 5초 뒤 직접 REST로 `role=admin`을 받아옴.
+- `scripts/verify-data.mjs` 오류 0 · `scripts/build-seo.mjs --check` 최신 · `tests/browser-smoke.mjs` 통과 120 · 경고 0 · 실패 0(로컬).

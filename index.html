@@ -3180,10 +3180,21 @@ function clearAccountLocal(){ACCT_KEYS().forEach(k=>{try{localStorage.removeItem
 function checkSwitch(id){let prev=null;try{prev=localStorage.getItem(UIDK)}catch(_){}
  if(prev&&prev!==id){clearAccountLocal();AMSG="이전에 로그인한 계정의 저장 정보를 이 기기에서 정리했습니다."}
  try{localStorage.setItem(UIDK,id)}catch(_){}}
-function hookAuth(c){c.auth.onAuthStateChange(async(ev,s)=>{if(c!==SBC)return;const had=!!SESS;SESS=s;
+/* Supabase v2는 onAuthStateChange 콜백이 도는 동안 Auth 세션 락을 쥐고 있습니다. 그 안에서
+   SBC.from("profiles") 같은 REST를 await하면 락을 기다리며 영원히 멈춥니다(2026-12-03 실서버에서
+   '권한 정보를 확인하는 중입니다'가 계속 뜬 원인). 그래서 콜백은 동기적으로 세션만 바꾸고,
+   서버 조회·화면 갱신은 다음 매크로태스크로 넘겨 Auth 락 밖에서 실행합니다. */
+function hookAuth(c){c.auth.onAuthStateChange((ev,s)=>{if(c!==SBC)return;handleAuth(ev,s)})}
+function handleAuth(ev,s){const had=!!SESS;SESS=s;
   if(ev==="PASSWORD_RECOVERY"){RECOV=true;location.hash="#/account"}
+  if(s&&ME&&ME.id&&ME.id!==s.user.id){ME=null;MEE=false;MEERR=""}
   if(ev==="SIGNED_OUT"){ME=null;MEE=false;MEERR="";PULLED="";SYNCED="";CONS=null;DEV.loaded=false;TWSV=null;if(TWMODE==="server"){TWMODE="local";TWC="";TWS=""}if(had)AMSG="로그아웃되었습니다. 이 기기의 저장 정보는 그대로 남아 있습니다."}
-  if(s){checkSwitch(s.user.id);await loadMe();await pullSaved();await loadConsents()}refreshAuth();KEEP=true;route()})}
+  setTimeout(()=>{if(SESS!==s)return;refreshAuth();KEEP=true;
+   if(!s){route();return}
+   const needRole=!MEE;checkSwitch(s.user.id);
+   if(needRole)route();
+   loadMe().then(()=>{if(SESS!==s)return;refreshAuth();KEEP=true;route()});
+   pullSaved();loadConsents()},0)}
 async function initSB(){if(!sbOn())return;
  try{await loadSB();SBC=mkClient();hookAuth(SBC);
   const r=await SBC.auth.getSession();SESS=r.data.session;
@@ -3194,16 +3205,29 @@ async function initSB(){if(!sbOn())return;
   if(SESS&&!MEE)setTimeout(()=>{if(SESS&&!MEE)loadMe().then(()=>{refreshAuth();KEEP=true;route()})},3000)
  }catch(e){AMSG="서버 연결 실패: "+e.message;route()}}
 async function loadConsents(){if(!SBC||!SESS){CONS=null;return}try{const r=await SBC.from("user_consents").select("doc,version,agreed,agreed_at").order("agreed_at");CONS=r.error?null:(r.data||[])}catch(e){CONS=null}}
-/* 프로필(권한) 조회: 한 번 실패하면 0.7초 뒤 한 번 더 시도하고, 그래도 실패하면
-   MEE를 false로 두어 화면이 '학생 회원'으로 단정하지 않고 다시 확인할 수 있게 합니다. */
+/* 프로필(권한) 조회: 한 번 실패하면 0.7초 뒤 한 번 더 시도합니다. 5초 안에 응답이 없으면
+   클라이언트(Auth 락)에 매달리지 않고 세션 토큰으로 REST를 직접 호출해 권한을 받아옵니다.
+   그래도 실패하면 MEE를 false로 두어 화면이 '학생 회원'으로 단정하지 않고 다시 확인할 수 있게 합니다. */
+const ME_MS=5000;
+function withTimeout(p,ms,what){return new Promise((ok,no)=>{const t=setTimeout(()=>{const e=new Error((what||"요청")+" 응답 없음(시간 초과)");e.timeout=true;no(e)},ms);Promise.resolve(p).then(v=>{clearTimeout(t);ok(v)},e=>{clearTimeout(t);no(e)})})}
+async function fetchProfileDirect(uid){const r=await fetch(CFG.supabaseUrl+"/rest/v1/profiles?select=id,email,role&id=eq."+encodeURIComponent(uid)+"&limit=1",{headers:{apikey:CFG.supabaseKey,Authorization:"Bearer "+((SESS&&SESS.access_token)||CFG.supabaseKey),Accept:"application/json"},cache:"no-store"});
+ if(!r.ok)throw new Error("프로필 직접 조회 실패("+r.status+")");
+ const a=await r.json();return Array.isArray(a)&&a.length?a[0]:null}
 async function loadMe(tries=2){if(!SBC||!SESS){ME=null;MEE=false;MEERR="";return}
  if(MEP)return MEP;
+ const uid=SESS.user.id;
  const p=(async()=>{for(let i=0;i<tries;i++){
-  try{const r=await SBC.from("profiles").select("id,email,role").eq("id",SESS.user.id).maybeSingle();
+  try{const r=await withTimeout(SBC.from("profiles").select("id,email,role").eq("id",uid).maybeSingle(),ME_MS,"프로필 조회");
    if(r.error)throw new Error(r.error.message);
+   if(SESS&&SESS.user.id!==uid)return;
    ME=r.data||null;MEE=true;MEERR="";return}
-  catch(e){MEERR=(e&&e.message)||String(e);if(i<tries-1)await new Promise(k=>setTimeout(k,700))}
- }MEE=false;AMSG="권한 정보를 불러오지 못했습니다: "+MEERR})();
+  catch(e){MEERR=(e&&e.message)||String(e);if(e&&e.timeout)break;if(i<tries-1)await new Promise(k=>setTimeout(k,700))}
+ }
+ try{const row=await withTimeout(fetchProfileDirect(uid),ME_MS,"프로필 직접 조회");
+  if(SESS&&SESS.user.id!==uid)return;
+  ME=row;MEE=true;MEERR="";if(/^권한 정보를 불러오지 못했습니다/.test(AMSG))AMSG="";return}
+ catch(e){MEERR=(e&&e.message)||String(e)}
+ MEE=false;AMSG="권한 정보를 불러오지 못했습니다: "+MEERR})();
  MEP=p;try{await p}finally{if(MEP===p)MEP=null}}
 const syncOut=()=>{const o={};Object.keys(SYNCG).forEach(g=>{o[g]={};SYNCG[g].forEach(k=>{o[g][k]=ls.get(k,null)})});return o};
 const schedPush=()=>{clearTimeout(PT);PT=setTimeout(pushSaved,1500)};
