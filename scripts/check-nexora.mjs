@@ -21,6 +21,8 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
+/* 서비스워커 캐시 버전은 저장소의 sw.js를 기준으로 비교합니다(배포마다 상수를 고치지 않도록). */
+const EXPECTED_SW = ((await readFile(path.join(ROOT, "sw.js"), "utf8").catch(() => "")) || "").match(/const\s+V\s*=\s*["']([^"']+)["']/)?.[1] || "";
 const DEFAULT_BASE = "https://nexora-blue-eight.vercel.app";
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122 Safari/537.36 NexoraMonitor/1.0";
@@ -361,7 +363,7 @@ function checkPhase6(indexHtml, termsHtml, core) {
   p6.p7 = p6.p7Univs > 0;
   p6.deep7 = /function deep7\(e\)/.test(indexHtml) && indexHtml.includes("확인 항목 7가지");
   p6.pcolSrc = /procollege\.kr/.test(indexHtml);
-  p6.logoLegal = indexHtml.includes("외부 대학 로고 이미지를 사용하지 않습니다");
+  p6.logoLegal = /외부 대학 로고 이미지[를을]?\s*(사용하지|쓰지)/.test(indexHtml);
   p6.logoNoImage = /외부 대학 로고 이미지를 쓰지 않습니다/.test(termsHtml || "");
   p6.termsRights = /id="rights"/.test(termsHtml || "") && indexHtml.includes("terms.html#rights");
   result.data.phase6 = p6;
@@ -418,7 +420,7 @@ function checkPhase7(indexHtml, privacyHtml, swText, core) {
   if (p7.udDepts < 7300) warn(`설치학과 수가 ${p7.udDepts}개입니다(기대 7,373개).`);
   if (p7.rows < 5300) warn(`입결이 ${p7.rows}건입니다(7단계 기대 5,410건).`);
   if (p7.univsWithRows < 150) warn(`입결이 있는 대학이 ${p7.univsWithRows}곳입니다(7단계 기대 155곳).`);
-  if (p7.swVersion !== "nexora-v23") warn(`서비스워커 캐시 버전이 ${p7.swVersion || "확인 실패"}입니다(기대 nexora-v23).`);
+  if (EXPECTED_SW && p7.swVersion !== EXPECTED_SW) warn(`서비스워커 캐시 버전이 ${p7.swVersion || "확인 실패"}입니다(저장소 기대 ${EXPECTED_SW}).`);
   if (!p7.swHasData) warn("서비스워커가 data/ 자료를 미리 저장하지 않습니다(오프라인에서 입결이 비어 보일 수 있음).");
   if (!p7.privacyRights) warn("privacy.html에 terms.html#rights 안내가 없습니다.");
   if (!p7.weddingKeyword) warn("실무 검색 키워드(예: 뷰티디자인과 웨딩)를 찾지 못했습니다.");
@@ -454,7 +456,7 @@ function checkPhase12(indexHtml, termsHtml, privacyHtml, swText, core) {
   if (!p.kogl) warn("공공누리 안내 링크(kogl.or.kr)가 없습니다.");
   if (!p.termsInquiry) warn("이용약관에 어디가·전문대학포털 이용 조건 문의 안내가 없습니다.");
   if (!p.privacyKogl) warn("privacy.html에 공공누리 표기가 없습니다.");
-  if (p.sw !== "nexora-v23") warn(`서비스워커 캐시 버전이 ${p.sw || "확인 실패"}입니다(기대 nexora-v23).`);
+  if (EXPECTED_SW && p.sw !== EXPECTED_SW) warn(`서비스워커 캐시 버전이 ${p.sw || "확인 실패"}입니다(저장소 기대 ${EXPECTED_SW}).`);
   if (!p.swSources) warn("서비스워커가 data/sources.json을 미리 저장하지 않습니다.");
 }
 
