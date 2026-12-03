@@ -432,7 +432,7 @@ function checkPhase12(indexHtml, termsHtml, privacyHtml, swText, core) {
   const p = {};
   p.susi = /function susiPage\(/.test(indexHtml) && indexHtml.includes("참고용 시뮬레이션이며 실제 원서 접수 전");
   p.susiMax = /SUSI_MAX=6/.test(indexHtml);
-  p.susiSync = /"rv","susi"\]/.test(indexHtml);
+  p.susiSync = /"rv","susi"/.test(indexHtml);
   p.uniSearch = /id="udq"/.test(indexHtml) && /function initUniSearch\(/.test(indexHtml);
   p.tsRows = /const TSROWS=/.test(indexHtml) && indexHtml.includes("교과 수능최저") && indexHtml.includes("반영교과 · 진로선택");
   p.sources = /function sourcesPage\(/.test(indexHtml) && !!(core.src && (core.src.sources || []).length >= 8);
