@@ -3175,7 +3175,7 @@ function mkClient(){const store=keepOn()?window.localStorage:window.sessionStora
 /* P0: 같은 기기에서 다른 계정으로 로그인하면 앞 계정의 로컬 저장 정보를 먼저 지웁니다.
    (지우지 않으면 앞 계정의 성적·관심 목록이 새 계정으로 올라갈 수 있습니다.) */
 const UIDK="nexora_uid";
-const ACCT_KEYS=()=>Array.from(new Set([...SYNCK,"rc","rec","recsave","fb"]));
+const ACCT_KEYS=()=>Array.from(new Set([...SYNCK,"rc","rec","recsave","fb","fi","tw","gsub"]));
 function clearAccountLocal(){ACCT_KEYS().forEach(k=>{try{localStorage.removeItem(k)}catch(_){}});PULLED="";SYNCED=""}
 function checkSwitch(id){let prev=null;try{prev=localStorage.getItem(UIDK)}catch(_){}
  if(prev&&prev!==id){clearAccountLocal();AMSG="이전에 로그인한 계정의 저장 정보를 이 기기에서 정리했습니다."}
