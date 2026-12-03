@@ -467,10 +467,193 @@ const termsBiz = await page.evaluate(() => ({
 termsBiz.link ? ok("이용약관 → 유료 서비스 안내 연결") : bad("이용약관에 유료 서비스 안내 링크 없음");
 /무료로 운영 중/.test(termsBiz.t) && !termsBiz.num ? ok("이용약관 푸터: 무료 운영 안내(사업자번호 없음)") : bad("이용약관 푸터 사업자 표시 이상");
 
+/* 8-4. 2026-12-03 P1: 화면 설정·로그인·계정 ------------------------------ */
+await page.evaluate(() => { try { localStorage.removeItem("nxs"); localStorage.removeItem("nexora_rem_email"); } catch (e) {} });
+await go("#/settings", 1200);
+await page.waitForSelector('[data-set="theme:dark"]', { timeout: 15000 }).catch(() => {});
+const setUI = await page.evaluate(() => ({
+  h1: (document.querySelector("#app h1") || {}).textContent || "",
+  themes: document.querySelectorAll('[data-set^="theme:"]').length,
+  fs: document.querySelectorAll('[data-set^="fs:"]').length,
+  toggles: document.querySelectorAll("[data-settoggle]").length,
+}));
+setUI.h1.includes("화면·데이터") && setUI.themes === 3 && setUI.fs === 3 && setUI.toggles === 4
+  ? ok("화면 설정: 테마 3·글자 크기 3·표시 옵션 4")
+  : bad(`화면 설정 컨트롤 이상 ${JSON.stringify(setUI)}`);
+await page.click('[data-set="theme:dark"]');
+await page.waitForTimeout(300);
+const dk1 = await page.evaluate(() => ({
+  th: document.documentElement.dataset.theme,
+  bg: getComputedStyle(document.body).backgroundColor,
+  meta: (document.querySelector('meta[name="theme-color"]') || {}).content,
+  saved: (JSON.parse(localStorage.getItem("nxs") || "{}") || {}).theme,
+}));
+dk1.th === "dark" && dk1.saved === "dark" && dk1.bg === "rgb(13, 21, 36)" && dk1.meta === "#0D1524"
+  ? ok("다크 모드: 적용·저장·theme-color")
+  : bad(`다크 모드 이상 ${JSON.stringify(dk1)}`);
+await page.reload({ waitUntil: "load" });
+await page.waitForSelector('[data-set="theme:dark"]', { timeout: 15000 }).catch(() => {});
+await page.waitForTimeout(500);
+(await page.evaluate(() => document.documentElement.dataset.theme)) === "dark" ? ok("다크 모드 새로고침 유지") : bad("새로고침 후 다크 모드가 풀림");
+await page.click('[data-set="fs:lg"]');
+await page.waitForTimeout(250);
+const fsBig = await page.evaluate(() => parseFloat(getComputedStyle(document.body).fontSize));
+fsBig > 17 ? ok(`글자 크기 크게(${fsBig}px)`) : bad(`글자 크기 크게 미적용(${fsBig}px)`);
+await page.click('[data-set="fs:md"]');
+await page.check('[data-settoggle="contrast"]');
+await page.waitForTimeout(200);
+const hc = await page.evaluate(() => ({ a: document.documentElement.dataset.contrast, bg: getComputedStyle(document.body).backgroundColor }));
+hc.a === "high" && hc.bg === "rgb(0, 0, 0)" ? ok("고대비 표시(다크)") : bad(`고대비 이상 ${JSON.stringify(hc)}`);
+await page.uncheck('[data-settoggle="contrast"]');
+await page.check('[data-settoggle="motion"]');
+await page.waitForTimeout(150);
+(await page.evaluate(() => document.documentElement.dataset.motion)) === "reduce" ? ok("애니메이션 줄이기") : bad("애니메이션 줄이기 미적용");
+await page.check('[data-settoggle="compact"]');
+await page.waitForTimeout(150);
+(await page.evaluate(() => document.documentElement.dataset.compact)) === "1" ? ok("간결형 보기") : bad("간결형 보기 미적용");
+await page.click("[data-setreset]");
+await page.waitForTimeout(400);
+const rs = await page.evaluate(() => ({ th: document.documentElement.dataset.theme, fs: document.documentElement.dataset.fs, compact: !!document.documentElement.dataset.compact, nxs: localStorage.getItem("nxs") }));
+rs.th === "light" && rs.fs === "md" && !rs.compact && rs.nxs === "{}" ? ok("화면 설정 초기화") : bad(`설정 초기화 이상 ${JSON.stringify(rs)}`);
+await page.emulateMedia({ colorScheme: "dark" });
+await page.evaluate(() => setPref("theme", "system"));
+await page.waitForTimeout(350);
+const sysDark = await page.evaluate(() => document.documentElement.dataset.theme);
+await page.emulateMedia({ colorScheme: "light" });
+await page.waitForTimeout(350);
+const sysLight = await page.evaluate(() => document.documentElement.dataset.theme);
+sysDark === "dark" && sysLight === "light" ? ok("시스템 테마: OS 변경 실시간 반영") : bad(`시스템 테마 이상 ${sysDark}/${sysLight}`);
+await page.evaluate(() => resetPrefs());
+
+/* 로그인 화면 */
+await go("#/login", 1000);
+const lgUI = await page.evaluate(() => ({
+  rem: !!document.querySelector("#a_rem"), keep: !!document.querySelector("#a_keep"),
+  pwt: !!document.querySelector('[data-pwtoggle="a_pw"]'),
+  im: (document.querySelector("#a_email") || {}).getAttribute && document.querySelector("#a_email").getAttribute("inputmode"),
+  ac: document.querySelector("#a_email") && document.querySelector("#a_email").getAttribute("autocomplete"),
+}));
+lgUI.rem && lgUI.keep && lgUI.pwt && lgUI.im === "email" && lgUI.ac === "email"
+  ? ok("로그인: 아이디 기억·로그인 유지·비밀번호 보기·모바일 키보드")
+  : bad(`로그인 화면 구성 이상 ${JSON.stringify(lgUI)}`);
+await page.click('[data-pwtoggle="a_pw"]');
+await page.waitForTimeout(150);
+const pwT = await page.evaluate(() => ({ t: document.querySelector("#a_pw").type, p: document.querySelector('[data-pwtoggle="a_pw"]').getAttribute("aria-pressed") }));
+pwT.t === "text" && pwT.p === "true" ? ok("비밀번호 표시/숨기기 토글") : bad(`비밀번호 토글 이상 ${JSON.stringify(pwT)}`);
+await page.fill("#a_email", "student@example.com");
+await page.click('[data-auth="login"]');
+await page.waitForTimeout(500);
+const lgErr = await page.evaluate(() => ({ m: (document.querySelector("#authmsg") || {}).innerText || "", inv: document.querySelector("#a_pw").getAttribute("aria-invalid"), busy: document.querySelector('[data-auth="login"]').hasAttribute("aria-busy"), rem: localStorage.getItem("nexora_rem_email") }));
+/비밀번호를 입력|이메일 또는/.test(lgErr.m) && lgErr.inv === "true" && lgErr.busy === false && lgErr.rem === null
+  ? ok("로그인 오류 안내·로딩 해제·실패 시 이메일 미저장")
+  : bad(`로그인 오류 처리 이상 ${JSON.stringify(lgErr)}`);
+/* 로그인 중 로딩 표시(서버 응답을 잠시 지연시켜 확인) */
+const busyUI = await page.evaluate(() => {
+  if (typeof SBC === "undefined" || !SBC) return { skip: true };
+  window.__origSign = SBC.auth.signInWithPassword.bind(SBC.auth);
+  SBC.auth.signInWithPassword = () => new Promise((r) => setTimeout(() => r({ data: {}, error: { message: "invalid login credentials" } }), 900));
+  return { skip: false };
+});
+if (!busyUI.skip) {
+  await page.fill("#a_email", "wait@example.com");
+  await page.fill("#a_pw", "12345678");
+  await page.click('[data-auth="login"]');
+  await page.waitForTimeout(250);
+  const b = await page.evaluate(() => ({ busy: document.querySelector('[data-auth="login"]').getAttribute("aria-busy"), txt: document.querySelector('[data-auth="login"]').textContent, dis: document.querySelector('[data-auth="login"]').disabled }));
+  b.busy === "true" && b.dis && /로그인 중/.test(b.txt) ? ok("로그인 제출 중 로딩 표시") : bad(`로그인 로딩 표시 이상 ${JSON.stringify(b)}`);
+  await page.waitForTimeout(1100);
+  const b2 = await page.evaluate(() => ({ busy: document.querySelector('[data-auth="login"]').getAttribute("aria-busy"), dis: document.querySelector('[data-auth="login"]').disabled }));
+  !b2.busy && !b2.dis ? ok("로그인 응답 후 버튼 복원") : bad(`로그인 버튼 복원 이상 ${JSON.stringify(b2)}`);
+  await page.evaluate(() => { if (window.__origSign) SBC.auth.signInWithPassword = window.__origSign; });
+}
+/* 로그인 상태 유지: 끄면 sessionStorage, 켜면 localStorage에 세션을 둡니다. */
+const keepTest = await page.evaluate(() => {
+  if (!window.supabase) return { skip: true };
+  const orig = window.supabase.createClient; let cap = null;
+  window.supabase.createClient = (u, k, o) => { cap = o; return orig(u, k, o); };
+  setKeep(false); mkClient(); const isSess = !!(cap && cap.auth && cap.auth.storage === window.sessionStorage);
+  setKeep(true); mkClient(); const isLoc = !!(cap && cap.auth && cap.auth.storage === window.localStorage);
+  window.supabase.createClient = orig; return { isSess, isLoc };
+});
+keepTest.skip
+  ? warn("세션 저장 위치를 확인하지 못했습니다(Supabase 라이브러리 없음)")
+  : keepTest.isSess && keepTest.isLoc ? ok("로그인 유지 끔=sessionStorage · 켬=localStorage") : bad(`세션 저장 위치 이상 ${JSON.stringify(keepTest)}`);
+
+await page.evaluate(() => localStorage.setItem("nexora_rem_email", "saved@example.com"));
+await page.reload({ waitUntil: "load" });
+await page.waitForSelector("#a_email", { timeout: 15000 }).catch(() => {});
+await page.waitForTimeout(300);
+const remPre = await page.evaluate(() => ({ v: document.querySelector("#a_email").value, c: document.querySelector("#a_rem").checked }));
+remPre.v === "saved@example.com" && remPre.c ? ok("아이디 기억하기: 체크한 이메일만 미리 채움") : bad(`아이디 기억 복원 이상 ${JSON.stringify(remPre)}`);
+await page.evaluate(() => localStorage.removeItem("nexora_rem_email"));
+
+/* 계정 화면(가짜 세션으로 화면만 검사, 서버 저장 없음) */
+const actx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const ap = await actx.newPage();
+await ap.goto(base + "/#/", { waitUntil: "load" });
+await ap.waitForTimeout(900);
+await ap.evaluate(() => {
+  SESS = { user: { id: "00000000-0000-0000-0000-000000000000", email: "tester@example.com", created_at: "2026-11-01T00:00:00Z", last_sign_in_at: "2026-12-03T01:00:00Z" } };
+  ME = { email: "tester@example.com", role: "user" };
+  ls.set("sv", ["서울대학교", "행정학과"]); ls.set("rc", ["간대"]); ls.set("rv", ["경희대학교"]); ls.set("dn", "지윤");
+  location.hash = "#/account"; KEEP = true; route();
+});
+await ap.waitForSelector("#a_dn", { timeout: 15000 }).catch(() => {});
+await ap.waitForTimeout(400);
+const acc = await ap.evaluate(() => {
+  const t = document.querySelector("#app").innerText;
+  return {
+    h1: (document.querySelector("#app h1") || {}).textContent || "",
+    secs: ["프로필", "로그인·보안", "관심 대학·학과", "최근 검색어", "최근 본", "화면·표시 설정", "계정 데이터", "동의 기록", "계정 탈퇴"].filter((x) => t.includes(x)).length,
+    dn: !!document.querySelector("#a_dn"), mail: t.includes("tester@example.com"), saved: t.includes("서울대학교"),
+  };
+});
+acc.h1.includes("내 계정") && acc.secs === 9 && acc.dn && acc.mail && acc.saved
+  ? ok("내 계정: 프로필·보안·관심 목록·검색 기록·최근 본·표시 설정·데이터·동의·탈퇴")
+  : bad(`내 계정 화면 이상 ${JSON.stringify(acc)}`);
+await ap.evaluate(() => { document.querySelector("#a_dn").value = "새이름"; });
+await ap.click('[data-auth="savedn"]');
+await ap.waitForTimeout(500);
+(await ap.evaluate(() => ls.get("dn", ""))) === "새이름" ? ok("표시 이름 저장") : bad("표시 이름 저장 실패");
+const sw = await ap.evaluate(() => {
+  localStorage.setItem("nexora_uid", "22222222-2222-2222-2222-222222222222");
+  ls.set("prof", { sc: "9" }); ls.set("sv", ["서울대학교"]); ls.set("rc", ["검색"]); ls.set("dn", "이전사용자");
+  checkSwitch("11111111-1111-1111-1111-111111111111");
+  return { p: ls.get("prof", null), s: (ls.get("sv", []) || []).length, r: (ls.get("rc", []) || []).length, d: ls.get("dn", ""), uid: localStorage.getItem("nexora_uid") };
+});
+sw.p === null && sw.s === 0 && sw.r === 0 && sw.d === "" && String(sw.uid).startsWith("1111")
+  ? ok("계정 전환 시 이전 계정 로컬 데이터 초기화")
+  : bad(`계정 전환 초기화 이상 ${JSON.stringify(sw)}`);
+await actx.close();
+
+/* 검색: 지우기 버튼·기록 끄기·저장 */
+await go("#/", 900);
+await page.fill("#sq", "행정");
+await page.waitForTimeout(300);
+const clrVis = await page.evaluate(() => !document.querySelector("#sqx").hidden);
+await page.click("#sqx");
+await page.waitForTimeout(250);
+const clrVal = await page.evaluate(() => document.querySelector("#sq").value);
+clrVis && clrVal === "" ? ok("검색어 지우기 버튼") : bad(`검색어 지우기 이상 ${clrVis}/${clrVal}`);
+await page.evaluate(() => { setPref("rc", 0); ls.set("rc", []); });
+await go("#/", 900);
+await page.evaluate(() => go("테스트검색어"));
+await page.waitForTimeout(600);
+(await page.evaluate(() => (ls.get("rc", []) || []).length)) === 0 ? ok("최근 검색어 저장 끄기") : bad("검색어 저장 끄기가 동작하지 않음");
+await page.evaluate(() => setPref("rc", 1));
+await go("#/d/행정학과", 1400);
+await page.click("#app .st");
+await page.waitForTimeout(500);
+const saved1 = await page.evaluate(() => (ls.get("sv", []) || []).includes("행정학과"));
+await page.click("#app .st");
+await page.waitForTimeout(500);
+const saved2 = await page.evaluate(() => (ls.get("sv", []) || []).includes("행정학과"));
+saved1 && !saved2 ? ok("상세 화면에서 관심 저장·해제") : bad(`관심 저장 토글 이상 ${saved1}/${saved2}`);
+
 /* 9. 접근성(axe) --------------------------------------------------------- */
 try {
   const axeSrc = await (await page.request.get("https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js")).text();
-  for (const h of ["#/", "#/d/행정학과", "#/admission", "#/feedback", "#/analysis", "#/grades", "#/teacher", "#/susi", "#/sources", "#/compare"]) {
+  for (const h of ["#/", "#/d/행정학과", "#/admission", "#/feedback", "#/analysis", "#/grades", "#/teacher", "#/susi", "#/sources", "#/compare", "#/settings", "#/login"]) {
     await go(h, 1200);
     await page.waitForTimeout(600);
     await page.addScriptTag({ content: axeSrc });
@@ -487,6 +670,20 @@ try {
     return r.violations.map((x) => `${x.id}(${x.nodes.length})`);
   });
   sv.length ? bad(`접근성 정적 페이지: ${sv.join(", ")}`) : ok("접근성 정적 페이지 위반 0");
+  // 다크 모드에서도 대비·이름·역할 위반이 없는지 확인합니다.
+  await page.goto(base + "/#/", { waitUntil: "load" });
+  await page.waitForTimeout(900);
+  await page.evaluate(() => setPref("theme", "dark"));
+  for (const h of ["#/", "#/settings", "#/login"]) {
+    await go(h, 1200);
+    await page.addScriptTag({ content: axeSrc });
+    const dv = await page.evaluate(async () => {
+      const r = await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } });
+      return r.violations.map((x) => `${x.id}(${x.nodes.length})`);
+    });
+    dv.length ? bad(`다크 접근성 ${h}: ${dv.join(", ")}`) : ok(`다크 접근성 ${h} 위반 0`);
+  }
+  await page.evaluate(() => resetPrefs());
 } catch (e) {
   warn("axe-core를 불러오지 못해 접근성 검사를 건너뜁니다: " + String(e).slice(0, 80));
 }
