@@ -3280,6 +3280,7 @@ function loginPage(){
  if(AT==="login")return `<h1 style="margin-top:36px">로그인</h1>${authNote()}${authOk()}<div id="authmsg">${amsg()}</div>${tabs}<p class="meta">로그인하지 않아도 대학·학과·입결 검색과 내신 계산을 모두 쓸 수 있습니다. 로그인하면 성적과 관심 목록을 계정에 저장해 다른 기기에서도 이어 쓸 수 있습니다.</p>
  <div class="fg" style="grid-template-columns:1fr"><label class="fl"><span>이메일</span><input id="a_email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(remMail())}"></label>${pwf("a_pw","비밀번호","current-password")}</div>
  ${ck("a_rem","아이디(이메일) 기억하기","직접 체크하면 이 기기에 이메일만 저장합니다. 비밀번호는 저장하지 않습니다.",!!remMail())}
+ ${remMail()?`<p class="setnote" style="margin:-4px 0 0 36px"><button type="button" class="linkbtn" data-remclr>저장된 이메일 지우기</button></p>`:""}
  ${ck("a_keep","이 기기에서 로그인 상태 유지","끄면 브라우저 탭을 닫을 때 로그아웃됩니다.",keepOn())}
  <div><button class="btn" data-auth="login">로그인</button></div><p class="authsub"><button type="button" class="linkbtn" data-auth="reset">비밀번호를 잊으셨나요?</button></p>
  <p class="meta">공용 기기에서는 ‘로그인 상태 유지’를 끄고 사용 후 로그아웃해 주세요. 로그인 상태는 <a href="#/account">내 계정</a>에서도 확인할 수 있습니다.</p>`;
@@ -3548,6 +3549,7 @@ document.addEventListener("click",e=>{const t=e.target;
  if(t.closest("[data-rclr]")){ls.set("rc",[]);KEEP=true;route();toast("검색 기록을 모두 지웠습니다");return}
  const rvx=t.closest("[data-rvx]");if(rvx){ls.set("rv",(ls.get("rv",[])||[]).filter(x=>x!==rvx.dataset.rvx));KEEP=true;route();return}
  if(t.closest("[data-rvclr]")){ls.set("rv",[]);KEEP=true;route();toast("최근 본 기록을 모두 지웠습니다");return}
+ if(t.closest("[data-remclr]")){try{localStorage.removeItem(REMK)}catch(_){}const ei=$("#a_email"),rc2=$("#a_rem");if(ei)ei.value="";if(rc2)rc2.checked=false;toast("저장된 이메일을 지웠습니다");return}
  if(t.closest("#sqx")){const qi=$("#sq");if(qi){qi.value="";qi.dispatchEvent(new Event("input"));qi.focus()}return}
  const au=t.closest("[data-auth]");if(au){authDo(au.dataset.auth);return}
  const ad=t.closest("[data-adm]");if(ad){admDo(ad.dataset.adm,ad.dataset.id);return}
