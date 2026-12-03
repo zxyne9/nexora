@@ -3120,7 +3120,7 @@ function logClientError(kind,msg){try{
 }catch(e){}}
 addEventListener("error",e=>{if(e&&e.message)logClientError("error",e.message+(e.filename?" @ "+String(e.filename).split("/").pop()+":"+e.lineno:""))});
 addEventListener("unhandledrejection",e=>{const r=e&&e.reason;logClientError("promise",(r&&(r.message||r))||"unhandled rejection")});
-let SBC=null,SESS=null,ME=null,MEE=false,AMSG="",RECOV=false,PULLED="",PT=null,AT="login",SYNCED="",CONS=null;
+let SBC=null,SESS=null,ME=null,MEE=false,MEERR="",MEP=null,AMSG="",RECOV=false,PULLED="",PT=null,AT="login",SYNCED="",CONS=null;
 /* ===== 인증 메일·재설정 메일 링크 처리 (2026-12-03) =====
    Supabase가 돌려보내는 주소는 origin/#/account#access_token=… 처럼 해시가 두 번 붙습니다.
    앱도 해시 라우팅을 쓰기 때문에 라우터가 "account#access_token=…"을 없는 화면으로 읽어 404가 났습니다.
@@ -3182,7 +3182,7 @@ function checkSwitch(id){let prev=null;try{prev=localStorage.getItem(UIDK)}catch
  try{localStorage.setItem(UIDK,id)}catch(_){}}
 function hookAuth(c){c.auth.onAuthStateChange(async(ev,s)=>{if(c!==SBC)return;const had=!!SESS;SESS=s;
   if(ev==="PASSWORD_RECOVERY"){RECOV=true;location.hash="#/account"}
-  if(ev==="SIGNED_OUT"){ME=null;MEE=false;PULLED="";SYNCED="";CONS=null;DEV.loaded=false;TWSV=null;if(TWMODE==="server"){TWMODE="local";TWC="";TWS=""}if(had)AMSG="로그아웃되었습니다. 이 기기의 저장 정보는 그대로 남아 있습니다."}
+  if(ev==="SIGNED_OUT"){ME=null;MEE=false;MEERR="";PULLED="";SYNCED="";CONS=null;DEV.loaded=false;TWSV=null;if(TWMODE==="server"){TWMODE="local";TWC="";TWS=""}if(had)AMSG="로그아웃되었습니다. 이 기기의 저장 정보는 그대로 남아 있습니다."}
   if(s){checkSwitch(s.user.id);await loadMe();await pullSaved();await loadConsents()}refreshAuth();KEEP=true;route()})}
 async function initSB(){if(!sbOn())return;
  try{await loadSB();SBC=mkClient();hookAuth(SBC);
@@ -3190,12 +3190,21 @@ async function initSB(){if(!sbOn())return;
   if(SESS)checkSwitch(SESS.user.id);
   await applyAuthHash();
   if(SESS){await loadMe();await pullSaved();await loadConsents()}
-  await loadRemote();injectSch();refreshAuth();route()}catch(e){AMSG="서버 연결 실패: "+e.message;route()}}
+  await loadRemote();injectSch();refreshAuth();route();
+  if(SESS&&!MEE)setTimeout(()=>{if(SESS&&!MEE)loadMe().then(()=>{refreshAuth();KEEP=true;route()})},3000)
+ }catch(e){AMSG="서버 연결 실패: "+e.message;route()}}
 async function loadConsents(){if(!SBC||!SESS){CONS=null;return}try{const r=await SBC.from("user_consents").select("doc,version,agreed,agreed_at").order("agreed_at");CONS=r.error?null:(r.data||[])}catch(e){CONS=null}}
-async function loadMe(){if(!SBC||!SESS){ME=null;MEE=false;return}
- try{const r=await SBC.from("profiles").select("id,email,role").eq("id",SESS.user.id).maybeSingle();
-  if(r.error){AMSG="권한 정보를 불러오지 못했습니다: "+r.error.message;ME=null}
-  else ME=r.data||null}catch(e){AMSG=e.message}finally{MEE=true}}
+/* 프로필(권한) 조회: 한 번 실패하면 0.7초 뒤 한 번 더 시도하고, 그래도 실패하면
+   MEE를 false로 두어 화면이 '학생 회원'으로 단정하지 않고 다시 확인할 수 있게 합니다. */
+async function loadMe(tries=2){if(!SBC||!SESS){ME=null;MEE=false;MEERR="";return}
+ if(MEP)return MEP;
+ const p=(async()=>{for(let i=0;i<tries;i++){
+  try{const r=await SBC.from("profiles").select("id,email,role").eq("id",SESS.user.id).maybeSingle();
+   if(r.error)throw new Error(r.error.message);
+   ME=r.data||null;MEE=true;MEERR="";return}
+  catch(e){MEERR=(e&&e.message)||String(e);if(i<tries-1)await new Promise(k=>setTimeout(k,700))}
+ }MEE=false;AMSG="권한 정보를 불러오지 못했습니다: "+MEERR})();
+ MEP=p;try{await p}finally{if(MEP===p)MEP=null}}
 const syncOut=()=>{const o={};Object.keys(SYNCG).forEach(g=>{o[g]={};SYNCG[g].forEach(k=>{o[g][k]=ls.get(k,null)})});return o};
 const schedPush=()=>{clearTimeout(PT);PT=setTimeout(pushSaved,1500)};
 async function pushSaved(){if(!SBC||!SESS||PULLED!==SESS.user.id)return;const o=syncOut();
@@ -3292,12 +3301,12 @@ function accountPage(){
  if(!sbOn())return loginPage();
  if(RECOV)return `<h1 style="margin-top:36px">새 비밀번호 설정</h1><p class="meta">링크 확인이 끝났습니다. 새 비밀번호를 정하면 바로 로그인됩니다.</p>${authNote()}<div id="authmsg">${amsg()}</div><div class="fg" style="grid-template-columns:1fr"><label class="fl"><span>새 비밀번호(8자 이상)</span><span class="pwwrap"><input id="a_pw" type="password" autocomplete="new-password"><button type="button" class="pwtog" data-pwtoggle="a_pw" aria-pressed="false" aria-label="비밀번호 표시">보기</button></span></label></div><div><button class="btn" data-auth="newpw">변경</button></div>`;
  if(!SESS)return loginPage();
- const email=emailOf(),role=isAdm()?"최고 권한 개발자":(ME&&ME.role==="teacher"?"교사 회원":"학생 회원");
+ const email=emailOf(),role=!MEE?"권한 확인 중…":isAdm()?"최고 권한 개발자":(ME&&ME.role==="teacher"?"교사 회원":"학생 회원");
  const nm=dnOf(),ini=String(nm||email||"?").trim().slice(0,1).toUpperCase();
  const joined=SESS.user.created_at?fmtD(SESS.user.created_at):"",lastIn=SESS.user.last_sign_in_at?fmtDT(SESS.user.last_sign_in_at):"";
  const sl=sv().map(byN).filter(Boolean),rc=ls.get("rc",[]),rv=(ls.get("rv",[])||[]).map(byN).filter(Boolean),p=prefs();
  const consent=(()=>{const L=CONS||[];const NM={terms:"이용약관",privacy:"개인정보 처리방침",age14:"만 14세 이상 확인"};return L.length?`<div class="tw"><table><thead><tr><th scope="col">문서</th><th scope="col">버전</th><th scope="col">동의 시각</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(NM[x.doc]||x.doc)}</td><td>${esc(x.version)}</td><td>${esc(fmtDT(x.agreed_at))}</td></tr>`).join("")}</tbody></table></div>`:`<p class="meta">기록을 불러오지 못했습니다. 새로고침해 주세요.</p>`})();
- return `<h1 style="margin-top:36px">내 계정</h1>${authOk()}${amsg()}
+ return `<h1 style="margin-top:36px">내 계정</h1>${authOk()}${amsg()}${!MEE?(MEERR?`<div class="warn" role="alert"><b>권한 정보를 불러오지 못했습니다.</b><br>${esc(MEERR)}<br>로그인은 되어 있습니다. 서버가 잠시 응답하지 않았을 수 있으니 아래에서 다시 확인해 주세요.</div><div><button class="btn s" data-auth="reloadme">권한 다시 확인</button></div>`:`<div class="notice" role="status">권한 정보를 확인하는 중입니다. 잠시만 기다려 주세요.</div>`):""}
  <div class="acct-head"><div class="acct-av" aria-hidden="true">${esc(ini)}</div><div><b>${esc(nm||"표시 이름 없음")}</b><br><span class="meta">${esc(email)}</span><br><span class="meta">${role}${joined?" · "+esc(joined)+" 가입":""}</span></div></div>
  <h2>프로필</h2><div class="dnrow"><label class="fl"><span>표시 이름</span><input id="a_dn" maxlength="20" autocomplete="nickname" value="${esc(displayName())}" placeholder="예: 지윤"></label><button class="btn s" data-auth="savedn">저장</button></div>
  <p class="setnote">표시 이름은 계정의 저장 데이터에 함께 보관되어 다른 기기에서도 보입니다. 이메일은 로그인 아이디로 쓰이며 바꾸려면 문의해 주세요.</p>
@@ -3350,9 +3359,10 @@ async function authDo(k){const v=id_=>($("#"+id_)||{value:""}).value.trim(),ck=i
   else if(k==="resetpw"){const em=emailOf();if(!em)throw new Error("이메일을 확인하지 못했습니다. 새로고침한 뒤 다시 시도해 주세요.");busyBtn("resetpw",true,"보내는 중…");const r=await SBC.auth.resetPasswordForEmail(em,{redirectTo:location.origin+"/"});if(r.error)throw r.error;busyBtn("resetpw",false);AMSG="재설정 메일을 보냈습니다. 메일함과 스팸함을 확인해 주세요."}
   else if(k==="savedn"){const n=v("a_dn");if(n&&n.length>20)throw new Error("표시 이름은 20자까지 쓸 수 있습니다");ls.set("dn",n);AMSG=n?"표시 이름을 저장했습니다.":"표시 이름을 비웠습니다."}
   else if(k==="newpw"){const pw=$("#a_pw").value;if(pw.length<8)throw new Error("비밀번호는 8자 이상");busyBtn("newpw",true,"변경 중…");const r=await SBC.auth.updateUser({password:pw});if(r.error)throw r.error;busyBtn("newpw",false);RECOV=false;await saveAuthEvent("password_changed");AMSG="비밀번호를 바꿨습니다. 새 비밀번호로 로그인되었습니다."}
+  else if(k==="reloadme"){busyBtn(k,true,"확인 중…");await loadMe();busyBtn(k,false);AMSG=MEE?(isAdm()?"최고 권한을 확인했습니다. 개발자 콘솔을 열 수 있습니다.":"권한 정보를 확인했습니다."):"권한 정보를 다시 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요."}
   else if(k==="push"){await pushSaved();AMSG="클라우드에 저장됨"}
-  else if(k==="logout"){await SBC.auth.signOut();SESS=null;ME=null;MEE=false;CONS=null;PULLED="";SYNCED="";RECOV=false;AMSG="";location.hash="#/"}
-  else if(k==="logoutall"){await saveAuthEvent("logout_all");await SBC.auth.signOut({scope:"global"});SESS=null;ME=null;MEE=false;CONS=null;PULLED="";SYNCED="";RECOV=false;AMSG="모든 기기에서 로그아웃했습니다";location.hash="#/"}
+  else if(k==="logout"){await SBC.auth.signOut();SESS=null;ME=null;MEE=false;MEERR="";CONS=null;PULLED="";SYNCED="";RECOV=false;AMSG="";location.hash="#/"}
+  else if(k==="logoutall"){await saveAuthEvent("logout_all");await SBC.auth.signOut({scope:"global"});SESS=null;ME=null;MEE=false;MEERR="";CONS=null;PULLED="";SYNCED="";RECOV=false;AMSG="모든 기기에서 로그아웃했습니다";location.hash="#/"}
   else if(k==="export"){const r=await SBC.from("user_saved_data").select("*").eq("user_id",SESS.user.id);const out={account:{email:emailOf()},display_name:displayName(),user_saved_data:r.data||[]};
    const b=new Blob([JSON.stringify(out,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="nexora-my-data.json";a.click();AMSG="내려받음"}
   else if(k==="delete"){if(v("a_del")!=="탈퇴")throw new Error("‘탈퇴’를 정확히 입력하세요");const pw=($("#a_delpw")||{}).value||"";if(!pw)throw new Error("현재 비밀번호를 입력해 주세요");const cfr=await SBC.auth.signInWithPassword({email:emailOf(),password:pw});if(cfr.error)throw new Error("비밀번호가 맞지 않습니다");const r=await SBC.rpc("delete_my_account");if(r.error)throw r.error;LS_ALL.forEach(x=>{try{localStorage.removeItem(x);sessionStorage.removeItem(x)}catch(_){}});await SBC.auth.signOut();SESS=null;ME=null;MEE=false;CONS=null;AMSG="탈퇴 처리됨";location.hash="#/login"}
@@ -3371,7 +3381,8 @@ const dsl=(id_,l,cur,list)=>`<label class="fl"><span>${l}</span><select id="${id
 function devPage(){
  if(!sbOn())return loginPage();
  if(!SESS)return `<h1 style="margin-top:36px">Developer Console</h1><div class="notice"><b>비로그인 상태입니다.</b><br>최고 권한 개발자 계정으로 로그인해야 열립니다. 일반 방문자에게는 이 화면이 열리지 않습니다.</div><div><a class="btn" href="#/login">로그인</a><a class="btn s" href="#/">홈</a></div>`;
- if(!MEE){loadMe().then(()=>{KEEP=true;route()});return `<h1 style="margin-top:36px">Developer Console</h1><p class="meta">권한 확인 중…</p>`}
+ if(!MEE){if(!MEERR){loadMe().then(()=>{KEEP=true;route()});return `<h1 style="margin-top:36px">Developer Console</h1><p class="meta">권한 확인 중…</p>`}
+  return `<h1 style="margin-top:36px">Developer Console</h1><div class="warn" role="alert"><b>권한 정보를 불러오지 못했습니다.</b><br>${esc(MEERR)}<br>계정은 로그인되어 있습니다. 서버가 잠시 응답하지 않았을 수 있으니 다시 확인해 주세요.</div><div><button class="btn" data-auth="reloadme">권한 다시 확인</button><a class="btn s" href="#/account">내 계정</a><a class="btn s" href="#/">홈</a></div>`}
  if(!isAdm())return `<h1 style="margin-top:36px">접근 차단</h1><div class="notice"><b>${esc((ME&&ME.email)||"현재 계정")} 계정에는 최고 권한이 없습니다.</b><br>Developer Console은 <code>profiles.role = 'admin'</code> 계정에만 열립니다. 버튼을 숨기는 방식이 아니라 서버 RLS가 쓰기를 막습니다.</div><div><a class="btn s" href="#/account">내 계정</a><a class="btn s" href="#/">홈</a></div>`;
  if(!DEV.loaded){DEV.loaded=true;loadDev().then(()=>{KEEP=true;route()})}
  const T=[["uni","대학"],["dept","학과"],["cut","입결"],["sch","2028 일정"],["ntc","공지"],["stat","통계·백업"],["ops","운영·비용"],["log","감사 로그"],["err","오류 로그"]];
