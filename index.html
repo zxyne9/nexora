@@ -33,6 +33,14 @@
 <meta name="apple-mobile-web-app-title" content="Nexora">
 <script src="nexora-config.js"></script>
 <script src="biz-info.js"></script>
+<script>/* 화면 설정(테마·글자 크기·고대비·모션·간결 보기)을 첫 화면부터 적용해 깜빡임을 막습니다. */
+(function(){try{var p=JSON.parse(localStorage.getItem("nxs")||"{}")||{};var d=document.documentElement;
+var os=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";var pref=p.theme||"system";
+d.dataset.themePref=pref;d.dataset.theme=(pref==="system"?os:pref);d.dataset.fs=p.fs||"md";
+if(p.contrast)d.dataset.contrast="high";
+var rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+d.dataset.motion=(p.motion==="reduce"||(p.motion!=="full"&&rm))?"reduce":"full";
+if(p.compact)d.dataset.compact="1";var m=document.querySelector('meta[name="theme-color"]');if(m&&d.dataset.theme==="dark")m.content="#0D1524";}catch(e){}})();</script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 
 <style>
@@ -818,19 +826,168 @@ table.cmp.cardify td,.cmp th>a,.tt,.shem,.dday,.stt{font-size:14px}
   .cmpv table.cmp{min-width:0;width:100%;font-size:15px}
   .cmpv table.cmp th,.cmpv table.cmp td{padding:10px 12px}
 }
+
+/* ============================================================
+   2026-12-03 P1: 테마(라이트·다크·시스템) · 표시 설정 · 계정 화면
+   기존 :root 토큰값만 바꾸고, 하드코딩 색은 아래에서 같은 선택자로 덮습니다.
+   ============================================================ */
+:root{--nbg:#1E3A8A;--nbg-h:#1E40AF;--fs:1}
+html[data-theme="light"]{color-scheme:light}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --ink-900:#E9EEF8; --ink-700:#C9D4E5; --ink-500:#A2B1C7;
+  --navy-800:#A9C6FF; --navy-600:#8FB4FF; --navy-50:#17233A;
+  --line:#2A3850; --surface:#0D1524; --bg:#121C2C;
+  --accent:#E9B46B; --danger:#FF9A90; --success:#6FD6A6;
+  --n:var(--navy-800); --b:var(--navy-600); --bl:var(--navy-50);
+  --g:var(--bg); --sub:var(--ink-500); --ink:var(--ink-900);
+  --nbg:#2B55C9; --nbg-h:#3562D8;
+  --shadow-1:0 1px 3px rgba(0,0,0,.5);
+}
+/* 어두운 화면에서 흰 배경으로 남아 있던 면 */
+html[data-theme="dark"] body,html[data-theme="dark"] .dd,html[data-theme="dark"] .sb form,
+html[data-theme="dark"] .tabbar,html[data-theme="dark"] .mnav,html[data-theme="dark"] .mpanel,
+html[data-theme="dark"] .kwrow.sbx a,html[data-theme="dark"] .ulgb .lg,html[data-theme="dark"] .lgb,
+html[data-theme="dark"] .toc button,html[data-theme="dark"] #up,html[data-theme="dark"] .skip-link,
+html[data-theme="dark"] .chip,html[data-theme="dark"] .btn.s,html[data-theme="dark"] .lv,
+html[data-theme="dark"] .tcard,html[data-theme="dark"] .scard,html[data-theme="dark"] .trow,
+html[data-theme="dark"] .cmp.mini td:first-child,html[data-theme="dark"] .cmp.mini th:first-child{background:var(--surface)}
+html[data-theme="dark"] .top{background:rgba(13,21,36,.95)}
+html[data-theme="dark"] .fl input,html[data-theme="dark"] .fl select,html[data-theme="dark"] textarea,
+html[data-theme="dark"] input,html[data-theme="dark"] select{background:var(--surface);color:var(--ink-900);border-color:var(--line)}
+html[data-theme="dark"] ::placeholder{color:var(--ink-500)}
+/* 브랜드가 채워지는 면(흰 글자)은 어두운 화면에서도 진한 파랑을 유지합니다. */
+.btn,.chip.on,.tile,.tile.g1,.tile.g2,.cv.g1,.cv.g2,.sb .go,.pgb i{background:var(--nbg);border-color:var(--nbg);color:#fff}
+.btn:hover{background:var(--nbg-h);border-color:var(--nbg-h)}
+.st .on,.st.on{color:var(--accent)}
+/* 상태 표시(라이트 전용 파스텔) 어두운 화면 보정 */
+html[data-theme="dark"] .stt.g{border-color:#2C6B4F;background:#10261C;color:#7FE0AE}
+html[data-theme="dark"] .stt.u{border-color:#7A4A22;background:#2A1A12;color:#FFC08A}
+html[data-theme="dark"] .stt.p{border-color:#5C4A1E;background:#241E0F;color:#F2C879}
+html[data-theme="dark"] .stt.x{border-color:#3A4658;background:#161E2B;color:#ADBACB}
+html[data-theme="dark"] .stt.s{border-color:#34477A;background:#16233C;color:#A9C6FF}
+html[data-theme="dark"] .bd.w{background:#241E0F;color:#F2C879;border-color:#5C4A1E}
+html[data-theme="dark"] .bd.media{background:#10261C;color:#7FE0AE;border-color:#2C6B4F}
+html[data-theme="dark"] .tmin.y{background:#10261C;color:#7FE0AE}
+html[data-theme="dark"] .tmin.n{background:#1A2333;color:#B8C4D6}
+html[data-theme="dark"] .tmin.u{background:#16233C;color:#A9C6FF}
+html[data-theme="dark"] .warn{background:#241E0F;border-color:#5C4A1E;color:#F5D192}
+html[data-theme="dark"] .trd.up{background:#2A1513;color:#FFA69D}
+html[data-theme="dark"] .trd.dn{background:#10261C;color:#7FE0AE}
+html[data-theme="dark"] .card .dday.is-soon{border-color:#5C4A1E;background:#241E0F}
+html[data-theme="dark"] .card .dday.is-past{border-color:#5A2A2A;background:#2A1513}
+html[data-theme="dark"] .card .dday.is-open{border-color:#34477A}
+html[data-theme="dark"] .card .card-foot .st.on,html[data-theme="dark"] .card .card-top .st.on{border-color:#5C4A1E;background:#241E0F}
+html[data-theme="dark"] .mpanel .mp-acct a{border-color:#34477A}
+html[data-theme="dark"] .mpanel .mp-acct a:hover{background:#1B2A45}
+html[data-theme="dark"] #tst,html[data-theme="dark"] .tm .tp{background:#22304A;color:#E9EEF8}
+html[data-theme="dark"] .uhero p.meta,html[data-theme="dark"] .uhero .row2 small{color:#AEBACD}
+/* 대학군 이름은 색으로 구분하되 어두운 화면에서는 같은 색상을 밝게 섞어 읽히게 합니다. */
+html[data-theme="dark"] .lh b{color:#E9EEF8!important;color:color-mix(in srgb,var(--c) 30%,#fff)!important}
+html[data-theme="dark"] .notice{background:var(--bg);border-color:var(--line);color:var(--ink-700)}
+/* 그래프(인라인 SVG)의 고정 색을 토큰으로 */
+html[data-theme="dark"] [fill="#5b6575"]{fill:var(--ink-500)}
+html[data-theme="dark"] [stroke="#e2e5ea"],html[data-theme="dark"] [stroke="#e7eaef"]{stroke:var(--line)}
+html[data-theme="dark"] [stroke="#0e2354"]{stroke:#9EC0FF}
+html[data-theme="dark"] [stroke="#1f4fd8"]{stroke:#F0B860}
+html[data-theme="dark"] [fill="#0e2354"]{fill:#9EC0FF}
+html[data-theme="dark"] [fill="#1f4fd8"]{fill:#F0B860}
+html[data-theme="dark"] [stroke="#8a94a6"]{stroke:#A2B1C7}
+::selection{background:var(--navy-50);color:var(--ink-900)}
+
+/* ---------- 고대비 ---------- */
+html[data-contrast="high"]{--ink-900:#000;--ink-700:#151515;--ink-500:#333;--line:#6B7280;--navy-800:#0B2A6F;--navy-600:#0B2A6F;--navy-50:#EDF2FF;--sub:#333;--nbg:#0B2A6F}
+html[data-contrast="high"] #app a,html[data-contrast="high"] .kwrow a{text-decoration:underline}
+html[data-contrast="high"] .btn{border-width:2px}
+html[data-contrast="high"] .chip{border-color:#333}
+html[data-contrast="high"] .meta,html[data-contrast="high"] .note,html[data-contrast="high"] small{color:#333}
+html[data-contrast="high"] :focus-visible{outline-width:3px}
+html[data-theme="dark"][data-contrast="high"]{--ink-900:#fff;--ink-700:#F2F5FA;--ink-500:#E3E9F3;--line:#A9B6C9;--surface:#000;--bg:#000;--navy-800:#D6E3FF;--navy-600:#D6E3FF;--navy-50:#101C33;--sub:#E3E9F3;--nbg:#1B46C2}
+html[data-theme="dark"][data-contrast="high"] .meta,html[data-theme="dark"][data-contrast="high"] .note,html[data-theme="dark"][data-contrast="high"] small{color:#F2F5FA}
+
+/* ---------- 글자 크기 ---------- */
+html[data-fs="sm"]{--fs:.94}
+html[data-fs="lg"]{--fs:1.14}
+body{font-size:calc(16px * var(--fs))}
+#app .meta,#app .note,#app .box a.l,#ft,#ft a,#ft .lab,.meta,.note,.facts div,.facts small,.fl,.fl span,.ck small,.listm li,.setrow small,.seg button,.sw,#app .res p{font-size:calc(14px * var(--fs))}
+html[data-fs="lg"] #app p,html[data-fs="lg"] #app li,html[data-fs="lg"] #app dd{line-height:1.72}
+
+/* ---------- 애니메이션 줄이기 ---------- */
+html[data-motion="reduce"] *,html[data-motion="reduce"] *::before,html[data-motion="reduce"] *::after{
+  animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+html[data-motion="reduce"]{scroll-behavior:auto!important}
+
+/* ---------- 간결형 보기 ---------- */
+html[data-compact="1"] .cv,html[data-compact="1"] #app .kw,html[data-compact="1"] .hstats,html[data-compact="1"] .bd.o,
+html[data-compact="1"] .hero .bn,html[data-compact="1"] .hero .sl{display:none!important}
+html[data-compact="1"] .hero{padding-top:28px}
+html[data-compact="1"] .res{padding:10px 0}
+html[data-compact="1"] #app h2{margin-top:20px}
+html[data-compact="1"] .card .cv{display:none}
+
+/* ---------- 설정·계정 화면 ---------- */
+.setcard{border:1px solid var(--line);border-radius:var(--r-md);padding:4px 16px;margin:12px 0;background:var(--surface)}
+.setrow{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--line)}
+.setrow:last-child{border-bottom:0}
+.setrow>div:first-child{min-width:0;flex:1 1 220px}
+.setrow b{display:block;font-size:15px;color:var(--ink-900)}
+.setrow small{display:block;color:var(--sub);margin-top:2px;line-height:1.5}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface);flex:none}
+.seg button{border:0;background:none;padding:9px 14px;min-height:44px;color:var(--ink-700);font-size:14px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--nbg);color:#fff;font-weight:700}
+.seg button:focus-visible{outline-offset:-3px}
+.sw{display:inline-flex;align-items:center;gap:9px;min-height:44px;color:var(--ink-700);flex:none;cursor:pointer}
+.sw input{width:22px;height:22px;accent-color:var(--nbg);cursor:pointer}
+.acct-head{display:flex;gap:14px;align-items:center;margin:14px 0;flex-wrap:wrap}
+.acct-av{width:56px;height:56px;border-radius:50%;background:var(--navy-50);color:var(--navy-800);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;border:1px solid var(--line);flex:none}
+.acct-head b{font-size:18px;color:var(--ink-900)}
+.listm{margin:6px 0 0;padding:0;list-style:none}
+.listm li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.listm li:last-child{border-bottom:0}
+.listm a{color:var(--navy-800);text-decoration:none;min-width:0;overflow-wrap:anywhere}
+.listm .x{border:1px solid var(--line);background:var(--surface);border-radius:50%;width:36px;height:36px;min-height:36px;flex:none;color:var(--ink-500);line-height:1;font-size:15px}
+.dnrow{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:8px 0 0}
+.dnrow .fl{flex:1 1 220px;margin:0}
+.pwwrap{position:relative;display:block}
+.pwwrap input{padding-right:72px}
+.pwtog{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-height:38px;border:0;background:none;color:var(--navy-800);font-size:14px;font-weight:600;padding:0 10px}
+.btn[aria-busy="true"]{cursor:progress;opacity:.75}
+.setnote{font-size:14px;color:var(--sub);margin:6px 0 0}
+.sqclear{flex:none;border:0;background:none;color:var(--ink-500);width:38px;height:42px;font-size:19px;line-height:1}
+.sqclear[hidden]{display:none}
+@media (max-width:520px){.setrow{align-items:flex-start}.seg button{padding:9px 11px}}
 </style>
 </head>
 <body>
 <a class="skip-link" href="#main">본문 바로가기</a>
 <noscript><p style="padding:24px">NEXORA는 JavaScript가 필요합니다.</p></noscript>
-<header class="top"><div class="hd"><a class="hd-logo" href="#/" aria-label="NEXORA 홈"><svg class="mark" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="20" fill="#1E3A8A"/><path d="M12 27V13h3.4l7.2 9.6V13H26v14h-3.4l-7.2-9.6V27H12z" fill="#FFFFFF"/><path d="M20 8.5l6 2.2-6 2.2-6-2.2 6-2.2z" fill="#FFFFFF" opacity="0.9"/><circle cx="30.5" cy="10.5" r="1.6" fill="#B45309"/></svg><span class="wm">NEXORA</span></a><nav class="nav" id="nav" aria-label="주 메뉴"></nav><button class="hd-menu" id="mnavb" type="button" aria-expanded="false" aria-controls="mp" aria-label="전체 메뉴 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div><div class="hd-searchwrap sb"><form class="hd-search" id="sf" role="search"><label class="sr-only" for="sq">대학·학과·초성·줄임말 검색</label><input id="sq" name="q" value="" placeholder="학과·대학·전형 검색" autocomplete="off" enterkeyhint="search"><button class="go" type="submit" aria-label="검색"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button><div class="dd" id="dd" hidden></div></form></div><div class="mpanel" id="mp" role="dialog" aria-modal="true" aria-label="전체 메뉴"></div></header>
+<header class="top"><div class="hd"><a class="hd-logo" href="#/" aria-label="NEXORA 홈"><svg class="mark" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="20" fill="#1E3A8A"/><path d="M12 27V13h3.4l7.2 9.6V13H26v14h-3.4l-7.2-9.6V27H12z" fill="#FFFFFF"/><path d="M20 8.5l6 2.2-6 2.2-6-2.2 6-2.2z" fill="#FFFFFF" opacity="0.9"/><circle cx="30.5" cy="10.5" r="1.6" fill="#B45309"/></svg><span class="wm">NEXORA</span></a><nav class="nav" id="nav" aria-label="주 메뉴"></nav><button class="hd-menu" id="mnavb" type="button" aria-expanded="false" aria-controls="mp" aria-label="전체 메뉴 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div><div class="hd-searchwrap sb"><form class="hd-search" id="sf" role="search"><label class="sr-only" for="sq">대학·학과·초성·줄임말 검색</label><input id="sq" name="q" value="" placeholder="학과·대학·전형 검색" autocomplete="off" enterkeyhint="search"><button type="button" class="sqclear" id="sqx" aria-label="검색어 지우기" hidden>✕</button><button class="go" type="submit" aria-label="검색"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button><div class="dd" id="dd" hidden></div></form></div><div class="mpanel" id="mp" role="dialog" aria-modal="true" aria-label="전체 메뉴"></div></header>
 <main class="wrap" id="main" tabindex="-1"><div id="app"><section class="hero" id="ssrhero" aria-label="NEXORA 소개"><h1 class="hero-title">NEXORA</h1><p class="hero-sub">더 넓게, 더 깊게.</p><p class="hero-kicker">직업 · 학과 · 대학 · 활동</p><dl class="hstats"><div class="hstat"><dt>학과 상세</dt><dd>61</dd></div><div class="hstat"><dt>대학</dt><dd>214</dd></div><div class="hstat"><dt>직업</dt><dd>25</dd></div><div class="hstat"><dt>공식 출처</dt><dd>24</dd></div></dl><p class="meta" style="margin:8px 0 0">예: <b>고대</b> · <b>ㄱㄹㄷ</b> · <b>미컴</b> · <b>행정학과</b></p></section><script>if(location.hash&&location.hash!=="#/"&&location.hash!=="#"){var _h=document.getElementById("ssrhero");if(_h)_h.remove()}</script></div></main><aside id="aux" aria-label="화면 보조"><p id="srlive" class="sr-only" role="status" aria-live="polite"></p><button id="up" hidden aria-label="맨 위로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></aside>
 <footer class="ft" id="ft"></footer>
 <nav class="tabbar" id="tb" aria-label="하단 메뉴"></nav>
 <script>
 const UPD="2026-12-02",$=s=>document.querySelector(s),enc=encodeURIComponent;
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* ===== 화면 설정(테마·글자 크기·고대비·모션·간결 보기·검색 기록) ===== */
+const PREFS_K="nxs";
+const prefs=()=>Object.assign({theme:"system",fs:"md",contrast:0,motion:"auto",compact:0,rc:1},ls.get(PREFS_K,{})||{});
+const osDark=()=>{try{return matchMedia("(prefers-color-scheme: dark)").matches}catch(e){return false}};
+const osMotion=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}};
+function applyPrefs(p){p=p||prefs();const d=document.documentElement;if(!d)return;
+ const th=p.theme==="system"?(osDark()?"dark":"light"):p.theme;
+ d.dataset.theme=th;d.dataset.themePref=p.theme;d.dataset.fs=p.fs||"md";
+ if(p.contrast)d.dataset.contrast="high";else d.removeAttribute("data-contrast");
+ d.dataset.motion=(p.motion==="reduce"||(p.motion!=="full"&&osMotion()))?"reduce":"full";
+ if(p.compact)d.dataset.compact="1";else d.removeAttribute("data-compact");
+ const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=th==="dark"?"#0D1524":"#1E3A8A";
+ return th}
+function setPref(k,v){const p=prefs();p[k]=v;ls.set(PREFS_K,p);applyPrefs(p)}
+function resetPrefs(){ls.set(PREFS_K,{});applyPrefs(prefs())}
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(prefs().theme==="system")applyPrefs()});
+ matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change",()=>{if(prefs().motion==="auto")applyPrefs()})}catch(e){}
+applyPrefs();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const D=[],CU="https://www.career.go.kr",W24="https://www.work24.go.kr";
 const A=(t,n,f,d,s,u,k,r=[],c="")=>D.push({t,n,f,d,s,u,k:k.split(","),r,c});
 /* 학과 */
@@ -1554,7 +1711,7 @@ const info=e=>[e.ds?"기간 "+per(e):"",e.tg?"대상 "+e.tg:"",e.pr?"주최 "+e.
 const card=e=>`<div class="res"><div class="dh"><span class="cth">${e.t==="대학"?`<span class="crdlg">${logoBox(e,40)}</span>`:""}<h2><a href="#/d/${id(e)}">${esc(e.n)}</a></h2></span>${star(e)}</div><div>${badge(e)}${sbadge(e)}</div><p>${esc(e.d)}</p>${e.t==="대학"&&UDL(e.n).length?`<p class="meta"><b>설치학과 ${UDL(e.n).length}개</b> · ${esc(UDL(e.n).slice(0,4).join(" · "))}${UDL(e.n).length>4?" 외":""}</p>`:""}${e.t==="대학"&&(e.d2||e.d3||e.d4)?`<p class="meta">수업연한 ${durTxt(e)||"확인 필요"}${e.it==="col"?`${+e.p1||+e.p2?` · 전공심화 ${+e.p1?`${e.p1}개(1년)`:""}${+e.p1&&+e.p2?"·":""}${+e.p2?`${e.p2}개(2년)`:""} 과정 운영`:" · 전공심화 운영 확인 필요"}`:""}</p>`:""}${e.t==="대학"&&MEDOF(e.n).length?`<p class="meta"><b>미디어커뮤니케이션</b> · ${esc([...new Set(MEDOF(e.n).map(x=>x.d))].join(" / "))}</p>`:""}${e.t==="대학"&&!MEDOF(e.n).length&&MEDOFALT(e.n).length?`<p class="meta"><b>미디어 계열</b> · ${esc(MEDOFALT(e.n).map(x=>x.d).join(" / "))}</p>`:""}<div class="meta">${info(e)?info(e)+"<br>":""}제공: ${esc(e.s)} · <a href="${e.u}" target="_blank" rel="noopener noreferrer">원본 링크</a>${(()=>{const u=e.t==="대학"?(udAll()[e.n]||{}).admsite:"";return u?` · <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">입학처</a>`:""})()} · 업데이트 ${UPD}</div>${kws(e)}${cmpBtn(e)}</div>`;
 const POP_Q=["고려대","연세대","서울시립대","행정학과","간호학과","컴퓨터공학과","미컴","ㄱㄹㄷ"];
 let SQ="";
-const sbox=(q="",sugg=false)=>{SQ=q||"";return sugg?(()=>{const rc=ls.get("rc",[]).slice(0,6);return `<div class="kwrow sbx"><span>최근 검색어</span>${rc.length?rc.map(x=>`<a href="#/s/${enc(x)}/">${esc(x)}</a>`).join(""):`<i class="meta">아직 없음</i>`}${rc.length?`<button class="kwx" data-clr>전체 삭제</button>`:""}</div><div class="kwrow sbx"><span>인기 검색어</span>${POP_Q.map(x=>`<a href="#/s/${enc(x)}/">${x}</a>`).join("")}</div>`})():""};
+const sbox=(q="",sugg=false)=>{SQ=q||"";return sugg?(()=>{const on=rcOn(),rc=on?ls.get("rc",[]).slice(0,6):[];return `<div class="kwrow sbx"><span>최근 검색어</span>${rc.length?rc.map(x=>`<a href="#/s/${enc(x)}/">${esc(x)}</a>`).join(""):`<i class="meta">${on?"아직 없음":"저장 꺼짐"}</i>`}${on?(rc.length?`<button class="kwx" data-clr>전체 삭제</button>`:`<button class="kwx" data-set="rc:0">저장 끄기</button>`):`<button class="kwx" data-set="rc:1">저장 켜기</button>`}</div><div class="kwrow sbx"><span>인기 검색어</span>${POP_Q.map(x=>`<a href="#/s/${enc(x)}/">${x}</a>`).join("")}</div>`})():""};
 const mini=l=>l.map(e=>`<a class="l" href="#/d/${id(e)}">${esc(e.n)} <small class="meta">${e.t}</small></a>`).join("");
 const tile=e=>{let h=0;for(const c of e.n)h=(h*31+c.charCodeAt(0))%3;return `<a class="tile g${h}" href="#/d/${id(e)}"><b>${esc(e.n)}</b><small>${e.f} 계열${DP[e.n]?" · "+esc(DP[e.n].s.slice(0,2).join(", ")):""}</small></a>`};
 const cntT=t=>D.filter(e=>e.t===t).length,cntS=()=>new Set(D.filter(e=>!e.unv&&!["직업","학과","대학"].includes(e.t)).map(e=>e.s)).size;
@@ -1835,7 +1992,7 @@ function uDeptBlock(e){const L=UDL(e.n);if(!L.length)return "";
  <p class="meta">출처 · 어디가 학과정보 2027학년도(2026-12-01 확인). 모집단위는 해마다 바뀔 수 있어 지원 전 모집요강을 확인하세요. · <a href="#/sources">자료 출처·이용 조건</a></p>
  <div><a class="btn s" href="#/susi/${enc(e.n)}">이 대학을 수시 6장에 담기</a><a class="btn s" href="#/compare">대학 비교</a></div>`}
 function uhero(e){const A=adm().filter(r=>r.univ===e.n),u=udAll()[e.n]||{},ys=[...new Set(A.map(r=>r.year))].sort(),sc=US||prof().sc||"9",v=A.filter(r=>r.scale===sc).map(cutOf).filter(x=>x!=null),same=D.filter(x=>x.t==="대학"&&x!==e&&x.rg===e.rg).length;
- return `<div class="uhero"><h1>${esc(e.n)}</h1><p class="meta" style="margin:0">${u.eng?esc(u.eng)+" · ":""}${esc(e.rg)} · ${esc(e.kd)}</p><div class="row2">${A.length?`<div><small>공개 입결</small><b>${A.length}건</b><small class="meta" style="display:inline"> ${ys.map(y=>String(y).replace("학년도","")).join("·")}학년도</small></div><div><small>${A.some(r=>r.c70!=null)?sc+"등급제 70%컷 범위":(A.every(pvRow)?"수능 백분위(합격자 평균) 범위":"학생부 합격자 등급 범위")}</small><b>${(()=>{const w=A.every(pvRow)?A.map(r=>r.avg).filter(x=>x!=null):v;return w.length?f2(Math.min(...w))+"~"+f2(Math.max(...w)):"–"})()}</b></div>`:`<div><small>공개 입결</small><b>없음</b></div>`}<div><small>${A.filter(r=>r.type==="교과").length&&A.filter(r=>r.type==="교과").every(pvRow)?"수능 백분위 입결":"학생부교과 입결"}</small><b>${A.filter(r=>r.type==="교과").length}건</b></div></div></div>`}
+ return `<div class="uhero"><div class="dh"><h1>${esc(e.n)}</h1>${star(e)}</div><p class="meta" style="margin:0">${u.eng?esc(u.eng)+" · ":""}${esc(e.rg)} · ${esc(e.kd)}</p><div class="row2">${A.length?`<div><small>공개 입결</small><b>${A.length}건</b><small class="meta" style="display:inline"> ${ys.map(y=>String(y).replace("학년도","")).join("·")}학년도</small></div><div><small>${A.some(r=>r.c70!=null)?sc+"등급제 70%컷 범위":(A.every(pvRow)?"수능 백분위(합격자 평균) 범위":"학생부 합격자 등급 범위")}</small><b>${(()=>{const w=A.every(pvRow)?A.map(r=>r.avg).filter(x=>x!=null):v;return w.length?f2(Math.min(...w))+"~"+f2(Math.max(...w)):"–"})()}</b></div>`:`<div><small>공개 입결</small><b>없음</b></div>`}<div><small>${A.filter(r=>r.type==="교과").length&&A.filter(r=>r.type==="교과").every(pvRow)?"수능 백분위 입결":"학생부교과 입결"}</small><b>${A.filter(r=>r.type==="교과").length}건</b></div></div></div>`}
 function udesc(e){const A=adm().filter(r=>r.univ===e.n);if(!A.length)return `${esc(e.rg)} 소재 ${esc(itLab(e))}입니다${e.it==="col"&&durTxt(e)?" · "+durTxt(e):""}. ${e.it==="col"?"전문대학포털에 등급(학생부) 기준 전년도 결과가 공개된 학과가 없습니다. 수능 백분위로 공개한 대학은 포털에서 확인하세요.":"공개된 입결 자료는 아직 없습니다."}`;
  const ys=[...new Set(A.map(r=>r.year))].sort(),dts=[...new Set(A.map(r=>r.dept))],k=A.filter(r=>r.type==="교과"&&!/^전문대/.test(r.track)).length,j=A.length-k-A.filter(r=>/^전문대/.test(r.track)).length,pc=A.filter(r=>/^전문대/.test(r.track)).length;
  const src=pc&&!k&&!j?`전문대학포털 공개 입결 ${pc}건(합격자 평균·최저)`:`어디가 공개 입결 ${k+j}건(교과 ${k}·종합 ${j})${pc?` · 전문대학포털 ${pc}건`:""}`;
@@ -2111,19 +2268,33 @@ function closeMenu(restore) {
   if (restore && b) b.focus();
   else if (restore && MFOCUS && MFOCUS.focus) MFOCUS.focus();
 }
-const FT=`<div class="fi"><div><div class="foot-brand">${MARK}<b class="wm">NEXORA</b></div>더 넓게, 더 깊게.<br><br>학과 · 대학 · 직업 · 활동 정보 통합 검색</div><div><p class="lab">탐색</p><div class="kwrow" style="margin:0;flex-direction:column;gap:6px">${CATS.map(c=>`<a href="${c[3]}">${c[1]}</a>`).join("")}<a href="#/act">공모전·대외활동</a><a href="#/media">미커 개설 대학</a><a href="#/compare">비교</a><a href="#/f/예체능/">예체능 계열</a><a href="#/grade">5등급제·9등급제 안내</a><a href="#/saved">마이페이지</a><a href="#/about">서비스 안내</a><a href="#/feedback">오류 신고·의견</a><a href="/university/">대학 전체 목록</a><a href="/department/">학과 전체 목록</a><a href="privacy.html">개인정보 처리방침</a><a href="terms.html">이용약관</a><a href="billing-terms.html">유료 서비스 안내</a></div></div><div><p class="lab">공식 사이트</p><div class="kwrow" style="margin:0;flex-direction:column;gap:6px"><a href="https://www.career.go.kr" target="_blank" rel="noopener noreferrer">커리어넷</a><a href="https://www.adiga.kr" target="_blank" rel="noopener noreferrer">어디가</a><a href="https://www.academyinfo.go.kr" target="_blank" rel="noopener noreferrer">대학알리미</a><a href="https://www.kosaf.go.kr" target="_blank" rel="noopener noreferrer">한국장학재단</a></div></div><div>공식 출처 우선 표시. 참고 요약과 비공식 출처는 별도 표시.<br>대학 이름·상표는 각 대학 소유이고, NEXORA는 외부 대학 로고 이미지를 쓰지 않고 이름으로만 보여 줍니다(제휴 없음).<br>정보 출처 · 대교협 어디가 · 대학알리미 · 한국전문대학교육협의회 · 커리어넷 · 공공데이터포털 · 교육부·한국교육과정평가원<br>정보 기준일 ${UPD}<br>로그인하지 않으면 저장 정보는 이 기기에만 보관<br>광고·후원 없이 운영 · <a href="#/about">운영·후원·제휴 안내</a> · <a href="#/sources">출처별 이용 조건</a> · <a href="terms.html#rights">자료 출처·저작권</a><br>운영자 문의 <a href="mailto:nexora.help.kr@gmail.com">nexora.help.kr@gmail.com</a><br>${NEXORA_BIZ.line()}</div></div>`;
+const FT=`<div class="fi"><div><div class="foot-brand">${MARK}<b class="wm">NEXORA</b></div>더 넓게, 더 깊게.<br><br>학과 · 대학 · 직업 · 활동 정보 통합 검색</div><div><p class="lab">탐색</p><div class="kwrow" style="margin:0;flex-direction:column;gap:6px">${CATS.map(c=>`<a href="${c[3]}">${c[1]}</a>`).join("")}<a href="#/act">공모전·대외활동</a><a href="#/media">미커 개설 대학</a><a href="#/compare">비교</a><a href="#/f/예체능/">예체능 계열</a><a href="#/grade">5등급제·9등급제 안내</a><a href="#/saved">마이페이지</a><a href="#/settings">화면·데이터 설정</a><a href="#/about">서비스 안내</a><a href="#/feedback">오류 신고·의견</a><a href="/university/">대학 전체 목록</a><a href="/department/">학과 전체 목록</a><a href="privacy.html">개인정보 처리방침</a><a href="terms.html">이용약관</a><a href="billing-terms.html">유료 서비스 안내</a></div></div><div><p class="lab">공식 사이트</p><div class="kwrow" style="margin:0;flex-direction:column;gap:6px"><a href="https://www.career.go.kr" target="_blank" rel="noopener noreferrer">커리어넷</a><a href="https://www.adiga.kr" target="_blank" rel="noopener noreferrer">어디가</a><a href="https://www.academyinfo.go.kr" target="_blank" rel="noopener noreferrer">대학알리미</a><a href="https://www.kosaf.go.kr" target="_blank" rel="noopener noreferrer">한국장학재단</a></div></div><div>공식 출처 우선 표시. 참고 요약과 비공식 출처는 별도 표시.<br>대학 이름·상표는 각 대학 소유이고, NEXORA는 외부 대학 로고 이미지를 쓰지 않고 이름으로만 보여 줍니다(제휴 없음).<br>정보 출처 · 대교협 어디가 · 대학알리미 · 한국전문대학교육협의회 · 커리어넷 · 공공데이터포털 · 교육부·한국교육과정평가원<br>정보 기준일 ${UPD}<br>로그인하지 않으면 저장 정보는 이 기기에만 보관<br>광고·후원 없이 운영 · <a href="#/about">운영·후원·제휴 안내</a> · <a href="#/sources">출처별 이용 조건</a> · <a href="terms.html#rights">자료 출처·저작권</a><br>운영자 문의 <a href="mailto:nexora.help.kr@gmail.com">nexora.help.kr@gmail.com</a><br>${NEXORA_BIZ.line()}</div></div>`;
 function buildToc(){const t=$("#toc");if(!t||!document.querySelectorAll)return;const hs=[...document.querySelectorAll("#app .dm h2")];t.innerHTML=`<p>목차</p>`+hs.map((h,i)=>{h.id="h"+i;return `<button data-sc="h${i}">${esc(h.childNodes[0].textContent.trim())}</button>`}).join("")}
 function parts(){return location.hash.slice(1).split("/").map(x=>{try{return decodeURIComponent(x)}catch(e){return x}})}
-const PAGES=new Set(["susi","sources","grade","act","media","a","","s","t","g","f","compare","login","account","admin","dev","notice","privacy","terms","pyramid","grp","dr","analysis","profile","sim","record","roadmap","admission","glossary","data","about","i","d","saved","feedback","grades","teacher"]);
+const PAGES=new Set(["settings","susi","sources","grade","act","media","a","","s","t","g","f","compare","login","account","admin","dev","notice","privacy","terms","pyramid","grp","dr","analysis","profile","sim","record","roadmap","admission","glossary","data","about","i","d","saved","feedback","grades","teacher"]);
 const notFound=()=>`<div class="empty" style="margin-top:56px"><h1 style="font-size:22px;margin:0 0 6px">페이지를 찾을 수 없습니다</h1><p class="meta" style="margin:8px 0 14px">주소가 바뀌었거나 없는 화면입니다.</p><a class="btn" href="#/">홈으로</a><a class="btn s" href="#/t/${enc("대학")}">대학 찾기</a><a class="btn s" href="#/t/${enc("학과")}">학과 탐색</a></div>`;
 const LOADV=new Set(["susi","sources","d","analysis","sim","roadmap","admission","pyramid","grp","dr","data","compare","record","grades"]);
 const loadingPage=()=>`<div class="empty" style="margin-top:56px" aria-busy="true"><p>자료를 불러오는 중입니다.</p><p class="meta">대학 설치학과와 입결 자료를 받아 오고 있습니다.</p></div>`;
+function settingsPage(){
+ const p=prefs(),rc=ls.get("rc",[]),rv=(ls.get("rv",[])||[]).map(byN).filter(Boolean);
+ const filled=["prof","mg","tg","pf","sv","cp","susi","rv","dn","rc"].filter(k=>{const v=ls.get(k,null);return v!=null&&(!Array.isArray(v)||v.length>0)&&!(typeof v==="object"&&!Array.isArray(v)&&!Object.keys(v).length)}).length;
+ return `<h1 style="margin-top:36px">화면·데이터 설정</h1>
+ <p class="meta">로그인하지 않아도 쓸 수 있는 설정입니다. 모든 값은 이 기기의 브라우저에만 저장됩니다.</p>
+ <h2>화면</h2>${displaySettingsHTML()}
+ <h2>최근 검색어</h2><div class="setcard">
+ <div class="setrow"><div><b>최근 검색어 저장</b><small>끄면 새 검색어를 이 기기에 저장하지 않습니다. 이미 저장된 기록은 아래에서 지울 수 있습니다.</small></div><label class="sw"><input type="checkbox" data-settoggle="rc" ${p.rc?"checked":""} aria-label="최근 검색어 저장"> <span>저장</span></label></div>
+ ${rc.length?`<ul class="listm">${rc.map(x=>`<li><span>${esc(x)}</span><button type="button" class="x" data-rcx="${esc(x)}" aria-label="${esc(x)} 검색 기록 삭제">✕</button></li>`).join("")}</ul><div><button class="btn s" type="button" data-rclr>검색 기록 전체 삭제</button></div>`:`<p class="setnote">저장된 검색어가 없습니다.</p>`}
+ </div>
+ <h2>최근 본 대학·학과</h2>
+ ${rv.length?`<ul class="listm">${rv.map(e=>`<li><a href="#/d/${id(e)}">${esc(e.n)}</a><span style="display:flex;gap:8px;align-items:center"><span class="meta">${e.t}</span><button type="button" class="x" data-rvx="${esc(e.n)}" aria-label="${esc(e.n)} 최근 본 기록 삭제">✕</button></span></li>`).join("")}</ul><div><button class="btn s" type="button" data-rvclr>최근 본 기록 전체 삭제</button></div>`:`<p class="setnote">최근 본 기록이 없습니다.</p>`}
+ <h2>이 기기에 저장된 정보</h2><div class="setcard"><div class="setrow"><div><b>${filled}개 항목</b><small>저장한 대학·학과 ${sv().length}개 · 최근 검색어 ${rc.length}개 · 최근 본 정보 ${rv.length}개</small></div><div><a class="btn s" href="#/saved">관심 목록 관리</a><button class="btn s" type="button" data-wipe>저장 정보 전체 삭제</button></div></div></div>
+ <h2>계정</h2><p class="meta">${SESS?`<a href="#/account">내 계정</a>에서 표시 이름·비밀번호·탈퇴를 관리할 수 있습니다.`:`로그인하면 성적·관심 목록을 계정에 저장해 다른 기기에서도 이어 쓸 수 있습니다. <a href="#/login">로그인</a>`}</p>`}
 function view(p){const v=p[1]||"";
  if(!PAGES.has(v))return notFound();
  if(!DATAOK&&LOADV.has(v))return loadingPage();
  if(v==="act")return actPage(p[2]||"");if(v==="media")return mediaPage(p[2]||"");if(v==="s")return results(p[2]||"",p[3]||"");if(v==="t")return results("",p[2]||"");
  if(v==="g")return results("",p[3]||"",p[2]);if(v==="f")return results("",p[3]||"","",p[2]);
- if(v==="compare")return compare();if(v==="susi")return susiPage(p[2]||"");if(v==="sources")return sourcesPage();if(v==="login")return loginPage();if(v==="account")return accountPage();if(v==="dev"||v==="admin")return devPage();if(v==="notice")return noticePage();if(v==="privacy")return redir("/privacy.html","개인정보 처리방침");if(v==="terms")return redir("/terms.html","이용약관");if(v==="pyramid")return pyramidPage();if(v==="grp")return grpPage(p[2]||"");if(v==="dr")return drPage(p[2]||"");if(v==="analysis")return analysis();if(v==="grades")return gradesPage();if(v==="teacher")return teacherPage();if(v==="profile")return profile();if(v==="sim")return simPage();if(v==="record")return recordPage();if(v==="roadmap")return roadmap();if(v==="admission"||v==="glossary")return admission();if(v==="data")return dataPage();if(v==="about")return about();if(v==="feedback")return feedbackPage();if(v==="grade")return gradePage();if(v==="i"){const it=INT.find(x=>x[0]===p[2]);return it?results(it[1],p[3]||"","","",it[0]+" 관련 학과·직업"):home()}if(v==="d")return detail(p[2]||"");if(v==="saved")return saved();return home()}
+ if(v==="compare")return compare();if(v==="susi")return susiPage(p[2]||"");if(v==="sources")return sourcesPage();if(v==="login")return loginPage();if(v==="account")return accountPage();if(v==="settings")return settingsPage();if(v==="dev"||v==="admin")return devPage();if(v==="notice")return noticePage();if(v==="privacy")return redir("/privacy.html","개인정보 처리방침");if(v==="terms")return redir("/terms.html","이용약관");if(v==="pyramid")return pyramidPage();if(v==="grp")return grpPage(p[2]||"");if(v==="dr")return drPage(p[2]||"");if(v==="analysis")return analysis();if(v==="grades")return gradesPage();if(v==="teacher")return teacherPage();if(v==="profile")return profile();if(v==="sim")return simPage();if(v==="record")return recordPage();if(v==="roadmap")return roadmap();if(v==="admission"||v==="glossary")return admission();if(v==="data")return dataPage();if(v==="about")return about();if(v==="feedback")return feedbackPage();if(v==="grade")return gradePage();if(v==="i"){const it=INT.find(x=>x[0]===p[2]);return it?results(it[1],p[3]||"","","",it[0]+" 관련 학과·직업"):home()}if(v==="d")return detail(p[2]||"");if(v==="saved")return saved();return home()}
 function route(){
  const app=$("#app"),p=parts(),v=p[1]||"";
  $("#nav").innerHTML=NAV.map((m,_i)=>`<a class="m m${_i+1} ${(m[2]===""&&!v)||v===m[2]||(v==="t"&&p[2]===m[2])||((v==="profile"||v==="sim")&&m[2]==="analysis")||((v==="data"||v==="glossary")&&m[2]==="admission")||((v==="grp"||v==="dr")&&m[2]==="pyramid")||(v==="act"&&m[2]==="act")?"on":""}" href="${m[1]}">${m[2]==="compare"&&cn()?`비교 (${cn()})`:m[0]}</a>`).join("")+authLink();
@@ -2132,20 +2303,21 @@ function route(){
  [...document.querySelectorAll("#tb a")].forEach(a=>{if(a.classList.contains("on"))a.setAttribute("aria-current","page")});
  const _mo=m=>(m[2]===""&&!v)||v===m[2]||(v==="act"&&m[2]==="act")||(v==="t"&&p[2]===m[2])||((v==="profile"||v==="sim")&&m[2]==="analysis")||((v==="data"||v==="glossary")&&m[2]==="admission")||((v==="grp"||v==="dr")&&m[2]==="pyramid");
  const _mauth=sbOn()?(SESS?`<div class="mp-acct"><a href="#/account">내 계정</a></div>`:`<div class="mp-acct"><a href="#/login" data-at="login">로그인</a><a href="#/login" data-at="signup">회원가입</a></div>`):"";
- const _mpl=`<div class="mp-top"><span class="mp-title">전체 메뉴</span><button class="mp-close" type="button" data-mpclose aria-label="메뉴 닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="inner">${_mauth}${NAV.map(m=>`<a class="${_mo(m) ? "on" : ""}" href="${m[1]}">${m[0]}</a>`).join("")}</div><div class="mp-foot"><a href="#/saved">관심 대학</a><a href="#/glossary">입시 용어</a><a href="#/about">서비스 안내</a><a href="#/feedback">오류 신고·의견</a></div>`;
+ const _mpl=`<div class="mp-top"><span class="mp-title">전체 메뉴</span><button class="mp-close" type="button" data-mpclose aria-label="메뉴 닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="inner">${_mauth}${NAV.map(m=>`<a class="${_mo(m) ? "on" : ""}" href="${m[1]}">${m[0]}</a>`).join("")}</div><div class="mp-foot"><a href="#/saved">관심 대학</a><a href="#/settings">화면·데이터 설정</a><a href="#/glossary">입시 용어</a><a href="#/about">서비스 안내</a><a href="#/feedback">오류 신고·의견</a></div>`;
  $("#mp").innerHTML=_mpl;
  closeMenu(false);
  if(!KEEP&&!document.getElementById("ssrhero"))app.innerHTML=`<div style="padding-top:36px" aria-busy="true"><div class="sk" style="width:40%"></div><div class="sk"></div><div class="sk" style="width:80%"></div></div>`;$("#ft").innerHTML=FT+pwaBox();
- setTimeout(()=>{try{SQ="";app.innerHTML=view(p);const _sqi=$("#sq");if(_sqi&&document.activeElement!==_sqi)_sqi.value=SQ||"";[...app.querySelectorAll("table thead th")].forEach(th=>{if(!th.getAttribute("scope"))th.setAttribute("scope","col")});if($("#sq"))initSearch();initUniSearch();initSusiForm();buildToc();if(KEEP)KEEP=false;else window.scrollTo(0,0);const nm=!PAGES.has(v)?"페이지를 찾을 수 없습니다":{s:p[2],g:p[2],f:p[2]&&p[2]+" 계열",d:p[2],t:p[2],saved:"관심 대학·학과",susi:"수시 6장 설계",sources:"자료 출처·저작권",about:"서비스 안내",grade:"등급제 안내",compare:"대학 비교",i:p[2],analysis:"나의 진학 분석",feedback:"오류 신고·의견",pyramid:"대학 피라미드",login:"로그인",account:"내 계정",dev:"개발자 콘솔",admin:"개발자 콘솔",notice:"공지",privacy:"개인정보 처리방침",terms:"이용약관",grp:"대학군 비교",dr:"학과별 입결",profile:"진학 프로필",sim:"내신 시뮬레이션",record:"학생부 분석",roadmap:"진학 로드맵",admission:"입시 정보",act:"공모전·대외활동",media:"미디어커뮤니케이션",data:"데이터 관리",glossary:"입시 용어",grades:"내신 분석",teacher:"교사용 내신 관리"}[v];document.title=nm?nm+" · NEXORA":"NEXORA · 대입 입결·교과·면접·진학 분석";const _lv=$("#srlive");if(_lv)_lv.textContent=(nm||"NEXORA")+" 화면으로 이동했습니다"}catch(err){app.innerHTML=`<div class="empty" style="margin-top:32px">오류 발생 <button class="btn s" data-retry>다시 시도</button> <a href="#/">홈</a></div>`;console.error(err)}},60);
+ setTimeout(()=>{try{SQ="";app.innerHTML=view(p);const _sqi=$("#sq");if(_sqi&&document.activeElement!==_sqi)_sqi.value=SQ||"";[...app.querySelectorAll("table thead th")].forEach(th=>{if(!th.getAttribute("scope"))th.setAttribute("scope","col")});if($("#sq"))initSearch();initUniSearch();initSusiForm();buildToc();if(KEEP)KEEP=false;else window.scrollTo(0,0);const nm=!PAGES.has(v)?"페이지를 찾을 수 없습니다":{s:p[2],g:p[2],f:p[2]&&p[2]+" 계열",d:p[2],t:p[2],saved:"관심 대학·학과",settings:"화면·데이터 설정",susi:"수시 6장 설계",sources:"자료 출처·저작권",about:"서비스 안내",grade:"등급제 안내",compare:"대학 비교",i:p[2],analysis:"나의 진학 분석",feedback:"오류 신고·의견",pyramid:"대학 피라미드",login:"로그인",account:"내 계정",dev:"개발자 콘솔",admin:"개발자 콘솔",notice:"공지",privacy:"개인정보 처리방침",terms:"이용약관",grp:"대학군 비교",dr:"학과별 입결",profile:"진학 프로필",sim:"내신 시뮬레이션",record:"학생부 분석",roadmap:"진학 로드맵",admission:"입시 정보",act:"공모전·대외활동",media:"미디어커뮤니케이션",data:"데이터 관리",glossary:"입시 용어",grades:"내신 분석",teacher:"교사용 내신 관리"}[v];document.title=nm?nm+" · NEXORA":"NEXORA · 대입 입결·교과·면접·진학 분석";const _lv=$("#srlive");if(_lv)_lv.textContent=(nm||"NEXORA")+" 화면으로 이동했습니다"}catch(err){app.innerHTML=`<div class="empty" style="margin-top:32px">오류 발생 <button class="btn s" data-retry>다시 시도</button> <a href="#/">홈</a></div>`;console.error(err)}},60);
 }
 const csvCell=v=>{let s=v==null?"":String(v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;s=s.replace(/"/g,'""');return '"'+s+'"'};
 const csvUnq=s=>String(s==null?"":s).trim().replace(/^"(.*)"$/,"$1").replace(/^'+/, "");
 const dl=(name,text)=>{try{const b=new Blob(["\ufeff"+text],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){alert("파일을 만들지 못했습니다: "+e.message)}};
-function go(q){q=q.trim();if(!q)return;ls.set("rc",[q,...ls.get("rc",[]).filter(x=>x!==q)].slice(0,8));location.hash="#/s/"+enc(q)+"/"}
+function go(q){q=q.trim();if(!q)return;if(prefs().rc)ls.set("rc",[q,...ls.get("rc",[]).filter(x=>x!==q)].slice(0,8));location.hash="#/s/"+enc(q)+"/"}
+const rcOn=()=>!!prefs().rc;
 function initSearch(){
  const i=$("#sq"),dd=$("#dd");if(!i||i.dataset.bound)return;i.dataset.bound="1";let idx=-1;
- const show=()=>{const v=i.value.trim();let h="";
-  if(!v){const rc=ls.get("rc",[]);if(rc.length)h+=`<div class="sh">최근 검색어<button data-clr type="button">전체 삭제</button></div>`+rc.map(x=>`<div class="si" data-q="${esc(x)}"><span class="si-txt"><span class="si-ico">${ICO.clock}</span>${esc(x)}</span><b data-del="${esc(x)}" aria-label="${esc(x)} 삭제">✕</b></div>`).join("");h+=`<div class="sh">인기 검색어<i>예시</i></div>`+POP.map(x=>`<div class="si" data-q="${esc(x)}"><span class="si-txt"><span class="si-ico">${ICO.search}</span>${x}</span></div>`).join("")}
+ const show=()=>{const v=i.value.trim();let h="";const sx=$("#sqx");if(sx)sx.hidden=!i.value;
+  if(!v){const rc=rcOn()?ls.get("rc",[]):[];if(!rcOn())h+=`<div class="sh">최근 검색어 저장이 꺼져 있습니다<button type="button" data-set="rc:1">저장 켜기</button></div>`;else if(rc.length)h+=`<div class="sh">최근 검색어<button data-clr type="button">전체 삭제</button></div>`+rc.map(x=>`<div class="si" data-q="${esc(x)}"><span class="si-txt"><span class="si-ico">${ICO.clock}</span>${esc(x)}</span><b data-del="${esc(x)}" aria-label="${esc(x)} 삭제">✕</b></div>`).join("");h+=`<div class="sh">인기 검색어<i>예시</i></div>`+POP.map(x=>`<div class="si" data-q="${esc(x)}"><span class="si-txt"><span class="si-ico">${ICO.search}</span>${x}</span></div>`).join("")}
   else{const m=(search(v)||[]).slice(0,6).map(x=>x.e);const mq=/미컴|미커|미디어|언론|신문방송|방송/.test(v);h=(mq?`<div class="si" data-q="미커"><span class="si-txt"><span class="si-ico">${ICO.mic}</span>미커 개설 대학 ${MED.length}건 모아보기</span><small>학과</small></div>`:"")+m.map(e=>`<div class="si" data-q="${esc(e.n)}"><span class="si-txt"><span class="si-ico">${ICO.search}</span>${esc(e.n)}</span><small>${e.t}</small></div>`).join("")+`<div class="sh">관련 검색어</div>`+[" 관련 직업"," 관련 대학"," 진로 체험"].map(x=>`<div class="si" data-q="${esc(v+x)}"><span class="si-txt"><span class="si-ico">${ICO.ext}</span>${esc(v+x)}</span></div>`).join("")}
   dd.innerHTML=h;dd.hidden=false;idx=-1};
  i.addEventListener("focus",show);i.addEventListener("input",show);
@@ -2203,7 +2375,9 @@ document.addEventListener("click",e=>{const t=e.target;
  const f=t.closest("[data-f]");if(f){const n=f.dataset.f,a=fi();ls.set("fi",a.includes(n)?a.filter(x=>x!==n):[...a,n]);route();return}
  const dd=$("#dd");if(dd&&!t.closest(".sb"))dd.hidden=true;
 });
-document.addEventListener("change",e=>{const t=e.target;if(!["so","frg","fkd","fit","ffd","ho","dr","fmed"].includes(t.id))return;
+document.addEventListener("change",e=>{const t=e.target;
+ if(t.matches&&t.matches("[data-settoggle]")){const k=t.dataset.settoggle;setPref(k,k==="motion"?(t.checked?"reduce":"full"):(t.checked?1:0));return}
+ if(!["so","frg","fkd","fit","ffd","ho","dr","fmed"].includes(t.id))return;
  if(t.id==="so")F.sort=t.value;if(t.id==="frg")F.rg=t.value;if(t.id==="fkd")F.kd=t.value;if(t.id==="fit")F.it=t.value;if(t.id==="dr")DR=t.value;if(t.id==="ffd")F.fd=t.value;if(t.id==="ho")F.open=t.checked;if(t.id==="fmed")F.med=t.checked;
  const sb=$("#sq")?.value;$("#app").innerHTML=view(parts());initSearch();if(sb!=null&&$("#sq"))$("#sq").value=sb});
 window.addEventListener("keydown",e=>{
@@ -2920,10 +3094,10 @@ document.addEventListener("change",e=>{const t=e.target;
 
 function dataPage(){return dataPage2()}
 /* ===== 회원·서버 연동 (Supabase) · Developer Console ===== */
-const VERS={terms:"2026-12-02",privacy:"2026-12-02"};
-const LS_ALL=["prof","pf","sv","cp","rm","tg","mg","rv","adm","ud","fb","tw","rec","recsave","rc","fi","gsub"];
-const CFG=(typeof window!=="undefined"&&window.NEXORA_CONFIG)||{},SYNCK=["prof","pf","sv","cp","rm","tg","mg","rv","susi"];
-const SYNCG={grades:["prof","mg","tg"],favorites:["pf","sv","cp","rm","rv","susi"]};
+const VERS={terms:"2026-12-02",privacy:"2026-12-03"};
+const LS_ALL=["prof","pf","sv","cp","rm","tg","mg","rv","adm","ud","fb","tw","rec","recsave","rc","fi","gsub","dn","nxs","nexora_uid","nexora_rem_email"];
+const CFG=(typeof window!=="undefined"&&window.NEXORA_CONFIG)||{},SYNCK=["prof","pf","sv","cp","rm","tg","mg","rv","susi","dn"];
+const SYNCG={grades:["prof","mg","tg"],favorites:["pf","sv","cp","rm","rv","susi","dn"]};
 /* ===== 10단계: 개인정보 최소화 클라이언트 오류 모니터링 (2026-12-02) =====
    보내는 것: 시각, 화면 주소(검색어·대학명은 자리표시자), 오류 유형, 300자 이하 요약, 앱 버전, 화면 크기, 브라우저 종류뿐입니다.
    보내지 않는 것: IP(서버가 자동 수집하지 않도록 별도 컬럼 없음), 이메일, 이름, 성적, 검색어. */
@@ -2974,7 +3148,7 @@ async function applyAuthHash(){if(!AUTHIN||!SBC)return;
   else if(a.code){const r=await SBC.auth.exchangeCodeForSession(a.code);if(r.error)throw r.error;sess=r.data.session}
   else if(a.tokenHash){const r=await SBC.auth.verifyOtp({token_hash:a.tokenHash,type:a.type||"recovery"});if(r.error)throw r.error;sess=r.data.session}
   if(!sess)throw new Error("no session");
-  SESS=sess;await loadMe();await pullSaved();await loadConsents();
+  SESS=sess;checkSwitch(sess.user.id);await loadMe();await pullSaved();await loadConsents();
   AUTHNOTE="";AUTHTITLE="";
   if(a.type==="recovery"){RECOV=true;AUTHOK="";location.hash="#/account"}
   else{AUTHOK="이메일 인증이 끝났습니다. 로그인되었습니다.";location.hash="#/account"}
@@ -2990,14 +3164,30 @@ ls.set=(k,v)=>{_lsset(k,v);if(SESS&&SYNCK.includes(k))schedPush()};
 const authLink=()=>sbOn()?`<span data-authlink style="display:contents" class="authwrap"><a class="m auth ${["login","account"].includes(parts()[1]||"")?"on":""}" href="${SESS?"#/account":"#/login"}">${SESS?"내 계정":"로그인"}</a>${isAdm()?`<a class="m auth ${parts()[1]==="dev"?"on":""}" href="#/dev">개발자 콘솔</a>`:""}</span>`:"";
 const refreshAuth=()=>{const el=document.querySelector("[data-authlink]");if(el)el.outerHTML=authLink()};
 function loadSB(){return new Promise((ok,no)=>{if(window.supabase)return ok();const s=document.createElement("script");s.src="vendor/supabase.min.js";s.onload=ok;s.onerror=()=>no(new Error("라이브러리 로드 실패"));document.head.appendChild(s)})}
+/* 세션 저장 위치: '로그인 상태 유지'를 끄면 탭을 닫을 때 로그아웃되도록 sessionStorage를 씁니다. */
+const keepOn=()=>{try{return localStorage.getItem("nexora_keep")!=="0"}catch(e){return true}};
+const setKeep=b=>{try{localStorage.setItem("nexora_keep",b?"1":"0")}catch(e){}};
+const REMK="nexora_rem_email";
+const remMail=()=>{try{return localStorage.getItem(REMK)||""}catch(e){return""}};
+function mkClient(){const store=keepOn()?window.localStorage:window.sessionStorage;
+ return window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:store}})}
+/* P0: 같은 기기에서 다른 계정으로 로그인하면 앞 계정의 로컬 저장 정보를 먼저 지웁니다.
+   (지우지 않으면 앞 계정의 성적·관심 목록이 새 계정으로 올라갈 수 있습니다.) */
+const UIDK="nexora_uid";
+const ACCT_KEYS=()=>Array.from(new Set([...SYNCK,"rc","rec","recsave","fb"]));
+function clearAccountLocal(){ACCT_KEYS().forEach(k=>{try{localStorage.removeItem(k)}catch(_){}});PULLED="";SYNCED=""}
+function checkSwitch(id){let prev=null;try{prev=localStorage.getItem(UIDK)}catch(_){}
+ if(prev&&prev!==id){clearAccountLocal();AMSG="이전에 로그인한 계정의 저장 정보를 이 기기에서 정리했습니다."}
+ try{localStorage.setItem(UIDK,id)}catch(_){}}
+function hookAuth(c){c.auth.onAuthStateChange(async(ev,s)=>{if(c!==SBC)return;const had=!!SESS;SESS=s;
+  if(ev==="PASSWORD_RECOVERY"){RECOV=true;location.hash="#/account"}
+  if(ev==="SIGNED_OUT"){ME=null;MEE=false;PULLED="";SYNCED="";CONS=null;DEV.loaded=false;TWSV=null;if(TWMODE==="server"){TWMODE="local";TWC="";TWS=""}if(had)AMSG="로그아웃되었습니다. 이 기기의 저장 정보는 그대로 남아 있습니다."}
+  if(s){checkSwitch(s.user.id);await loadMe();await pullSaved();await loadConsents()}refreshAuth();KEEP=true;route()})}
 async function initSB(){if(!sbOn())return;
- try{await loadSB();SBC=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ try{await loadSB();SBC=mkClient();hookAuth(SBC);
   const r=await SBC.auth.getSession();SESS=r.data.session;
+  if(SESS)checkSwitch(SESS.user.id);
   await applyAuthHash();
-  SBC.auth.onAuthStateChange(async(ev,s)=>{SESS=s;
-   if(ev==="PASSWORD_RECOVERY"){RECOV=true;location.hash="#/account"}
-   if(ev==="SIGNED_OUT"){ME=null;MEE=false;PULLED="";CONS=null;DEV.loaded=false;TWSV=null;if(TWMODE==="server"){TWMODE="local";TWC="";TWS=""}}
-   if(s){await loadMe();await pullSaved();await loadConsents()}refreshAuth();KEEP=true;route()});
   if(SESS){await loadMe();await pullSaved();await loadConsents()}
   await loadRemote();injectSch();refreshAuth();route()}catch(e){AMSG="서버 연결 실패: "+e.message;route()}}
 async function loadConsents(){if(!SBC||!SESS){CONS=null;return}try{const r=await SBC.from("user_consents").select("doc,version,agreed,agreed_at").order("agreed_at");CONS=r.error?null:(r.data||[])}catch(e){CONS=null}}
@@ -3007,7 +3197,7 @@ async function loadMe(){if(!SBC||!SESS){ME=null;MEE=false;return}
   else ME=r.data||null}catch(e){AMSG=e.message}finally{MEE=true}}
 const syncOut=()=>{const o={};Object.keys(SYNCG).forEach(g=>{o[g]={};SYNCG[g].forEach(k=>{o[g][k]=ls.get(k,null)})});return o};
 const schedPush=()=>{clearTimeout(PT);PT=setTimeout(pushSaved,1500)};
-async function pushSaved(){if(!SBC||!SESS)return;const o=syncOut();
+async function pushSaved(){if(!SBC||!SESS||PULLED!==SESS.user.id)return;const o=syncOut();
  const r=await SBC.from("user_saved_data").upsert({user_id:SESS.user.id,grades:o.grades,favorites:o.favorites},{onConflict:"user_id"});
  if(r.error){AMSG="클라우드 저장 실패: "+r.error.message;return}
  SYNCED=fmtDT(new Date().toISOString())}
@@ -3033,7 +3223,7 @@ function injectUni(){for(let i=D.length-1;i>=0;i--)if(D[i].rm)D.splice(i,1);
  Object.keys(REMOTE.ud).forEach(n=>{if(D.some(e=>e.n===n))return;const u=REMOTE.ud[n]||{};D.push({t:"대학",rm:1,n,f:"",d:`${u.rg?u.rg+" 소재 ":""}대학. 학과·전형은 공식 입학처와 대학알리미에서 확인.`,s:"Developer Console 등록",u:"https://www.academyinfo.go.kr",k:[n,"대학"],r:[],c:"",rg:u.rg||"",kd:"",home:u.home||"",admsite:u.admsite||"",hv:u.hv,av:u.av,udsrc:"Developer Console 등록"+(u.src?" · "+u.src:""),udate:u.date||""})})}
 function injectSch(){for(let i=D.length-1;i>=0;i--)if(D[i].sch)D.splice(i,1);
  (REMOTE.sch||[]).forEach(r=>D.push({t:"일정",sch:1,n:r.title,f:"",d:r.description||"",s:r.source_name||"",u:r.source_url||"",k:[],r:[],c:"일정 변동 가능. 공식 공고 확인.",ds:r.event_date,de:r.end_date||r.event_date,yr:r.year_label||"2028학년도",tg:"",pr:r.source_name||"출처 확인"}))}
-const amsg=()=>AMSG?`<div class="warn">${esc(AMSG)}</div>`:"";
+const amsg=()=>AMSG?`<div class="warn" role="status">${esc(AMSG)}</div>`:"";
 const redir=(u,t)=>{setTimeout(()=>{try{location.replace(u)}catch(e){}},30);return `<h1 style="margin-top:36px">${t}</h1><p class="meta">문서를 여는 중입니다. 자동으로 열리지 않으면 <a href="${u}">여기를 눌러 주세요</a>.</p>`};
 const inp=(id_,l,t="text",a="")=>`<label class="fl"><span>${l}</span><input id="${id_}" type="${t}" ${a}></label>`;
 const p2=n=>String(n).padStart(2,"0"),fmtD=s=>{if(!s)return"";const d=new Date(s);return isNaN(d)?String(s):d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())},fmtDT=s=>{if(!s)return"";const d=new Date(s);return isNaN(d)?String(s):fmtD(s)+" "+p2(d.getHours())+":"+p2(d.getMinutes())};
@@ -3060,45 +3250,112 @@ function showAuthError(e){
   try{el.focus()}catch(_){}}}
 }
 const saveAuthEvent=async ev=>{try{if(SBC&&SESS)await SBC.from("auth_events").insert({user_id:SESS.user.id,event:ev})}catch(_){}};
+const displayName=()=>String(ls.get("dn","")||"").trim().slice(0,20);
+const emailOf=()=>(ME&&ME.email)||(SESS&&SESS.user&&SESS.user.email)||"";
+const dnOf=()=>{const d=displayName();if(d)return d;const em=emailOf();return em?em.split("@")[0]:""};
+function displaySettingsHTML(){
+ const p=prefs();
+ const seg=(k,label,desc,opts)=>`<div class="setrow"><div><b>${label}</b><small>${desc}</small></div><div class="seg" role="group" aria-label="${label}">${opts.map(o=>`<button type="button" data-set="${k}:${o[0]}" aria-pressed="${String(p[k])===o[0]?"true":"false"}">${o[1]}</button>`).join("")}</div></div>`;
+ const con=!!p.contrast,comp=!!p.compact,mo=p.motion==="reduce"||(p.motion!=="full"&&osMotion());
+ const sw=(k,label,desc,on)=>`<div class="setrow"><div><b>${label}</b><small>${desc}</small></div><label class="sw"><input type="checkbox" data-settoggle="${k}" ${on?"checked":""} aria-label="${label}"> <span>켜기</span></label></div>`;
+ return `<div class="setcard">
+ ${seg("theme","테마","라이트·다크를 직접 고르거나 기기 화면 모드를 따릅니다. 시스템을 고르면 기기 설정이 바뀔 때 바로 따라갑니다.",[["light","라이트"],["dark","다크"],["system","시스템"]])}
+ ${seg("fs","글자 크기","본문 글자 크기를 조절합니다.",[["sm","작게"],["md","보통"],["lg","크게"]])}
+ ${sw("contrast","고대비 표시","글자와 테두리 대비를 높여 더 또렷하게 봅니다.",con)}
+ ${sw("motion","애니메이션 줄이기","화면 전환과 스크롤 움직임을 줄입니다. 기기가 ‘동작 줄이기’로 설정되어 있으면 자동으로 켜집니다.",mo)}
+ ${sw("compact","간결형 보기","표지 이미지·키워드 같은 장식 정보를 숨겨 목록을 짧게 봅니다.",comp)}
+ <div class="setrow"><div><b>설정 초기화</b><small>테마·글자 크기·표시 옵션을 처음 상태로 되돌립니다.</small></div><button class="btn s" type="button" data-setreset>초기화</button></div>
+ </div>`;
+}
 function loginPage(){
  if(!sbOn())return `<h1 style="margin-top:36px">로그인 안내</h1><div class="notice"><b>NEXORA는 회원가입과 로그인 없이 모든 기능을 사용합니다.</b><br>진학 프로필, 내신 성적, 관심 대학, 비교 목록, 로드맵은 이 기기의 브라우저에만 저장되며 외부 서버로 전송되지 않습니다.</div>
  <div class="facts"><div><small>저장 위치</small>이 기기의 브라우저</div><div><small>서버로 보내는 개인정보</small>없음</div><div><small>계정</small>사용하지 않음</div></div>
  <h2>내 정보 관리</h2><p class="meta">저장된 정보는 <a href="#/saved">관심 대학·학과</a> 화면에서 확인하거나 한 번에 삭제할 수 있습니다. 다른 기기와 자동으로 동기화되지는 않습니다.</p>
  <div><a class="btn" href="#/profile">진학 프로필 입력</a><a class="btn s" href="#/analysis">나의 진학 분석</a><a class="btn s" href="#/saved">내 저장 정보</a></div>`;
- if(SESS)return `<h1 style="margin-top:36px">로그인됨</h1>${amsg()}<p>${esc((ME&&ME.email)||SESS.user.email||"")}</p><div><a class="btn" href="#/account">내 계정</a>${isAdm()?`<a class="btn s" href="#/dev">개발자 콘솔</a>`:""}</div>`;
+ if(SESS)return `<h1 style="margin-top:36px">로그인됨</h1>${amsg()}<p>${esc(emailOf())}</p><div><a class="btn" href="#/account">내 계정</a>${isAdm()?`<a class="btn s" href="#/dev">개발자 콘솔</a>`:""}</div>`;
  const tabs=`<div class="tabs"><button class="chip ${AT==="login"?"on":""}" data-at="login">로그인</button><button class="chip ${AT==="signup"?"on":""}" data-at="signup">회원가입</button></div>`;
- const ck=(id_,t)=>`<label class="ck" style="padding:8px 0;border:0"><input type="checkbox" id="${id_}"><span><b>${t}</b></span></label>`;
- if(AT==="login")return `<h1 style="margin-top:36px">로그인</h1>${authNote()}${authOk()}<div id="authmsg">${amsg()}</div>${tabs}<p class="meta">로그인하지 않아도 대학·학과·입결 검색과 내신 계산을 모두 쓸 수 있습니다. 로그인하면 성적과 관심 목록을 계정에 저장해 다른 기기에서도 이어 쓸 수 있습니다.</p><div class="fg" style="grid-template-columns:1fr">${inp("a_email","이메일","email",'autocomplete="email"')}${inp("a_pw","비밀번호","password",'autocomplete="current-password"')}</div><div><button class="btn" data-auth="login">로그인</button></div><p class="authsub"><button type="button" class="linkbtn" data-auth="reset">비밀번호를 잊으셨나요?</button></p>`;
+ const ck=(id_,t,desc,on)=>`<label class="ck"><input type="checkbox" id="${id_}" ${on?"checked":""}><span><b>${t}</b>${desc?`<small class="meta" style="display:block;font-weight:400">${desc}</small>`:""}</span></label>`;
+ const pwf=(id_,lab,ac)=>`<label class="fl"><span>${lab}</span><span class="pwwrap"><input id="${id_}" type="password" autocomplete="${ac}"><button type="button" class="pwtog" data-pwtoggle="${id_}" aria-pressed="false" aria-label="비밀번호 표시">보기</button></span></label>`;
+ if(AT==="login")return `<h1 style="margin-top:36px">로그인</h1>${authNote()}${authOk()}<div id="authmsg">${amsg()}</div>${tabs}<p class="meta">로그인하지 않아도 대학·학과·입결 검색과 내신 계산을 모두 쓸 수 있습니다. 로그인하면 성적과 관심 목록을 계정에 저장해 다른 기기에서도 이어 쓸 수 있습니다.</p>
+ <div class="fg" style="grid-template-columns:1fr"><label class="fl"><span>이메일</span><input id="a_email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(remMail())}"></label>${pwf("a_pw","비밀번호","current-password")}</div>
+ ${ck("a_rem","아이디(이메일) 기억하기","직접 체크하면 이 기기에 이메일만 저장합니다. 비밀번호는 저장하지 않습니다.",!!remMail())}
+ ${ck("a_keep","이 기기에서 로그인 상태 유지","끄면 브라우저 탭을 닫을 때 로그아웃됩니다.",keepOn())}
+ <div><button class="btn" data-auth="login">로그인</button></div><p class="authsub"><button type="button" class="linkbtn" data-auth="reset">비밀번호를 잊으셨나요?</button></p>
+ <p class="meta">공용 기기에서는 ‘로그인 상태 유지’를 끄고 사용 후 로그아웃해 주세요. 로그인 상태는 <a href="#/account">내 계정</a>에서도 확인할 수 있습니다.</p>`;
  return `<h1 style="margin-top:36px">회원가입</h1><div id="authmsg">${amsg()}</div>${tabs}<p class="meta">이메일과 비밀번호만 받습니다. 생년월일·주소·전화번호·주민등록번호·학교명은 받지 않습니다.</p>
  <div class="notice"><b>가입 전에 확인해 주세요</b><br>· 수집 항목: 이메일, 비밀번호, 로그인 후 입력하는 성적·관심 대학·학과<br>· 이용 목적: 계정 만들기, 기기 간 이어 쓰기<br>· 보유 기간: 탈퇴할 때까지. 탈퇴하면 바로 삭제합니다.<br>· 동의를 거부해도 로그인 없이 모든 정보와 기능을 쓸 수 있습니다.<br>· <b>만 14세 미만은 가입할 수 없습니다.</b> 만 14세 미만 아동의 개인정보는 수집하지 않습니다.</div>
- <div class="fg" style="grid-template-columns:1fr">${inp("a_email","이메일(필수)","email",'autocomplete="email"')}${inp("a_pw","비밀번호(8자 이상)","password",'autocomplete="new-password"')}</div>
+ <div class="fg" style="grid-template-columns:1fr"><label class="fl"><span>이메일(필수)</span><input id="a_email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(remMail())}"></label>${pwf("a_pw","비밀번호(8자 이상)","new-password")}</div>
  ${ck("a_age","만 14세 이상입니다 (필수)")}${ck("a_terms","이용약관에 동의합니다 (필수)")}${ck("a_priv","개인정보 수집·이용에 동의합니다 (필수)")}<p class="meta">약관 ${VERS.terms} · 방침 ${VERS.privacy} · <a href="/terms.html" target="_blank" rel="noopener">이용약관 전문</a> · <a href="/privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전문</a></p><div><button class="btn" data-auth="signup">가입</button><button class="btn s" data-auth="resend">인증 메일 다시 받기</button></div><p class="meta">받은 인증 메일의 링크를 눌러야 로그인됩니다. 메일이 보이지 않으면 스팸함을 확인하거나 위 버튼으로 다시 받으세요.</p>`}
 function accountPage(){
- if(!sbOn())return loginPage();if(RECOV)return `<h1 style="margin-top:36px">새 비밀번호 설정</h1><p class="meta">링크 확인이 끝났습니다. 새 비밀번호를 정하면 바로 로그인됩니다.</p>${authNote()}<div id="authmsg">${amsg()}</div><div class="fg" style="grid-template-columns:1fr">${inp("a_pw","새 비밀번호(8자 이상)","password",'autocomplete="new-password"')}</div><div><button class="btn" data-auth="newpw">변경</button></div>`;
+ if(!sbOn())return loginPage();
+ if(RECOV)return `<h1 style="margin-top:36px">새 비밀번호 설정</h1><p class="meta">링크 확인이 끝났습니다. 새 비밀번호를 정하면 바로 로그인됩니다.</p>${authNote()}<div id="authmsg">${amsg()}</div><div class="fg" style="grid-template-columns:1fr"><label class="fl"><span>새 비밀번호(8자 이상)</span><span class="pwwrap"><input id="a_pw" type="password" autocomplete="new-password"><button type="button" class="pwtog" data-pwtoggle="a_pw" aria-pressed="false" aria-label="비밀번호 표시">보기</button></span></label></div><div><button class="btn" data-auth="newpw">변경</button></div>`;
  if(!SESS)return loginPage();
- return `<h1 style="margin-top:36px">내 계정</h1>${authOk()}${amsg()}<div class="facts"><div><small>이메일</small>${esc((ME&&ME.email)||SESS.user.email||"")}</div><div><small>권한</small>${isAdm()?"최고 권한 개발자":(ME&&ME.role==="teacher"?"교사 회원":"학생 회원")}</div><div><small>클라우드 저장</small>${PULLED?(SYNCED?"켜짐 · "+esc(SYNCED)+" 저장":"켜짐 · 변경 시 자동 저장"):"대기"}</div></div>
- <h2>동의 기록</h2><p class="meta">가입할 때 동의한 약관·방침 버전과 시각입니다. 서버에 기록되며 직접 고칠 수 없습니다.</p>${(()=>{const L=CONS||[];const NM={terms:"이용약관",privacy:"개인정보 처리방침",age14:"만 14세 이상 확인"};return L.length?`<div class="tw"><table><thead><tr><th scope="col">문서</th><th scope="col">버전</th><th scope="col">동의 시각</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(NM[x.doc]||x.doc)}</td><td>${esc(x.version)}</td><td>${esc(fmtDT(x.agreed_at))}</td></tr>`).join("")}</tbody></table></div>`:`<p class="meta">기록을 불러오지 못했습니다. 새로고침해 주세요.</p>`})()}<h2>내 데이터</h2><p class="meta">로그인한 계정의 성적·관심 목록은 내 계정에만 저장되고, 나만 열어 볼 수 있습니다. 내려받기와 탈퇴도 직접 할 수 있습니다. 저장 방식은 <a href="/privacy.html">개인정보 처리방침</a>에 적어 두었습니다.</p><p class="meta">교사 승인(교사 회원) 계정은 <a href="#/teacher">교사용 내신 관리</a>에서 학급·학생·성적을 서버에 저장할 수 있고, 이 자료도 교사 본인 계정만 읽고 쓸 수 있습니다.</p><div><button class="btn s" data-auth="push">지금 클라우드에 저장</button><button class="btn s" data-auth="export">내 데이터 내려받기(JSON)</button>${isAdm()?`<a class="btn s" href="#/dev">개발자 콘솔</a>`:""}<button class="btn s" data-auth="logout">로그아웃</button><button class="btn s" data-auth="logoutall">모든 기기에서 로그아웃</button></div>
- <h2>계정 탈퇴</h2><p class="meta">계정과 저장된 성적·관심 정보·동의 기록이 바로 삭제되며 되돌릴 수 없습니다. 같은 이메일로 다시 가입할 수 있지만 이전 자료는 복구되지 않습니다.</p>${inp("a_delpw","현재 비밀번호","password",'autocomplete="current-password"')}${inp("a_del","확인을 위해 ‘탈퇴’를 입력")}<button class="btn s" data-auth="delete">탈퇴</button>`}
+ const email=emailOf(),role=isAdm()?"최고 권한 개발자":(ME&&ME.role==="teacher"?"교사 회원":"학생 회원");
+ const nm=dnOf(),ini=String(nm||email||"?").trim().slice(0,1).toUpperCase();
+ const joined=SESS.user.created_at?fmtD(SESS.user.created_at):"",lastIn=SESS.user.last_sign_in_at?fmtDT(SESS.user.last_sign_in_at):"";
+ const sl=sv().map(byN).filter(Boolean),rc=ls.get("rc",[]),rv=(ls.get("rv",[])||[]).map(byN).filter(Boolean),p=prefs();
+ const consent=(()=>{const L=CONS||[];const NM={terms:"이용약관",privacy:"개인정보 처리방침",age14:"만 14세 이상 확인"};return L.length?`<div class="tw"><table><thead><tr><th scope="col">문서</th><th scope="col">버전</th><th scope="col">동의 시각</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(NM[x.doc]||x.doc)}</td><td>${esc(x.version)}</td><td>${esc(fmtDT(x.agreed_at))}</td></tr>`).join("")}</tbody></table></div>`:`<p class="meta">기록을 불러오지 못했습니다. 새로고침해 주세요.</p>`})();
+ return `<h1 style="margin-top:36px">내 계정</h1>${authOk()}${amsg()}
+ <div class="acct-head"><div class="acct-av" aria-hidden="true">${esc(ini)}</div><div><b>${esc(nm||"표시 이름 없음")}</b><br><span class="meta">${esc(email)}</span><br><span class="meta">${role}${joined?" · "+esc(joined)+" 가입":""}</span></div></div>
+ <h2>프로필</h2><div class="dnrow"><label class="fl"><span>표시 이름</span><input id="a_dn" maxlength="20" autocomplete="nickname" value="${esc(displayName())}" placeholder="예: 지윤"></label><button class="btn s" data-auth="savedn">저장</button></div>
+ <p class="setnote">표시 이름은 계정의 저장 데이터에 함께 보관되어 다른 기기에서도 보입니다. 이메일은 로그인 아이디로 쓰이며 바꾸려면 문의해 주세요.</p>
+ <h2>로그인·보안</h2><div class="setcard">
+ <div class="setrow"><div><b>로그인 상태</b><small>${esc(keepOn()?"이 기기에서 로그인 유지 중":"탭을 닫으면 로그아웃됩니다")}${lastIn?" · 최근 로그인 "+esc(lastIn):""}</small></div><div><button class="btn s" data-auth="logout">로그아웃</button><button class="btn s" data-auth="logoutall">모든 기기에서 로그아웃</button></div></div>
+ <div class="setrow"><div><b>비밀번호</b><small>본인 이메일로 재설정 링크를 보내 드립니다. 링크는 한 번만 쓸 수 있습니다.</small></div><button class="btn s" data-auth="resetpw">재설정 메일 받기</button></div>
+ </div>
+ <h2>관심 대학·학과 <i>${sl.length}</i></h2>
+ ${sl.length?`<ul class="listm">${sl.map(e=>`<li><a href="#/d/${id(e)}">${esc(e.n)}</a><span style="display:flex;gap:8px;align-items:center"><span class="meta">${e.t}</span><button type="button" class="x" data-s="${esc(e.n)}" aria-label="${esc(e.n)} 저장 해제">✕</button></span></li>`).join("")}</ul>`:`<div class="notice">저장한 대학·학과가 없습니다. 대학·학과 화면의 ☆를 누르면 여기에 모입니다.</div>`}
+ <p><a class="btn s" href="#/saved">관심 설정·맞춤 추천</a></p>
+ <h2>최근 검색어</h2><div class="setcard">
+ <div class="setrow"><div><b>최근 검색어 저장</b><small>끄면 새 검색어를 이 기기에 저장하지 않습니다. 이미 저장된 기록은 아래에서 지울 수 있습니다.</small></div><label class="sw"><input type="checkbox" data-settoggle="rc" ${p.rc?"checked":""} aria-label="최근 검색어 저장"> <span>저장</span></label></div>
+ ${rc.length?`<ul class="listm">${rc.map(x=>`<li><span>${esc(x)}</span><button type="button" class="x" data-rcx="${esc(x)}" aria-label="${esc(x)} 검색 기록 삭제">✕</button></li>`).join("")}</ul><div><button class="btn s" type="button" data-rclr>검색 기록 전체 삭제</button></div>`:`<p class="setnote">저장된 검색어가 없습니다.</p>`}
+ </div>
+ <h2>최근 본 대학·학과</h2>
+ ${rv.length?`<ul class="listm">${rv.map(e=>`<li><a href="#/d/${id(e)}">${esc(e.n)}</a><span style="display:flex;gap:8px;align-items:center"><span class="meta">${e.t}</span><button type="button" class="x" data-rvx="${esc(e.n)}" aria-label="${esc(e.n)} 최근 본 기록 삭제">✕</button></span></li>`).join("")}</ul><div><button class="btn s" type="button" data-rvclr>최근 본 기록 전체 삭제</button></div>`:`<p class="setnote">최근 본 기록이 없습니다.</p>`}
+ <h2>화면·표시 설정</h2>${displaySettingsHTML()}
+ <h2>계정 데이터</h2><p class="meta">로그인한 계정의 성적·관심 목록은 내 계정에만 저장되고 나만 열어 볼 수 있습니다. 내려받기와 탈퇴도 직접 할 수 있습니다.</p>
+ <div><button class="btn s" data-auth="push">지금 클라우드에 저장</button><button class="btn s" data-auth="export">내 데이터 내려받기(JSON)</button>${isAdm()?`<a class="btn s" href="#/dev">개발자 콘솔</a>`:""}</div>
+ <p class="meta">이 기기에만 저장된 정보는 <a href="#/settings">화면·데이터 설정</a>에서 확인하고 지울 수 있습니다. 저장 방식은 <a href="/privacy.html">개인정보 처리방침</a>에 적어 두었습니다.</p>
+ <h2>동의 기록</h2><p class="meta">가입할 때 동의한 약관·방침 버전과 시각입니다. 서버에 기록되며 직접 고칠 수 없습니다.</p>${consent}
+ <h2>계정 탈퇴</h2><details class="setcard"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700">탈퇴 절차 보기</summary><p class="meta">계정과 저장된 성적·관심 정보·동의 기록이 바로 삭제되며 되돌릴 수 없습니다. 같은 이메일로 다시 가입할 수 있지만 이전 자료는 복구되지 않습니다.</p>${inp("a_delpw","현재 비밀번호","password",'autocomplete="current-password"')}${inp("a_del","확인을 위해 ‘탈퇴’를 입력")}<button class="btn s" data-auth="delete">탈퇴</button></details>`;
+}
+function busyBtn(k,on,label){const b=document.querySelector('[data-auth="'+k+'"]');if(!b)return;
+ if(on){if(!b.dataset.t)b.dataset.t=b.textContent;b.disabled=true;b.setAttribute("aria-busy","true");b.classList.add("busy");if(label)b.textContent=label}
+ else{b.disabled=false;b.removeAttribute("aria-busy");b.classList.remove("busy");if(b.dataset.t)b.textContent=b.dataset.t}}
 async function authDo(k){const v=id_=>($("#"+id_)||{value:""}).value.trim(),ck=id_=>!!($("#"+id_)&&$("#"+id_).checked);AMSG="";
  try{
-  if(k==="login"){const em=v("a_email"),pw=($("#a_pw")||{}).value||"";if(!em)throw authField("이메일을 입력해 주세요.","a_email");if(!pw)throw authField("비밀번호를 입력해 주세요.","a_pw");const r=await SBC.auth.signInWithPassword({email:em,password:pw});if(r.error)throw r.error;try{const ss=(await SBC.auth.getSession()).data.session;if(ss)await SBC.from("auth_events").insert({user_id:ss.user.id,event:"login"})}catch(_){}await loadMe();RECOV=false;location.hash="#/account"}
+  if(k==="login"){const em=v("a_email"),pw=($("#a_pw")||{}).value||"";
+   if(!em)throw authField("이메일을 입력해 주세요.","a_email");
+   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))throw authField("이메일 형식을 확인해 주세요. 예: name@example.com","a_email");
+   if(!pw)throw authField("비밀번호를 입력해 주세요.","a_pw");
+   busyBtn("login",true,"로그인 중…");
+   const wantKeep=ck("a_keep");
+   if(wantKeep!==keepOn()){setKeep(wantKeep);SBC=mkClient();hookAuth(SBC)}
+   const nmMail=ck("a_rem");
+   const r=await SBC.auth.signInWithPassword({email:em,password:pw});if(r.error)throw r.error;
+   try{if(nmMail)localStorage.setItem(REMK,em);else localStorage.removeItem(REMK)}catch(_){}
+   try{localStorage.setItem(UIDK,r.data.user.id)}catch(_){}
+   try{const ss=(await SBC.auth.getSession()).data.session;if(ss)await SBC.from("auth_events").insert({user_id:ss.user.id,event:"login"})}catch(_){}
+   await loadMe();RECOV=false;location.hash="#/account"}
   else if(k==="signup"){const e=v("a_email"),pw=$("#a_pw").value;
    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))throw authField("이메일 형식을 확인해 주세요. 예: name@example.com","a_email");if(pw.length<8)throw authField("비밀번호는 8자 이상으로 정해 주세요.","a_pw");
    if(!ck("a_terms")||!ck("a_priv"))throw authField("필수 항목에 동의해 주세요.","a_terms");if(!ck("a_age"))throw authField("만 14세 이상 확인에 체크해 주세요.","a_age");
+   busyBtn("signup",true,"가입 중…");
    const r=await SBC.auth.signUp({email:e,password:pw,options:{emailRedirectTo:location.origin+"/",data:{consent_terms:VERS.terms,consent_privacy:VERS.privacy,age14:"true",age14_checked_at:new Date().toISOString()}}});if(r.error)throw r.error;
-   AMSG=r.data&&r.data.session?"가입 완료":"가입 완료. 받은 인증 메일의 링크를 누른 뒤 로그인하세요."}
+   AMSG=r.data&&r.data.session?"가입 완료":"가입 완료. 받은 인증 메일의 링크를 누른 뒤 로그인하세요.";busyBtn("signup",false)}
   else if(k==="resend"){const e=v("a_email");if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))throw new Error("이메일 형식을 확인하세요");const r=await SBC.auth.resend({type:"signup",email:e});if(r.error)throw r.error;AMSG="인증 메일을 다시 보냈습니다. 메일함과 스팸함을 확인해 주세요."}
   else if(k==="reset"){const e=v("a_email");if(!e)throw authField("재설정 메일을 받을 이메일을 입력해 주세요.","a_email");const r=await SBC.auth.resetPasswordForEmail(e,{redirectTo:location.origin+"/"});if(r.error)throw r.error;AMSG="재설정 메일을 보냄(해당 이메일이 가입되어 있는 경우)"}
-  else if(k==="newpw"){const pw=$("#a_pw").value;if(pw.length<8)throw new Error("비밀번호는 8자 이상");const r=await SBC.auth.updateUser({password:pw});if(r.error)throw r.error;RECOV=false;await saveAuthEvent("password_changed");AMSG="비밀번호를 바꿨습니다. 새 비밀번호로 로그인되었습니다."}
+  else if(k==="resetpw"){const em=emailOf();if(!em)throw new Error("이메일을 확인하지 못했습니다. 새로고침한 뒤 다시 시도해 주세요.");busyBtn("resetpw",true,"보내는 중…");const r=await SBC.auth.resetPasswordForEmail(em,{redirectTo:location.origin+"/"});if(r.error)throw r.error;busyBtn("resetpw",false);AMSG="재설정 메일을 보냈습니다. 메일함과 스팸함을 확인해 주세요."}
+  else if(k==="savedn"){const n=v("a_dn");if(n&&n.length>20)throw new Error("표시 이름은 20자까지 쓸 수 있습니다");ls.set("dn",n);AMSG=n?"표시 이름을 저장했습니다.":"표시 이름을 비웠습니다."}
+  else if(k==="newpw"){const pw=$("#a_pw").value;if(pw.length<8)throw new Error("비밀번호는 8자 이상");busyBtn("newpw",true,"변경 중…");const r=await SBC.auth.updateUser({password:pw});if(r.error)throw r.error;busyBtn("newpw",false);RECOV=false;await saveAuthEvent("password_changed");AMSG="비밀번호를 바꿨습니다. 새 비밀번호로 로그인되었습니다."}
   else if(k==="push"){await pushSaved();AMSG="클라우드에 저장됨"}
-  else if(k==="logout"){await SBC.auth.signOut();SESS=null;ME=null;MEE=false;CONS=null;location.hash="#/"}
-  else if(k==="logoutall"){await saveAuthEvent("logout_all");await SBC.auth.signOut({scope:"global"});SESS=null;ME=null;MEE=false;CONS=null;AMSG="모든 기기에서 로그아웃했습니다";location.hash="#/"}
-  else if(k==="export"){const r=await SBC.from("user_saved_data").select("*").eq("user_id",SESS.user.id);const out={account:{email:(ME&&ME.email)||SESS.user.email},user_saved_data:r.data||[]};
+  else if(k==="logout"){await SBC.auth.signOut();SESS=null;ME=null;MEE=false;CONS=null;PULLED="";SYNCED="";RECOV=false;AMSG="";location.hash="#/"}
+  else if(k==="logoutall"){await saveAuthEvent("logout_all");await SBC.auth.signOut({scope:"global"});SESS=null;ME=null;MEE=false;CONS=null;PULLED="";SYNCED="";RECOV=false;AMSG="모든 기기에서 로그아웃했습니다";location.hash="#/"}
+  else if(k==="export"){const r=await SBC.from("user_saved_data").select("*").eq("user_id",SESS.user.id);const out={account:{email:emailOf()},display_name:displayName(),user_saved_data:r.data||[]};
    const b=new Blob([JSON.stringify(out,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="nexora-my-data.json";a.click();AMSG="내려받음"}
-  else if(k==="delete"){if(v("a_del")!=="탈퇴")throw new Error("‘탈퇴’를 정확히 입력하세요");const pw=($("#a_delpw")||{}).value||"";if(!pw)throw new Error("현재 비밀번호를 입력해 주세요");const cfr=await SBC.auth.signInWithPassword({email:(ME&&ME.email)||SESS.user.email,password:pw});if(cfr.error)throw new Error("비밀번호가 맞지 않습니다");const r=await SBC.rpc("delete_my_account");if(r.error)throw r.error;LS_ALL.forEach(x=>{try{localStorage.removeItem(x)}catch(_){}});await SBC.auth.signOut();SESS=null;ME=null;MEE=false;CONS=null;AMSG="탈퇴 처리됨";location.hash="#/login"}
- }catch(e){showAuthError(e);return}
+  else if(k==="delete"){if(v("a_del")!=="탈퇴")throw new Error("‘탈퇴’를 정확히 입력하세요");const pw=($("#a_delpw")||{}).value||"";if(!pw)throw new Error("현재 비밀번호를 입력해 주세요");const cfr=await SBC.auth.signInWithPassword({email:emailOf(),password:pw});if(cfr.error)throw new Error("비밀번호가 맞지 않습니다");const r=await SBC.rpc("delete_my_account");if(r.error)throw r.error;LS_ALL.forEach(x=>{try{localStorage.removeItem(x);sessionStorage.removeItem(x)}catch(_){}});await SBC.auth.signOut();SESS=null;ME=null;MEE=false;CONS=null;AMSG="탈퇴 처리됨";location.hash="#/login"}
+ }catch(e){busyBtn(k,false);showAuthError(e);return}
  KEEP=true;route()}
-/* ---------- 공지·일정 표시 ---------- */
 function noticeStrip(){const L=REMOTE.ntc||[];if(!L.length)return"";
  return `<section class="sec" style="margin-top:24px"><div class="sh2"><h2>공지</h2><small><a href="#/notice">전체 ${L.length}건</a></small></div>${L.slice(0,2).map(n=>`<div class="res"><b><a href="#/notice">${esc(n.title)}</a></b> ${n.pinned?"<span class=\"stt\">고정</span>":""}<br><span class="meta">${fmtD(n.created_at)} · ${esc((n.body||"").slice(0,80))}${(n.body||"").length>80?"…":""}</span></div>`).join("")}</section>`}
 function noticePage(){const L=REMOTE.ntc||[];
@@ -3283,6 +3540,14 @@ document.addEventListener("click",e=>{const t=e.target;
  if(t.closest("[data-twes]")){const c=twCls();if(!c)return;dl("class-"+c.name+"-students.csv","번호,이름\n"+c.stu.map(x=>[x.no,x.name].map(csvCell).join(",")).join("\n"));toast("학생 CSV를 내려받았습니다");return}
  if(t.closest("[data-twec]")){const c=twCls();if(!c)return;dl("class-"+c.name+"-scores.csv","번호,이름,과목,학기,이수단위,등급\n"+c.sc.map(x=>{const st=c.stu.find(y=>y.id===x.sid);return [st?st.no:"",st?st.name:"",x.subj,x.sem,x.unit,x.grade].map(csvCell).join(",")}).join("\n"));toast("성적 CSV를 내려받았습니다");return}
  const at=t.closest("[data-at]");if(at){AT=at.dataset.at;AMSG="";KEEP=true;route();return}
+ const pwt=t.closest("[data-pwtoggle]");if(pwt){const pi=$("#"+pwt.dataset.pwtoggle);if(pi){const sh=pi.type==="password";pi.type=sh?"text":"password";pwt.setAttribute("aria-pressed",sh?"true":"false");pwt.setAttribute("aria-label",sh?"비밀번호 숨기기":"비밀번호 표시");pwt.textContent=sh?"숨기기":"보기";try{pi.focus()}catch(_){}}return}
+ const stb=t.closest("[data-set]");if(stb){const [sk,val]=stb.dataset.set.split(":");setPref(sk,val);const grp=stb.parentElement;if(grp)[...grp.querySelectorAll("[data-set]")].forEach(b=>b.setAttribute("aria-pressed",b===stb?"true":"false"));if(sk==="rc"){KEEP=true;route()}return}
+ if(t.closest("[data-setreset]")){resetPrefs();KEEP=true;route();toast("화면 설정을 기본값으로 되돌렸습니다");return}
+ const rcx=t.closest("[data-rcx]");if(rcx){ls.set("rc",(ls.get("rc",[])||[]).filter(x=>x!==rcx.dataset.rcx));KEEP=true;route();return}
+ if(t.closest("[data-rclr]")){ls.set("rc",[]);KEEP=true;route();toast("검색 기록을 모두 지웠습니다");return}
+ const rvx=t.closest("[data-rvx]");if(rvx){ls.set("rv",(ls.get("rv",[])||[]).filter(x=>x!==rvx.dataset.rvx));KEEP=true;route();return}
+ if(t.closest("[data-rvclr]")){ls.set("rv",[]);KEEP=true;route();toast("최근 본 기록을 모두 지웠습니다");return}
+ if(t.closest("#sqx")){const qi=$("#sq");if(qi){qi.value="";qi.dispatchEvent(new Event("input"));qi.focus()}return}
  const au=t.closest("[data-auth]");if(au){authDo(au.dataset.auth);return}
  const ad=t.closest("[data-adm]");if(ad){admDo(ad.dataset.adm,ad.dataset.id);return}
  const er_=t.closest("[data-erres]");if(er_){errResolve(+er_.dataset.erres);return}
