@@ -16,6 +16,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1E3A8A">
+<script>(function(){try{var p=JSON.parse(localStorage.getItem("nxs")||"{}")||{};var d=document.documentElement,os=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";var t=p.theme||"system";d.dataset.theme=(t==="system"?os:t);if(p.fs==="lg")d.dataset.fs="lg";if(p.fs==="sm")d.dataset.fs="sm";var m=document.querySelector('meta[name="theme-color"]');if(m&&d.dataset.theme==="dark")m.content="#0D1524";}catch(e){}})();</script>
 <meta name="google-site-verification" content="xAG_Y2364TxoyR_XFgqvcp9zTZ5b_Nl07eL5n_SeZ4o">
 <meta name="naver-site-verification" content="38adbbde680a30724ee60571d885cdea25185bda">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -49,7 +50,13 @@ footer{border-top:1px solid var(--line);background:var(--bg);font-size:14px;colo
 footer .in{max-width:960px;margin:0 auto;padding:24px 16px;display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 footer a{color:var(--b);display:inline-flex;align-items:center;min-height:44px}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:10px 14px;z-index:9;border:2px solid var(--navy-600);border-radius:8px}
-.tag{font-size:14px;color:var(--sub);border:1px solid var(--line);background:#fff;padding:2px 8px;border-radius:6px;display:inline-block}</style>
+.tag{font-size:14px;color:var(--sub);border:1px solid var(--line);background:#fff;padding:2px 8px;border-radius:6px;display:inline-block}
+/* 화면 설정(앱과 같은 localStorage 키 nxs)을 정적 페이지에도 적용합니다. */
+html[data-theme="dark"]{color-scheme:dark;--ink-900:#E9EEF8;--ink-700:#C9D4E5;--ink-500:#A2B1C7;--navy-800:#A9C6FF;--navy-600:#8FB4FF;--navy-50:#17233A;--line:#2A3850;--surface:#0D1524;--bg:#121C2C;--sub:#A2B1C7;--ink:#E9EEF8}
+html[data-theme="dark"] .cta a.btn{background:#2B55C9;border-color:#2B55C9;color:#fff}
+html[data-theme="dark"] .tag,html[data-theme="dark"] .skip:focus{background:var(--surface)}
+html[data-fs="lg"] body{font-size:18.2px}
+html[data-fs="sm"] body{font-size:15px}</style>
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
