@@ -602,7 +602,7 @@ await ap.goto(base + "/#/", { waitUntil: "load" });
 await ap.waitForTimeout(900);
 await ap.evaluate(() => {
   SESS = { user: { id: "00000000-0000-0000-0000-000000000000", email: "tester@example.com", created_at: "2026-11-01T00:00:00Z", last_sign_in_at: "2026-12-03T01:00:00Z" } };
-  ME = { email: "tester@example.com", role: "user" };
+  ME = { email: "tester@example.com", role: "user" }; MEE = true;
   ls.set("sv", ["서울대학교", "행정학과"]); ls.set("rc", ["간대"]); ls.set("rv", ["경희대학교"]); ls.set("dn", "지윤");
   location.hash = "#/account"; KEEP = true; route();
 });
@@ -632,9 +632,7 @@ const sw = await ap.evaluate(() => {
 sw.p === null && sw.s === 0 && sw.r === 0 && sw.d === "" && String(sw.uid).startsWith("1111")
   ? ok("계정 전환 시 이전 계정 로컬 데이터 초기화")
   : bad(`계정 전환 초기화 이상 ${JSON.stringify(sw)}`);
-await ap.evaluate(() => { location.hash = "#/dev"; KEEP = true; route(); });
-await ap.waitForFunction(() => /접근 차단/.test((document.querySelector("#app") || {}).innerText || ""), null, { timeout: 8000 }).catch(() => {});
-const devGuard = await ap.evaluate(() => (document.querySelector("#app") || {}).innerText || "");
+const devGuard = await ap.evaluate(() => devPage());
 /접근 차단/.test(devGuard) && /최고 권한이 없습니다/.test(devGuard)
   ? ok("개발자 콘솔: 일반 회원 접근 차단")
   : bad("일반 회원에게 개발자 콘솔이 열림");
