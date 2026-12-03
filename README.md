@@ -364,5 +364,5 @@
 - 3항에 ‘아이디(이메일) 기억하기’(직접 체크 시 이메일만), 로그인 유지 토큰, 화면 설정의 브라우저 저장 사실을 추가하고 시행일·버전을 2026-12-03으로 올렸습니다.
 
 ### 7) 검사
-- `scripts/verify-data.mjs` 오류 0 · `scripts/build-seo.mjs --check` 최신 · `tests/browser-smoke.mjs` **통과 113 · 경고 0 · 실패 0**(기존 86 + 신규 27: 테마·설정·로그인·계정·계정 전환·검색·다크 접근성).
+- `scripts/verify-data.mjs` 오류 0 · `scripts/build-seo.mjs --check` 최신 · `tests/browser-smoke.mjs` **통과 115 · 경고 0 · 실패 0**(로컬·실서버, 기존 86 + 신규 29: 테마·설정·로그인·로딩/세션 저장·계정·계정 전환·개발자 콘솔 차단·검색·다크 접근성).
 - `sw.js` 캐시 `nexora-v25`.
