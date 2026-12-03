@@ -579,13 +579,21 @@ keepTest.skip
   ? warn("세션 저장 위치를 확인하지 못했습니다(Supabase 라이브러리 없음)")
   : keepTest.isSess && keepTest.isLoc ? ok("로그인 유지 끔=sessionStorage · 켬=localStorage") : bad(`세션 저장 위치 이상 ${JSON.stringify(keepTest)}`);
 
-await page.evaluate(() => localStorage.setItem("nexora_rem_email", "saved@example.com"));
-await page.reload({ waitUntil: "load" });
-await page.waitForSelector("#a_email", { timeout: 15000 }).catch(() => {});
-await page.waitForTimeout(300);
-const remPre = await page.evaluate(() => ({ v: document.querySelector("#a_email").value, c: document.querySelector("#a_rem").checked }));
+const rctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const rp = await rctx.newPage();
+await rp.addInitScript(() => { try { localStorage.setItem("nexora_rem_email", "saved@example.com"); } catch (e) {} });
+await rp.goto(base + "/#/login", { waitUntil: "load" });
+await rp.waitForSelector("#a_email", { timeout: 20000 }).catch(() => {});
+await rp.waitForTimeout(300);
+const remPre = await rp.evaluate(() => ({ v: (document.querySelector("#a_email") || {}).value, c: !!(document.querySelector("#a_rem") || {}).checked }));
 remPre.v === "saved@example.com" && remPre.c ? ok("아이디 기억하기: 체크한 이메일만 미리 채움") : bad(`아이디 기억 복원 이상 ${JSON.stringify(remPre)}`);
-await page.evaluate(() => localStorage.removeItem("nexora_rem_email"));
+if (remPre.v === "saved@example.com") {
+  await rp.click("[data-remclr]");
+  await rp.waitForTimeout(300);
+  const remClr = await rp.evaluate(() => ({ v: document.querySelector("#a_email").value, c: document.querySelector("#a_rem").checked, k: localStorage.getItem("nexora_rem_email") }));
+  remClr.v === "" && remClr.c === false && remClr.k === null ? ok("저장된 이메일 지우기") : bad(`이메일 지우기 이상 ${JSON.stringify(remClr)}`);
+}
+await rctx.close();
 
 /* 계정 화면(가짜 세션으로 화면만 검사, 서버 저장 없음) */
 const actx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -624,6 +632,12 @@ const sw = await ap.evaluate(() => {
 sw.p === null && sw.s === 0 && sw.r === 0 && sw.d === "" && String(sw.uid).startsWith("1111")
   ? ok("계정 전환 시 이전 계정 로컬 데이터 초기화")
   : bad(`계정 전환 초기화 이상 ${JSON.stringify(sw)}`);
+await ap.evaluate(() => { location.hash = "#/dev"; KEEP = true; route(); });
+await ap.waitForFunction(() => /접근 차단/.test((document.querySelector("#app") || {}).innerText || ""), null, { timeout: 8000 }).catch(() => {});
+const devGuard = await ap.evaluate(() => (document.querySelector("#app") || {}).innerText || "");
+/접근 차단/.test(devGuard) && /최고 권한이 없습니다/.test(devGuard)
+  ? ok("개발자 콘솔: 일반 회원 접근 차단")
+  : bad("일반 회원에게 개발자 콘솔이 열림");
 await actx.close();
 
 /* 검색: 지우기 버튼·기록 끄기·저장 */
