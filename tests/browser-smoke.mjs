@@ -599,15 +599,19 @@ await rctx.close();
 const actx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 const ap = await actx.newPage();
 await ap.goto(base + "/#/", { waitUntil: "load" });
-await ap.waitForTimeout(900);
-await ap.evaluate(() => {
-  SESS = { user: { id: "00000000-0000-0000-0000-000000000000", email: "tester@example.com", created_at: "2026-11-01T00:00:00Z", last_sign_in_at: "2026-12-03T01:00:00Z" } };
-  ME = { email: "tester@example.com", role: "user" }; MEE = true;
-  ls.set("sv", ["서울대학교", "행정학과"]); ls.set("rc", ["간대"]); ls.set("rv", ["경희대학교"]); ls.set("dn", "지윤");
-  location.hash = "#/account"; KEEP = true; route();
-});
-await ap.waitForSelector("#a_dn", { timeout: 15000 }).catch(() => {});
-await ap.waitForTimeout(400);
+await ap.waitForFunction(() => typeof SBC !== "undefined" && SBC !== null, null, { timeout: 15000 }).catch(() => {});
+await ap.waitForTimeout(1200);
+for (let i = 0; i < 4; i++) {
+  await ap.evaluate(() => {
+    SESS = { user: { id: "00000000-0000-0000-0000-000000000000", email: "tester@example.com", created_at: "2026-11-01T00:00:00Z", last_sign_in_at: "2026-12-03T01:00:00Z" } };
+    ME = { email: "tester@example.com", role: "user" }; MEE = true;
+    ls.set("sv", ["서울대학교", "행정학과"]); ls.set("rc", ["간대"]); ls.set("rv", ["경희대학교"]); ls.set("dn", "지윤");
+    location.hash = "#/account"; KEEP = true; route();
+  });
+  await ap.waitForTimeout(500);
+  if (await ap.evaluate(() => !!document.querySelector("#a_dn"))) break;
+}
+await ap.waitForTimeout(300);
 const acc = await ap.evaluate(() => {
   const t = document.querySelector("#app").innerText;
   return {
