@@ -2305,7 +2305,7 @@ function psRowsHTML(d){
  const show=rows.slice(0,PST_N);
  return `<p class="meta" role="status">${y}학년도 학과 ${rows.length}개${rows.length>show.length?` · ${show.length}개 표시`:""}</p>
  <div class="cmpw"><table class="cmp narrow"><thead><tr><th scope="col">학과</th><th scope="col">단과대학</th><th scope="col" style="text-align:right">모집인원</th><th scope="col" style="text-align:right">지원자</th><th scope="col" style="text-align:right">경쟁률</th><th scope="col" style="text-align:right">충원율</th></tr></thead><tbody>
- ${show.map(x=>`<tr><td><b>${esc(x[0])}</b></td><td><span class="meta">${esc(x[1]||"–")}</span></td><td style="text-align:right">${x[3].toLocaleString()}</td><td style="text-align:right">${x[4].toLocaleString()}</td><td style="text-align:right"><b>${x[5]==null?"–":x[5]}</b></td><td style="text-align:right">${x[6]==null?"–":x[6]+"%"}</td></tr>`).join("")}
+ ${show.map(x=>`<tr><td><b>${esc(x[0])}</b></td><td><span class="meta">${esc(x[1]||"–")}</span></td><td style="text-align:right">${x[3].toLocaleString()}</td><td style="text-align:right">${x[4].toLocaleString()}</td><td style="text-align:right"><b>${x[5]==null?"–":x[5]}</b></td><td style="text-align:right">${x[6]==null?"–":(Math.round(x[6]*10)/10)+"%"}</td></tr>`).join("")}
  </tbody></table></div>
  ${rows.length>show.length?`<div><button class="btn s" type="button" data-psmore>+${Math.min(30,rows.length-show.length)}개 더 보기</button></div>`:""}`;
 }
@@ -2350,7 +2350,7 @@ function rightsAdminHTML(){
  const R=rightsRows(),st=Object.keys((RIGHTS._meta||{}).statusLegend||{});
  const cnt={};R.forEach(({d})=>cnt[d.permission_status]=(cnt[d.permission_status]||0)+1);
  const blocked=R.filter(x=>x.d.commercial_use==="not_allowed");
- const old=R.filter(x=>x.age!=null&&x.age>365);
+ const old=R.filter(x=>x.age!=null&&x.age>365&&x.d.used===true);
  const byId={},byUrl={},dups=new Set();
  R.forEach(({d})=>{if(d.dataset_id){if(byId[d.dataset_id])dups.add(d.name);else byId[d.dataset_id]=d.name}
   if(d.source_url){if(byUrl[d.source_url])dups.add(d.name);else byUrl[d.source_url]=d.name}});
@@ -2361,7 +2361,7 @@ function rightsAdminHTML(){
  ${old.length?`<div class="warn"><b>기준일이 1년 넘은 자료 ${old.length}개</b><br>${old.map(x=>`${esc(x.d.name)}(${esc(x.d.reference_date||x.d.updated_at||"기준일 없음")})`).join(" · ")}<br>공시·공개 일정에 맞춰 다시 받아 갱신해야 합니다.</div>`:`<p class="meta">기준일이 1년을 넘은 자료는 없습니다.</p>`}
  ${dups.size?`<div class="warn"><b>중복 의심 자료 ${dups.size}건</b> · ${[...dups].map(esc).join(", ")}<br>같은 데이터셋 식별자나 원문 주소를 가리키면 한쪽을 정리하세요.</div>`:`<p class="meta">같은 데이터셋 식별자·원문 주소가 겹치는 자료는 없습니다.</p>`}
  <div class="cmpw"><table class="cmp narrow"><thead><tr><th scope="col">자료</th><th scope="col">이용허락범위</th><th scope="col">상업적 이용</th><th scope="col">기준</th><th scope="col">확인일</th><th scope="col">권리 상태</th></tr></thead><tbody>
- ${R.map(({d,age})=>`<tr><td><b>${esc(d.name)}</b><br><span class="meta">${esc(d.provider_name)}${d.dataset_id?` · 식별자 ${esc(d.dataset_id)}`:""}</span><br><a href="${esc(d.source_url)}" target="_blank" rel="noopener noreferrer nofollow">원문</a></td><td>${esc(d.license_type)}</td><td>${esc(CU_LABEL[d.commercial_use]||d.commercial_use)}</td><td>${esc([d.academic_year,d.reference_year,d.reference_date].filter(Boolean).join(" · ")||"–")}${age!=null&&age>365?`<br><span class="bd w">${age}일 지남</span>`:""}</td><td>${esc(d.verification_date)}</td><td><span class="bd ${d.permission_status==="APPROVED"?"":d.permission_status==="CONDITIONAL"?"o":"w"}">${esc(STATUS_LABEL[d.permission_status]||d.permission_status)}</span></td></tr>`).join("")}
+ ${R.map(({d,age})=>`<tr><td><b>${esc(d.name)}</b><br><span class="meta">${esc(d.provider_name)}${d.dataset_id?` · 식별자 ${esc(d.dataset_id)}`:""}</span><br><a href="${esc(d.source_url)}" target="_blank" rel="noopener noreferrer nofollow">원문</a></td><td>${esc(d.license_type)}</td><td>${esc(CU_LABEL[d.commercial_use]||d.commercial_use)}</td><td>${esc((()=>{const y=(d.reference_date||"").slice(0,4);const p=[d.academic_year,d.reference_year,d.reference_date].filter(Boolean);return [...new Set(p)].filter((v,i,arr)=>!(v===y&&i<arr.length-1)).join(" · ")||"–"})())}${age!=null&&age>365?`<br><span class="bd w">${age}일 지남</span>`:""}</td><td>${esc(d.verification_date)}</td><td><span class="bd ${d.permission_status==="APPROVED"?"":d.permission_status==="CONDITIONAL"?"o":"w"}">${esc(STATUS_LABEL[d.permission_status]||d.permission_status)}</span></td></tr>`).join("")}
  </tbody></table></div>
  <p class="meta">권리 등록부 갱신일 ${esc((RIGHTS._meta||{}).updated||UPD)} · 자료를 새로 받거나 이용 조건이 바뀌면 data/rights.json의 확인일·상태를 함께 고칩니다. 법률 판단이 필요한 항목은 전문가 검토 대상으로 남깁니다.</p>`;
 }
