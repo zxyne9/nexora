@@ -1,8 +1,8 @@
 {
  "_meta": {
   "title": "NEXORA 자료 권리 등록부",
-  "updated": "2026-12-04",
-  "checkedAt": "2026-12-04",
+  "updated": "2026-12-05",
+  "checkedAt": "2026-12-05",
   "note": "NEXORA가 쓰는 외부 자료마다 출처·이용 조건·상업적 이용 가능 여부·확인일을 적었습니다. 확인하지 못한 조건은 추측해 적지 않고 REVIEW_REQUIRED로 둡니다. 화면(#/data 관리자 구간, #/sources)과 data-rights 페이지, 이용약관 9항이 이 파일을 따릅니다. 법률 자문이 아닙니다.",
   "statusLegend": {
    "APPROVED": "이용 조건 확인 완료 — 지금 쓰는 방식 그대로 사용 가능",
@@ -28,9 +28,38 @@
    "third_party_rights": "none_known | included | unknown",
    "permission_status": "APPROVED | CONDITIONAL | REVIEW_REQUIRED | NOT_ALLOWED | EXPIRED",
    "verification_date": "NEXORA가 조건을 마지막으로 확인한 날"
+  },
+  "commercialFieldGuide": {
+   "commercial_safe": "true = 광고·유료 기능을 붙여도 되는 자료(공공누리 허용 범위·자체 제작·커리어넷). false = 광고·유료 모듈에서 참조하지 않는 자료(대학 입학처 개별 자료·이용 조건 미확인 자료)."
   }
  },
  "datasets": [
+  {
+   "id": "uni-entry-official",
+   "name": "각 대학 입학처 공식 입시결과 발췌",
+   "source_name": "각 대학 입학처 공식 입시결과 자료",
+   "source_url": "https://nexora-blue-eight.vercel.app/data/entry-results.json",
+   "provider_name": "각 대학 입학처",
+   "dataset_id": "",
+   "collected_at": "2026-12-05",
+   "updated_at": "",
+   "academic_year": "2025·2026",
+   "reference_year": "",
+   "license_type": "대학별 저작권 정책 — NEXORA는 확인한 수치와 기준 학년도만 출처·원문 링크와 함께 인용",
+   "commercial_use": "unknown",
+   "modification_allowed": "unknown",
+   "attribution_required": "required",
+   "redistribution_allowed": "unknown",
+   "third_party_rights": "unknown",
+   "permission_status": "REVIEW_REQUIRED",
+   "verification_date": "2026-12-05",
+   "used": true,
+   "used_for": "11개 대학(경희·연세·울산·경북·한양·이화·아주·인하·제주·강릉원주·강원) 입학처 공식 자료에서 확인한 입시결과 916건",
+   "where": "data/entry-results.json · 대학 상세 '입학처 공식 입시결과' · #/adm",
+   "note": "각 대학 입학처가 공개한 PDF·XLSX·게시글에서 확인한 값만 옮겼습니다. 대학별 저작권 정책이 달라 상업적 이용 가능 여부는 확인 전이며, 광고·유료 기능에는 쓰지 않습니다(commercial_safe=false). 권리자가 요청하면 해당 대학 자료를 바로 내립니다.",
+   "contact": "",
+   "commercial_safe": false
+  },
   {
    "id": "moe-dept-list-2024",
    "name": "학교별 학부·과(전공) 리스트(2024 하반기)",
@@ -57,7 +86,8 @@
    "where": "data/pubdept/*.json · 대학 상세 '대학알리미 공시 학과'",
    "attribution_text": "출처: 한국대학교육협의회 대학정보공시센터(대학알리미) 학교별 학부·과(전공) 리스트, 자료기준일 2024-10-07",
    "note": "공공데이터포털 등록 기준 이용허락범위 제한 없음이고, 대학알리미 공공데이터 이용정책도 영리목적 이용을 포함한 자유 활용을 보장합니다. 다만 대학알리미 이용약관 제10조·제20조는 서비스에서 얻은 정보의 복제·제3자 제공과 영리 목적 이용을 제한하므로, 공공데이터로 등록된 이 자료에 약관이 적용되는지는 기관 확인을 권장합니다(대학정보공시센터 02-6919-3891). 그때까지 출처를 표시하고 공시 수치를 그대로 씁니다.",
-   "contact": "한국대학교육협의회 대학정보공시센터 02-6919-3891 · open@kcue.or.kr"
+   "contact": "한국대학교육협의회 대학정보공시센터 02-6919-3891 · open@kcue.or.kr",
+   "commercial_safe": true
   },
   {
    "id": "kcue-uni-basic-api",
@@ -82,7 +112,8 @@
    "used_for": "대학 기본정보(학교구분·설립형태·소재지) API — 도입 후보",
    "where": "",
    "note": "XML·REST, 실시간 갱신. 조회할 때 조사년도(svyYr)를 지정하는 구조라 최신 조사년도를 확인하지 못했습니다. 활용신청 후 serviceKey가 필요합니다. 현재는 같은 항목을 공시 파일(15139338)과 대학 공식 홈페이지로 채우고 있습니다.",
-   "contact": "02-6919-3892"
+   "contact": "02-6919-3892",
+   "commercial_safe": true
   },
   {
    "id": "kcue-dept-api",
@@ -107,7 +138,8 @@
    "used_for": "학과별 학위과정·수업연한·계열·입학정원 API — 도입 후보(조사년도별 조회)",
    "where": "",
    "note": "serviceKey 필요. 조사년도(svyYr)를 지정해 조회합니다. 지금은 같은 성격의 공시 파일(15139338)로 학과 목록을 채웠고, 이 API는 학년도별 최신 값을 받는 데 씁니다.",
-   "contact": "02-6919-3892"
+   "contact": "02-6919-3892",
+   "commercial_safe": true
   },
   {
    "id": "kcue-basic-api",
@@ -132,7 +164,8 @@
    "used_for": "학교코드·지역코드·설립구분 코드표 — 도입 후보",
    "where": "",
    "note": "serviceKey 필요. 조사·공시년도를 지정해 조회하는 구조입니다. 코드표는 공시 파일에 들어 있는 학교코드로 일부 대체했습니다.",
-   "contact": "02-6919-3892"
+   "contact": "02-6919-3892",
+   "commercial_safe": true
   },
   {
    "id": "moe-curriculum",
@@ -159,7 +192,8 @@
    "used_for": "학과별 전공 교과목·이수구분·학점·교과목 해설 — 도입 후보(자료 5.7MB)",
    "where": "",
    "note": "교육과정 소개 문장을 공식 자료로 채우는 데 쓸 수 있습니다. 학과명이 공시 교육편제단위 기준이라 모집단위와 이름이 다를 수 있습니다.",
-   "contact": "02-6919-3891"
+   "contact": "02-6919-3891",
+   "commercial_safe": true
   },
   {
    "id": "moe-freshman-fill",
@@ -185,7 +219,8 @@
    "where": "data/pubstats/*.json · 대학 상세·정적 대학 페이지",
    "note": "공공누리 제1유형이라 출처를 표시하고 상업적으로 이용할 수 있습니다. 정원내 모집인원·지원자 기준이며 경쟁률·충원율은 원자료 값, 합계 경쟁률만 계산값입니다. 전문대학은 이 파일에 없어 별도 자료가 필요합니다.",
    "contact": "교육부 교육데이터정책과 044-203-6633",
-   "attribution_text": "출처: 교육부·한국대학교육협의회 대학정보공시센터 「신입생 충원 현황(학과별)」"
+   "attribution_text": "출처: 교육부·한국대학교육협의회 대학정보공시센터 「신입생 충원 현황(학과별)」",
+   "commercial_safe": true
   },
   {
    "id": "academyinfo-disclosure",
@@ -211,7 +246,8 @@
    "used_for": "등록금·취업률·장학금·기숙사·학생 현황 등 공시 항목 — 대체 후보",
    "where": "",
    "note": "홈페이지에서 항목·연도를 골라 내려받는 화면(최대 10개 항목)이라 자동 수집을 하지 않았습니다. 등록금·취업률은 지금 화면에 없고, 이 자료를 받은 뒤 공식 수치로만 넣습니다.",
-   "contact": "02-6919-3891"
+   "contact": "02-6919-3891",
+   "commercial_safe": true
   },
   {
    "id": "kcue-standard-dept",
@@ -236,7 +272,8 @@
    "used_for": "학과별 입학정원·관련직업·주요교과목 — 참고 후보",
    "where": "",
    "note": "같은 항목을 제공하는 파일데이터(15139338)의 이용허락범위가 명확해, 조건이 확인되기 전에는 쓰지 않습니다.",
-   "contact": ""
+   "contact": "",
+   "commercial_safe": true
   },
   {
    "id": "careernet-job",
@@ -262,7 +299,8 @@
    "where": "학과·직업 상세",
    "attribution_text": "출처: 커리어넷(교육부·한국직업능력연구원)",
    "note": "제3자 권리가 포함된 사진·도표는 쓰지 않고 NEXORA가 요약한 문장만 씁니다. 실시간 API 호출은 하지 않습니다(인증키 필요).",
-   "contact": ""
+   "contact": "",
+   "commercial_safe": true
   },
   {
    "id": "adiga-result",
@@ -283,12 +321,14 @@
    "redistribution_allowed": "not_allowed",
    "third_party_rights": "unknown",
    "permission_status": "NOT_ALLOWED",
-   "verification_date": "2026-12-04",
-   "used": true,
-   "used_for": "전년도 입결 6,865행(50%·70%컷 등), 전형 요강, 설치학과(모집단위) 7,872개",
-   "where": "data/adm-rows.json · data/uni-depts.json · 대학·전형 상세",
-   "note": "수익을 얻는 이용은 사전 협의가 필요하다고 안내되어 있어, 유료 기능과 광고를 붙인 상태로 이 자료를 쓰면 안 됩니다. 지금은 출처를 표시한 참고 수치로만 보여 주고, 협의 결과나 대체 자료 확보에 따라 범위를 줄입니다. 설치학과는 공시 자료(15139338)로 대체 경로를 만들었고, 입결은 공식 대체 자료(신입생 충원 현황 15163924)를 받은 뒤 전환할 예정입니다.",
-   "contact": "대입상담센터 1600-1615"
+   "verification_date": "2026-12-05",
+   "used": false,
+   "used_for": "",
+   "where": "",
+   "note": "2026-12-05부터 입결 표·수치를 NEXORA 화면에 옮겨 싣지 않습니다. 수치는 각 대학 입학처 공식 자료로 대체하고, 이 기관은 공식 페이지 링크로만 연결합니다. 권리자가 요청하면 링크도 바로 내립니다.",
+   "contact": "대입상담센터 1600-1615",
+   "display_status": "removed",
+   "commercial_safe": false
   },
   {
    "id": "kcce-preresult",
@@ -309,12 +349,14 @@
    "redistribution_allowed": "not_allowed",
    "third_party_rights": "unknown",
    "permission_status": "NOT_ALLOWED",
-   "verification_date": "2026-12-04",
-   "used": true,
-   "used_for": "전문대학 전년도 입시결과(합격자 평균·최저), 학사학위 전공심화과정 모집단위",
-   "where": "data/adm-rows.json(row6) · data/deep-programs.json",
-   "note": "어디가와 같은 조건입니다. 유료·광고 결합 전에 협의하거나 대체 자료로 바꿔야 합니다.",
-   "contact": ""
+   "verification_date": "2026-12-05",
+   "used": false,
+   "used_for": "",
+   "where": "",
+   "note": "2026-12-05부터 입결 표·수치를 NEXORA 화면에 옮겨 싣지 않습니다. 수치는 각 대학 입학처 공식 자료로 대체하고, 이 기관은 공식 페이지 링크로만 연결합니다. 권리자가 요청하면 링크도 바로 내립니다.",
+   "contact": "",
+   "display_status": "removed",
+   "commercial_safe": false
   },
   {
    "id": "uni-homepage",
@@ -336,11 +378,12 @@
    "permission_status": "CONDITIONAL",
    "verification_date": "2026-12-04",
    "used": true,
-   "used_for": "대학 홈페이지·입학처 주소, 전형 명칭 확인",
+   "used_for": "대학 홈페이지·입학처 주소, 전형 명칭 확인, 입학처 공식 입시결과 페이지 링크",
    "where": "대학 상세 '공식 링크'",
    "attribution_text": "대학 이름과 상표는 각 대학의 소유이며 NEXORA는 제휴·보증 관계가 없습니다.",
-   "note": "모집요강 문장을 복제하지 않고 링크로 연결합니다. 대학 로고 이미지는 쓰지 않고 이름 배지로 표시합니다.",
-   "contact": ""
+   "note": "모집요강 문장을 복제하지 않고 링크로 연결합니다. 대학 로고 이미지는 쓰지 않고 이름 배지로 표시합니다. 대학별 입시결과 수치는 입학처가 공개한 원문을 확인해 출처·확인일과 함께 인용하지만, 개별 대학의 저작권 정책이 다를 수 있어 광고·유료 기능에는 쓰지 않습니다(commercial_safe=false).",
+   "contact": "",
+   "commercial_safe": false
   },
   {
    "id": "kipris-trademark",
@@ -365,7 +408,8 @@
    "used_for": "브랜드 이름 위험 검토(검색 결과 4건)",
    "where": "docs/브랜드-상표-조사-2026-12-04.md",
    "note": "상표 검색 결과는 사실 기록으로만 남기고, 상표권 침해 여부를 단정하지 않습니다.",
-   "contact": ""
+   "contact": "",
+   "commercial_safe": false
   },
   {
    "id": "law-openapi",
@@ -390,7 +434,8 @@
    "used_for": "조문 인용(고등교육법 제50조의2 등)",
    "where": "학과·전문대학 안내",
    "note": "",
-   "contact": ""
+   "contact": "",
+   "commercial_safe": true
   },
   {
    "id": "nexora-own",
@@ -415,7 +460,8 @@
    "used_for": "화면 구성·표·요약문·대학 이름 배지·SVG 아이콘·로고",
    "where": "전 화면",
    "note": "외부 로고 이미지·아이콘 파일을 쓰지 않습니다. 아이콘과 대학 배지는 코드 안에서 직접 그립니다.",
-   "contact": ""
+   "contact": "",
+   "commercial_safe": true
   },
   {
    "id": "supabase-js",
@@ -440,7 +486,8 @@
    "used_for": "로그인·저장(vendor/supabase.min.js)",
    "where": "vendor/supabase.min.js",
    "note": "MIT 고지는 라이브러리 파일 머리말에 남아 있습니다.",
-   "contact": ""
+   "contact": "",
+   "commercial_safe": false
   },
   {
    "id": "google-fonts",
@@ -465,7 +512,8 @@
    "used_for": "글꼴(privacy.html에서 불러옴)",
    "where": "privacy.html",
    "note": "OFL은 웹 제공을 허용합니다. 앱 화면은 글꼴 파일을 내려받지 않고 시스템 글꼴로 대체됩니다.",
-   "contact": ""
+   "contact": "",
+   "commercial_safe": false
   }
  ]
 }

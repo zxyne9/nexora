@@ -1,0 +1,26 @@
+{
+ "_meta": {
+  "title": "대학별 입학처 공식 입시결과 페이지",
+  "note": "NEXORA가 직접 접속해 확인한 입학처 입시결과 페이지 주소만 담았습니다. 수치를 아직 옮기지 않은 대학도 이 주소로 바로 이동할 수 있습니다. 주소가 없는 대학은 대학 입학처 홈페이지에서 '입시결과'를 찾도록 안내합니다.",
+  "updated": "2026-12-05",
+  "checked": "2026-12-05"
+ },
+ "links": {
+  "경희대학교": {"url": "https://iphak.khu.ac.kr/detail.do?menuurl=CQ%2BtdVujMr8ZrNNooONqJw%3D%3D&board_seq=14160&pageNo=1&categoryid=37", "label": "입학처 입시결과", "status": "collected", "checked": "2026-12-05"},
+  "연세대학교": {"url": "https://admission.yonsei.ac.kr/seoul/admission/html/counsel/dataView.asp?BBS_NO=3492&s_code=BBS_SUBJECT&s_data=&s_page=1", "label": "입학처 통합자료실 선발결과", "status": "collected", "checked": "2026-12-05"},
+  "울산대학교": {"url": "https://iphak.ulsan.ac.kr/main/46?action=view&no=16268", "label": "입학처 전년도 입시결과", "status": "collected", "checked": "2026-12-05"},
+  "경북대학교": {"url": "https://ipsi1.knu.ac.kr/data/?m_type=SUSI", "label": "입학처 자료실 입시결과", "status": "collected", "checked": "2026-12-05"},
+  "한양대학교": {"url": "https://go.hanyang.ac.kr/web/result/result.do?m_type=SUSI", "label": "입학처 입시결과", "status": "collected", "checked": "2026-12-05"},
+  "이화여자대학교": {"url": "https://admission.ewha.ac.kr/admission/html/ewharo/noticeView.asp?idx=15334", "label": "입학처 전형결과 자료", "status": "collected", "checked": "2026-12-05"},
+  "아주대학교": {"url": "https://www.iajou.ac.kr/enterinfo/", "label": "입학처 입시결과", "status": "collected", "checked": "2026-12-05"},
+  "인하대학교": {"url": "https://admission.inha.ac.kr/cms/FR_BBS_CON/BoardView.do?BBS_SEQ=1301&BOARD_SEQ=1&MENU_ID=90&SITE_NO=2", "label": "입학처 입시결과 안내", "status": "collected", "checked": "2026-12-05"},
+  "제주대학교": {"url": "https://ibsi.jejunu.ac.kr/10000048?bbs_seq=45701&categorycode=57&mode=view", "label": "입학처 입학전형 결과", "status": "collected", "checked": "2026-12-05"},
+  "국립강릉원주대학교": {"url": "https://admission.kangwon.ac.kr/admission/bbs/1166/detail.do?pstSn=536&pageIndex=1&pageItm=10&searchOrderSort=0&searchGbn=0", "label": "입학처 입시결과", "status": "collected", "checked": "2026-12-05"},
+  "강원대학교": {"url": "https://admission.kangwon.ac.kr/admission/bbs/1166/detail.do?pstSn=478&pageIndex=1&pageItm=10&searchOrderSort=0&searchGbn=0", "label": "입학처 입시결과", "status": "collected", "checked": "2026-12-05"},
+  "서울대학교": {"url": "https://admission.snu.ac.kr/materials/stats/result", "label": "입학본부 전형결과·선발현황", "status": "link_only", "checked": "2026-12-05"},
+  "부산대학교": {"url": "https://go.pusan.ac.kr/college_2016/main/main.asp", "label": "입학처 입학정보", "status": "link_only", "checked": "2026-12-05"},
+  "고려대학교": {"url": "https://oku.korea.ac.kr/oku/index.do", "label": "입학처", "status": "link_only", "checked": "2026-12-05"},
+  "중앙대학교": {"url": "https://admission.cau.ac.kr/submenu.do?menuurl=%2Bwb2%2F2YpjUGJjmg2NfyS6Q%3D%3D", "label": "입학처 입시결과", "status": "link_only", "checked": "2026-12-05"},
+  "성균관대학교": {"url": "https://admission.skku.edu/admission/html/rolling/competition.html", "label": "입학처 수시 경쟁률·공지", "status": "link_only", "checked": "2026-12-05"}
+ }
+}
