@@ -313,17 +313,21 @@ await mctx.close();
 /* 7-2. 검색(초성·줄임말·영문·오타) · 내신 분석 · 교사용 ------------------ */
 await go("#/");
 const ph = await page.evaluate(() => {
-  const i = document.querySelector("#sq");
+  const i = document.querySelector("#sq"), h = document.querySelector("#hq");
   const l = document.querySelector('label[for="sq"]');
-  return { ph: (i || {}).placeholder || "", label: (l ? l.textContent : "") + " " + ((i && i.getAttribute("aria-label")) || "") };
+  return { ph: (i || {}).placeholder || "", hph: (h || {}).placeholder || "", label: (l ? l.textContent : "") + " " + ((i && i.getAttribute("aria-label")) || "") };
 });
-ph.ph === "학과·대학·전형 검색" && /초성/.test(ph.label) && /줄임말/.test(ph.label)
-  ? ok(`검색창 안내 "${ph.ph}" · 라벨 "초성·줄임말"`)
-  : bad(`검색창 안내 문구가 "${ph.ph}" / 라벨 "${ph.label.trim()}"`);
-const sugg = await page.evaluate(() => [...document.querySelectorAll(".kwrow.sbx")].map((x) => x.textContent.slice(0, 6)));
-sugg.some((x) => x.includes("최근")) && sugg.some((x) => x.includes("인기"))
-  ? ok("검색창 아래 최근·인기 검색어")
-  : bad("검색창 아래 최근·인기 검색어 없음");
+ph.ph === "대학 · 학과 · 입시 정보를 검색하세요" && /초성/.test(ph.label) && /줄임말/.test(ph.label)
+  ? ok(`헤더 검색창 안내 "${ph.ph}" · 라벨 "초성·줄임말"`)
+  : bad(`헤더 검색창 안내 문구가 "${ph.ph}" / 라벨 "${ph.label.trim()}"`);
+ph.hph === "대학 · 학과 · 입시 정보를 검색하세요" ? ok(`메인 검색창 안내 "${ph.hph}"`) : bad(`메인 검색창 안내 문구가 "${ph.hph}"`);
+const sugg = await page.evaluate(() => ({
+  labels: [...document.querySelectorAll("#app .home-term>b")].map((x) => x.textContent),
+  chips: [...document.querySelectorAll("#app .home-term .kwchip")].map((x) => x.getAttribute("href") || ""),
+}));
+sugg.labels.includes("인기 검색어") && sugg.chips.filter((x) => /^#\/s\//.test(x)).length >= 5
+  ? ok(`메인 검색창 아래 인기 검색어 칩 ${sugg.chips.length}개(검색 결과 연결)`)
+  : bad(`인기 검색어 칩 이상 ${JSON.stringify(sugg).slice(0, 120)}`);
 const sTop = async (q) => page.evaluate((q) => (typeof search === "function" ? search(q).slice(0, 2).map((x) => x.e.n) : []), q);
 for (const [q, want] of [["ㄱㄹㄷ", "고려대학교"], ["ㄱㄱㄷ", "건국대학교"], ["고대", "고려대학교"], ["시립대", "서울시립대학교"], ["연대", "연세대학교"], ["yonsei", "연세대학교"], ["고려대하교", "고려대학교"]]) {
   const r = await sTop(q);
@@ -810,7 +814,7 @@ dl.mee && dl.role === "admin" && dl.direct > 0
 await actx.close();
 
 /* 검색: 지우기 버튼·기록 끄기·저장 */
-await go("#/", 900);
+await go("#/t/학과", 1200);
 await page.fill("#sq", "행정");
 await page.waitForTimeout(300);
 const clrVis = await page.evaluate(() => !document.querySelector("#sqx").hidden);
@@ -838,31 +842,100 @@ await page.goto(base + "/#/", { waitUntil: "load" });
 await page.evaluate(() => { try { localStorage.clear(); localStorage.setItem("nxs", "{}"); } catch (e) {} });
 await go("#/", 1400);
 
-/* (1) 첫 화면: 메인·서브 카피, 동일 비중의 두 경로, 보조 카드 */
+/* (1) 첫 화면: 브랜드·검색 통합·핵심 기능 4개·빠른 메뉴·더 둘러보기 */
 const nHome = await page.evaluate(() => {
   const paths = [...document.querySelectorAll(".path-card")];
+  const txt = (el) => ((el || {}).textContent || "").replace(/\s+/g, " ").trim();
+  const srow = document.querySelector("#srow");
   return {
-    h1: ((document.querySelector("#app h1") || {}).textContent || "").replace(/\s+/g, " ").trim(),
-    kicker: ((document.querySelector("#app .hero-kicker") || {}).textContent || "").trim(),
-    sub: ((document.querySelector("#app .hero-sub") || {}).textContent || "").trim(),
+    h1: txt(document.querySelector("#app h1")),
+    sub: txt(document.querySelector("#app .hero-sub")),
+    kicker: txt(document.querySelector("#app .hero-kicker")),
     t: (document.querySelector("#app") || {}).innerText || "",
-    paths: paths.map((x) => ({ h: (x.querySelector("h2") || {}).textContent || "", href: x.getAttribute("href"), w: Math.round(x.getBoundingClientRect().width), y: Math.round(x.getBoundingClientRect().top) })),
+    hq: !!document.querySelector("#hsf #hq"),
+    hqPh: (document.querySelector("#hq") || {}).placeholder || "",
+    headerSearch: !!srow && getComputedStyle(srow).display !== "none",
+    cards: paths.map((x) => ({ h: txt(x.querySelector("h2")), href: x.getAttribute("href"), tag: x.tagName, d: txt(x.querySelector("p")), btn: txt(x.querySelector(".path-cta")), btns: x.querySelectorAll(".path-cta").length })),
     quick: document.querySelectorAll(".quick-card").length,
-    search: !!document.querySelector("#hsf #hq"),
+    quickNames: [...document.querySelectorAll(".quick-card b")].map((x) => x.textContent.trim()),
+    more: [...document.querySelectorAll(".home-more .mmitem")].map((x) => ({ n: txt(x.querySelector("b")), d: txt(x.querySelector("small")) })),
+    recentShown: !!document.querySelector("[data-rchome-clr]"),
+    popChips: document.querySelectorAll(".home-term .kwchip").length,
   };
 });
-nHome.h1 === "NEXORA" ? ok("첫 화면 메인 카피") : bad(`첫 화면 메인 카피 다름: ${nHome.h1}`);
-nHome.sub === "더 넓게, 더 깊게." ? ok("첫 화면 서브 카피") : bad(`첫 화면 서브 카피 다름: ${nHome.sub}`);
-nHome.kicker === "직업 · 학과 · 대학 · 활동" && !nHome.t.includes("NEXORA에서 시작하세요")
-  ? ok("첫 화면 카피 간결(상단 라벨·긴 문장 제거)")
-  : bad(`첫 화면 카피 이상 ${nHome.kicker} / 긴 문장 잔존 ${nHome.t.includes("NEXORA에서 시작하세요")}`);
-nHome.paths.length === 2 && nHome.paths[0].h === "내 성적으로 대학 찾기" && nHome.paths[1].h === "관심 학과·진로 탐색"
-  ? ok("첫 화면 두 경로 노출")
-  : bad(`두 경로 이상 ${JSON.stringify(nHome.paths)}`);
-nHome.paths.length === 2 && nHome.paths[0].w === nHome.paths[1].w && nHome.paths[0].y === nHome.paths[1].y
-  ? ok(`두 경로 동일 비중(각 ${nHome.paths[0].w}px, 같은 줄)`)
-  : bad(`두 경로 중요도 다름 ${JSON.stringify(nHome.paths)}`);
-nHome.quick >= 7 && nHome.search ? ok(`보조 카드 ${nHome.quick}개 · 첫 화면 검색`) : bad(`보조 카드/검색 이상 ${nHome.quick}/${nHome.search}`);
+nHome.h1 === "NEXORA" && !nHome.sub && !nHome.kicker ? ok("첫 화면 브랜드: NEXORA만 남기고 부제·장식 문구 제거") : bad(`브랜드 영역 이상 "${nHome.h1}"/"${nHome.sub}"/"${nHome.kicker}"`);
+nHome.hq && nHome.hqPh === "대학 · 학과 · 입시 정보를 검색하세요" ? ok("메인 검색창이 중심(안내 문구 일치)") : bad(`메인 검색창 이상 ${nHome.hq}/${nHome.hqPh}`);
+!nHome.headerSearch ? ok("검색 인터페이스 통합: 첫 화면은 메인 검색만(헤더 검색 숨김)") : bad("첫 화면에 검색 인터페이스가 중복됨");
+const wantCards = ["내 성적으로 대학 찾기", "관심 학과 및 진로 탐색", "대학 및 학과 비교", "입시 정보 확인"];
+JSON.stringify(nHome.cards.map((c) => c.h)) === JSON.stringify(wantCards) ? ok(`핵심 기능 4개 우선 배치(${nHome.cards.map((c) => c.h).join(" · ")})`) : bad(`핵심 기능 카드 이상 ${JSON.stringify(nHome.cards.map((c) => c.h))}`);
+nHome.cards.every((c) => c.tag === "A" && /^#\//.test(c.href || "") && c.btn && c.btns === 1)
+  ? ok("카드 전체 클릭 가능 · 행동 버튼 1개")
+  : bad(`카드 클릭/버튼 이상 ${JSON.stringify(nHome.cards.map((c) => [c.tag, c.href, c.btns]))}`);
+nHome.cards.every((c) => c.d.length > 10 && c.d.length <= 95)
+  ? ok(`카드 설명 1~2문장(최대 ${Math.max(...nHome.cards.map((c) => c.d.length))}자)`)
+  : bad(`카드 설명 길이 이상 ${JSON.stringify(nHome.cards.map((c) => c.d.length))}`);
+JSON.stringify(nHome.quickNames) === JSON.stringify(["대학 탐색", "학과 및 계열 탐색", "입시 분석", "진로 및 활동"])
+  ? ok("빠른 메뉴 4개(대학·학과·입시 분석·진로 활동)")
+  : bad(`빠른 메뉴 이상 ${JSON.stringify(nHome.quickNames)}`);
+nHome.more.length >= 6 && nHome.more.every((m) => m.n && m.d.length > 5)
+  ? ok(`더 둘러보기: 전문 메뉴 ${nHome.more.length}개 + 짧은 설명`)
+  : bad(`더 둘러보기 이상 ${JSON.stringify(nHome.more).slice(0, 120)}`);
+!nHome.recentShown ? ok("최근 검색어 없으면 영역 숨김") : bad("최근 검색어가 없는데 영역이 보임");
+nHome.popChips >= 5 ? ok(`인기 검색어 칩 ${nHome.popChips}개`) : bad(`인기 검색어 칩 ${nHome.popChips}개`);
+
+/* (1-2) 최근 검색어가 있으면 보이고, 누르면 검색 결과로 이동 */
+await page.evaluate(() => ls.set("rc", ["간호학과", "고려대학교"]));
+await go("#/t/학과", 900);
+await go("#/", 1200);
+const nRecent = await page.evaluate(() => ({
+  shown: !!document.querySelector("[data-rchome-clr]"),
+  labels: [...document.querySelectorAll(".home-term>b")].map((x) => x.textContent.trim()),
+  chips: [...document.querySelectorAll(".home-term .kwchip")].map((x) => x.textContent.trim()),
+  scroll: (() => { const c = document.querySelector(".kwchips"); return c ? { sw: c.scrollWidth, cw: c.clientWidth } : null; })(),
+}));
+nRecent.shown && nRecent.labels[0] === "최근 검색어" && nRecent.chips.includes("간호학과")
+  ? ok(`최근 검색어 ${nRecent.chips.length}개 노출`)
+  : bad(`최근 검색어 이상 ${JSON.stringify(nRecent)}`);
+await page.click(".home-term .kwchip");
+await page.waitForTimeout(1200);
+const nChipNav = await page.evaluate(() => ({ hash: decodeURIComponent(location.hash), h1: ((document.querySelector("#app h1") || {}).textContent || "").trim() }));
+/#\/s\//.test(nChipNav.hash) ? ok(`검색어 칩 클릭 → 검색 결과(${nChipNav.h1.slice(0, 18)})`) : bad(`검색어 칩 클릭 이동 이상 ${JSON.stringify(nChipNav)}`);
+await page.evaluate(() => ls.set("rc", []));
+
+/* (1-3) 첫 화면 활동 영역: 요약 수치·카드 구성·마감순 정렬·중복/잘못된 마감일 방지 */
+await go("#/", 1400);
+const nFeed = await page.evaluate(() => {
+  const rows = [...document.querySelectorAll(".actrow")];
+  const txt = (el) => ((el || {}).textContent || "").replace(/\s+/g, " ").trim();
+  const A = ACT();
+  const soon = A.filter((e) => { const b = dueB(e); return b && b.c === "is-soon"; }).length;
+  const deOf = (n) => (A.find((e) => e.n === n) || {}).de || "";
+  const des = rows.map((r) => deOf(txt(r.querySelector(".actrow-title"))));
+  return {
+    n: rows.length,
+    sum: txt(document.querySelector(".actsum")),
+    soon, total: A.length,
+    states: rows.map((r) => txt(r.querySelector(".actstate"))),
+    dues: rows.map((r) => txt(r.querySelector(".actdue"))),
+    targets: rows.map((r) => /대상/.test(txt(r.querySelector(".actrow-meta")))),
+    btns: rows.map((r) => [...r.querySelectorAll(".actrow-act a")].map((a) => a.textContent.trim())),
+    heavy: rows.some((r) => /주최|참가 팁|해시태그|개최 일정|참가 비용/.test(r.innerText)),
+    sorted: des.every((d, i) => i === 0 || (des[i - 1] && d && des[i - 1] <= d)),
+    dupData: (() => { const seen = new Set(), names = A.filter((e) => e.de).map((e) => e.n); const d = names.filter((n) => (seen.has(n) ? true : (seen.add(n), false))); return d.length; })(),
+    badDate: A.filter((e) => e.de && e.ds && e.de < e.ds).length,
+  };
+});
+nFeed.sum.includes(`마감 임박 ${nFeed.soon}건`) && nFeed.sum.includes(`전체 ${nFeed.total}건`)
+  ? ok(`활동 요약 동적 계산 "${nFeed.sum}"`)
+  : bad(`활동 요약 이상 "${nFeed.sum}" (마감 임박 ${nFeed.soon} · 전체 ${nFeed.total})`);
+nFeed.n === 3 && nFeed.states.every(Boolean) && nFeed.dues.every(Boolean) && nFeed.targets.every(Boolean)
+  ? ok(`활동 카드 3개: 상태 ${nFeed.states.join("/")} · 마감 ${nFeed.dues.join("/")} · 대상 표시`)
+  : bad(`활동 카드 이상 ${JSON.stringify({ n: nFeed.n, s: nFeed.states, d: nFeed.dues, t: nFeed.targets })}`);
+nFeed.btns.every((b) => b.length === 2) ? ok(`활동 카드 버튼 2개(${nFeed.btns[0].join(" / ")})`) : bad(`활동 카드 버튼 이상 ${JSON.stringify(nFeed.btns)}`);
+!nFeed.heavy ? ok("활동 카드 간소화: 상세 정보는 상세 화면으로 분리") : bad("활동 카드에 상세 정보가 남아 있음");
+nFeed.sorted && nFeed.dupData === 0 && nFeed.badDate === 0
+  ? ok("활동: 마감 임박 순 정렬 · 중복/잘못된 마감일 0")
+  : bad(`활동 정렬/자료 이상 ${JSON.stringify({ sorted: nFeed.sorted, dup: nFeed.dupData, badDate: nFeed.badDate })}`);
 
 /* (2) 성적 기반 경로: 프로필 → 분석 → 대학·전형 상세 */
 await page.evaluate(() => {
@@ -974,15 +1047,27 @@ await np.goto(base + "/#/", { waitUntil: "load" });
 await np.waitForTimeout(1600);
 const nMobile = await np.evaluate(() => {
   const p = document.querySelector(".path-card");
+  const chips = document.querySelector(".kwchips");
+  const srow = document.querySelector("#srow");
   return {
     sx: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     top: Math.round(p.getBoundingClientRect().top),
     w: Math.round(p.getBoundingClientRect().width),
-    minBtn: Math.min(...[...document.querySelectorAll("#app .btn,#app .quick-card,#hq")].map((x) => Math.round(x.getBoundingClientRect().height)).filter(Boolean)),
+    cards: document.querySelectorAll(".path-card").length,
+    colX: new Set([...document.querySelectorAll(".path-card")].map((x) => Math.round(x.getBoundingClientRect().left))).size,
+    chipsScroll: chips ? chips.scrollWidth > chips.clientWidth + 4 : false,
+    chipX: chips ? getComputedStyle(chips).overflowX : "",
+    sbtn: !!document.querySelector("#hsb") && getComputedStyle(document.querySelector("#hsb")).display !== "none",
+    srowHidden: !srow || getComputedStyle(srow).display === "none",
+    minBtn: Math.min(...[...document.querySelectorAll("#app .btn,#app .quick-card,#hq,.actrow-act a")].map((x) => Math.round(x.getBoundingClientRect().height)).filter(Boolean)),
   };
 });
-nMobile.sx <= 2 && nMobile.top < 844 ? ok(`모바일 첫 화면: 넘침 없음 · 두 경로 ${nMobile.top}px에서 시작`) : bad(`모바일 첫 화면 이상 ${JSON.stringify(nMobile)}`);
+nMobile.sx <= 2 && nMobile.top < 844 && nMobile.cards === 4 && nMobile.colX === 1
+  ? ok(`모바일 첫 화면: 넘침 없음 · 핵심 카드 4개(한 줄 배치, ${nMobile.top}px에서 시작)`)
+  : bad(`모바일 첫 화면 이상 ${JSON.stringify(nMobile)}`);
 nMobile.minBtn >= 44 ? ok(`모바일 터치 영역(최소 ${nMobile.minBtn}px)`) : bad(`모바일 터치 영역 ${nMobile.minBtn}px`);
+nMobile.chipsScroll && nMobile.chipX === "auto" ? ok("모바일 인기 검색어: 가로 스크롤") : bad(`모바일 인기 검색어 스크롤 이상 ${JSON.stringify({ s: nMobile.chipsScroll, x: nMobile.chipX })}`);
+!nMobile.sbtn && nMobile.srowHidden ? ok("모바일 첫 화면: 검색 아이콘·헤더 검색 숨김(메인 검색만)") : bad(`모바일 첫 화면 검색 요소 이상 ${JSON.stringify({ b: nMobile.sbtn, h: nMobile.srowHidden })}`);
 await np.goto(base + "/#/adm", { waitUntil: "load" });
 await np.waitForTimeout(1600);
 const nMobile2 = await np.evaluate(() => ({
@@ -997,6 +1082,29 @@ await np.click("#adm-list details.fold > summary").catch(() => {});
 await np.waitForTimeout(600);
 const nMobile3 = await np.evaluate(() => ({ hint: document.querySelectorAll(".scrollhint").length, tab: [...document.querySelectorAll(".cmpw")].every((w) => w.getAttribute("tabindex") === "0"), sx: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
 nMobile3.hint > 0 && nMobile3.tab && nMobile3.sx <= 2 ? ok(`모바일 표 넘김 안내 ${nMobile3.hint}곳`) : bad(`모바일 표 안내 이상 ${JSON.stringify(nMobile3)}`);
+/* 모바일 다른 화면: 헤더 검색은 아이콘으로 펼침 */
+await np.goto(base + "/#/t/학과", { waitUntil: "load" });
+await np.waitForTimeout(1400);
+const nMobileS = await np.evaluate(() => ({
+  btn: !!document.querySelector("#hsb") && getComputedStyle(document.querySelector("#hsb")).display !== "none",
+  hidden: getComputedStyle(document.querySelector("#srow")).display === "none",
+  sx: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+}));
+nMobileS.btn && nMobileS.hidden && nMobileS.sx <= 2 ? ok("모바일 다른 화면: 검색 아이콘(접힌 상태)") : bad(`모바일 검색 아이콘 이상 ${JSON.stringify(nMobileS)}`);
+await np.click("#hsb");
+await np.waitForTimeout(400);
+const nMobileS2 = await np.evaluate(() => {
+  const srow = document.querySelector("#srow");
+  const i = document.querySelector("#sq");
+  return { open: getComputedStyle(srow).display !== "none", exp: document.querySelector("#hsb").getAttribute("aria-expanded"), focus: document.activeElement === i, sx: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+});
+nMobileS2.open && nMobileS2.exp === "true" && nMobileS2.focus && nMobileS2.sx <= 2
+  ? ok("모바일 다른 화면: 검색 아이콘 → 검색창 펼침·포커스")
+  : bad(`모바일 검색 펼침 이상 ${JSON.stringify(nMobileS2)}`);
+await np.fill("#sq", "간호");
+await np.waitForTimeout(500);
+const nMobileS3 = await np.evaluate(() => ({ items: document.querySelectorAll("#dd .si").length, txt: (document.querySelector("#dd") || {}).innerText || "" }));
+nMobileS3.items > 0 && /전체 결과/.test(nMobileS3.txt) ? ok(`모바일 검색 자동완성 ${nMobileS3.items}개`) : bad(`모바일 자동완성 이상 ${JSON.stringify(nMobileS3).slice(0, 120)}`);
 await nctx.close();
 
 /* (8) 테마: 다크·시스템 유지, 새 카드도 어두운 면 */
@@ -1017,17 +1125,17 @@ await page.waitForTimeout(1200);
 await page.evaluate(() => resetPrefs());
 await page.waitForTimeout(300);
 
-/* (9) 통합 검색: 자동완성·전체 결과·분야·최근·인기·필터·빈 결과 */
+/* (9) 통합 검색: 첫 화면 자동완성·전체 결과·분야·최근·인기·필터·빈 결과 */
 await go("#/", 1200);
-await page.fill("#sq", "행정");
+await page.fill("#hq", "행정");
 await page.waitForTimeout(500);
 const nSearch = await page.evaluate(() => ({
-  txt: (document.querySelector("#dd") || {}).innerText || "",
-  items: document.querySelectorAll("#dd .si").length,
+  txt: (document.querySelector("#hdd") || {}).innerText || "",
+  items: document.querySelectorAll("#hdd .si").length,
 }));
 /전체 결과 \d+건/.test(nSearch.txt) && /분야별 결과/.test(nSearch.txt) && nSearch.items > 2
-  ? ok(`검색 자동완성: 전체 결과·분야 ${nSearch.items}개`) : bad(`검색 자동완성 이상 ${nSearch.txt.slice(0, 80)}`);
-await page.press("#sq", "Enter");
+  ? ok(`메인 검색 자동완성: 전체 결과·분야 ${nSearch.items}개`) : bad(`메인 검색 자동완성 이상 ${nSearch.txt.slice(0, 80)}`);
+await page.press("#hq", "Enter");
 await page.waitForTimeout(1200);
 const nRes = await page.evaluate(() => ({
   tabs: document.querySelectorAll("#app .tabs a").length,
@@ -1037,8 +1145,14 @@ const nRes = await page.evaluate(() => ({
 nRes.tabs >= 2 && nRes.sort ? ok(`검색 결과: 분류 ${nRes.tabs}개·정렬`) : bad(`검색 결과 화면 이상 ${JSON.stringify(nRes)}`);
 await page.evaluate(() => setPref("rc", 1));
 await go("#/", 1200);
-const nSugg = await page.evaluate(() => ({ txt: [...document.querySelectorAll(".kwrow.sbx")].map((x) => x.textContent).join(" ") }));
-/최근 검색어/.test(nSugg.txt) && /인기 검색어/.test(nSugg.txt) ? ok("검색: 최근·인기 검색어") : bad("검색: 최근·인기 검색어 없음");
+const nSugg = await page.evaluate(() => ({
+  home: [...document.querySelectorAll("#app .home-term>b")].map((x) => x.textContent.trim()),
+  sub: [...document.querySelectorAll(".kwrow.sbx")].map((x) => x.textContent.slice(0, 6)),
+}));
+nSugg.home.includes("인기 검색어") ? ok("첫 화면: 인기 검색어 칩 영역") : bad(`첫 화면 인기 검색어 없음 ${JSON.stringify(nSugg.home)}`);
+await go("#/s/행정/", 1400);
+const nSugg2 = await page.evaluate(() => [...document.querySelectorAll(".kwrow.sbx")].map((x) => x.textContent).join(" "));
+/최근 검색어/.test(nSugg2) && /인기 검색어/.test(nSugg2) ? ok("검색 결과 화면: 최근·인기 검색어 유지") : bad("검색 결과 화면: 최근·인기 검색어 없음");
 await go("#/s/없는검색어테스트/", 1000);
 const nEmpty = await page.evaluate(() => document.querySelector("#app").innerText);
 /유사 검색어/.test(nEmpty) && /카테고리/.test(nEmpty) ? ok("검색: 결과 없음 다음 행동 제안") : bad("검색: 결과 없음 제안 없음");

@@ -1,6 +1,6 @@
 /* Nexora service worker. 같은 출처 GET만 처리: 네트워크 우선, 실패 시 캐시.
    서버(Supabase)·글꼴 등 외부 요청과 POST는 건드리지 않아 회원 데이터가 캐시되지 않음. */
-const V = "nexora-v31";
+const V = "nexora-v32";
 const SHELL = ["./", "index.html", "offline.html", "manifest.webmanifest", "favicon.svg", "icons/icon-192.png", "icons/icon-512.png",
   "vendor/supabase.min.js", "data/uni-depts.json", "data/deep-programs.json", "data/adm-rows.json", "data/sources.json", "data/freshness.json",
   "biz-info.js", "billing-terms.html"];
