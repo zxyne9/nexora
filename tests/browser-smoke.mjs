@@ -644,6 +644,8 @@ noTerms.includes("동의") && signupReqs === 0
   ? ok("약관 미동의: 가입 요청 없이 차단")
   : bad(`약관 미동의 차단 이상 ${JSON.stringify({ noTerms, signupReqs })}`);
 page.off("request", countReq);
+await page.click('#app .tabs button[data-at="login"]');
+await page.waitForTimeout(250);
 
 /* 로그인 중 로딩 표시(서버 응답을 잠시 지연시켜 확인) */
 const busyUI = await page.evaluate(() => {
