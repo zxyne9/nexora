@@ -1197,7 +1197,8 @@ html[data-route="home"] .hd-searchwrap,html[data-route="home"] .hd-sbtn{display:
 }
 
 /* 활동 정보(메인): 이름·마감일·대상·한 줄 설명·버튼만 */
-.actsum{display:inline-flex;align-items:baseline;gap:6px;font-size:14px;color:var(--ink-700);flex-wrap:wrap}
+.actsum{display:inline-flex;align-items:baseline;gap:8px;font-size:14px;color:var(--ink-700);flex-wrap:wrap}
+.actsum-dot{color:var(--ink-500)}
 .actsum b{font-variant-numeric:tabular-nums;color:var(--ink-900);font-weight:700}
 .actsum a{color:var(--navy-600);font-weight:700}
 .acts{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
@@ -2114,7 +2115,7 @@ function home(){
   <div class="quickgrid">${QUICK.map(x=>`<a class="quick-card" href="${x[0]}">${ico(x[1])}<b>${x[2]}</b><small>${x[3]}</small></a>`).join("")}</div>
  </section>
  <section class="home-feed sec" aria-labelledby="feed-h">
-  <div class="sh2"><h2 id="feed-h">공모전 · 대외활동</h2><span class="actsum">마감 임박 <b>${soonN}</b>건 · <a href="#/act">전체 ${allAct.length}건 보기</a></span></div>
+  <div class="sh2"><h2 id="feed-h">공모전 · 대외활동</h2><span class="actsum"><span>마감 임박 <b>${soonN}</b>건</span><span class="actsum-dot" aria-hidden="true">·</span><a href="#/act">전체 ${allAct.length}건 보기</a></span></div>
   <p class="meta" style="margin-top:0">지금 신청할 수 있는 활동을 마감이 가까운 순으로 보여 드립니다. 상세 소개와 참가 방법은 상세 화면에서 확인하세요.</p>
   ${ops.length?`<ul class="acts">${ops.map(actMini).join("")}</ul>`:`<div class="actempty"><b>지금 신청할 수 있는 활동이 없습니다</b><span>모집 기간이 끝난 활동은 이 목록에서 자동으로 빠집니다. 전체 목록에서 분야별로 찾아보세요.</span><a class="btn s" href="#/act">전체 활동 보기</a></div>`}
   <p class="meta">마감일과 신청 가능 여부는 각 기관의 공식 공고를 기준으로 표시했습니다. 신청 전 공고를 다시 확인하세요. · 최근 점검일 ${FRESHD()}</p>
