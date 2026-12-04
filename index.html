@@ -2508,7 +2508,7 @@ function focusBlock(e){const f=FOCUS[e.n];if(!f)return "";
   <dt>${TM("수능최저","수능최저")}</dt><dd>${esc(x.m)}</dd>
   <dt>${TM("면접","종합전형")}</dt><dd>${esc(x.i)}</dd>
   <dt>특징</dt><dd>${esc(x.f)}</dd></dl></div>`).join("");
- return `<h2 id="focus">2027학년도 전형 요약 <i>입학처 모집요강 기준</i></h2>
+ return `<h2 id="focus">2027학년도 전형 심층 카드 <i>입학처 모집요강 기준</i></h2>
  <div class="notice"><b>${esc(e.n)} 2027 전형 요약</b> · 교과·종합·논술·정시의 반영비율과 수능최저 기준을 요약했습니다. ${f.adm?`<a href="${esc(f.adm)}" target="_blank" rel="noopener noreferrer">${esc(f.admN)} 바로가기 ↗</a>`:""}</div>
  <div class="tgrid">${cards}</div>
  <p class="meta">전형 방법과 수능최저는 대학이 공개한 모집요강을 요약한 것입니다. 지원 전 해당 학년도 모집요강으로 다시 확인하세요. 입시결과 수치는 <a href="#/adm/${enc(e.n)}">전형·입시결과 상세</a> 또는 대학 입학처 공식 자료에서 확인하세요. <a href="#/sources">자료 출처·이용 조건</a></p>`}
@@ -2781,8 +2781,8 @@ function initUniSearch(){
    if(tl&&!tl.classList.contains("open")){tl.classList.add("open");tl.dataset.auto="1";if(trm)trm.hidden=true}}
   else if(wrap.dataset.auto){wrap.classList.remove("open");delete wrap.dataset.auto
    if(tl&&tl.dataset.auto){tl.classList.remove("open");delete tl.dataset.auto;if(trm)trm.hidden=false;rows.forEach(x=>x.classList.remove("off"))}}
-  rows.forEach(tr=>{const ok=!raw||hit(tr.getAttribute("data-dept")||"",raw);tr.classList.toggle("off",!ok);if(ok)rn++});
-  if(msg)msg.innerHTML=`<b>${n}</b> / ${chips.length}개 학과·모집단위${rows.length?` · 입결 ${rn}건 표시`:""}${raw?` · “${esc(raw)}”`:""}`;
+  rows.forEach(tr=>{const ok=!raw||hit(tr.getAttribute("data-dept")||"",raw);tr.classList.toggle("off",!ok);if(ok&&tr.offsetParent!==null)rn++});
+  if(msg)msg.innerHTML=`<b>${n}</b> / ${chips.length}개 학과·모집단위${rows.length?` · 표 ${rn}행 표시`:""}${raw?` · “${esc(raw)}”`:""}`;
   if(emp)emp.hidden=!!n};
  q.addEventListener("input",run);if(typ)typ.addEventListener("change",run);run();
 }
