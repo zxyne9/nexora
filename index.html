@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NEXORA · 대입 입결·교과·면접·진학 분석</title>
 <meta name="description" content="Nexora(넥스로라)는 전국 대학 172곳의 설치학과와 입결·전형·모집요강, 학과·직업 정보를 공식 출처로 연결해 보여주는 대입 진로 정보 서비스입니다. 5등급제·9등급제 성적 분석과 2028학년도 대입 일정도 한곳에서 확인할 수 있습니다.">
-<meta name="keywords" content="Nexora, 넥스로라, 대입, 입시, 진로, 학과, 대학, 입결, 70%컷, 내신, 수시, 정시, 학생부교과, 학생부종합, 미디어커뮤니케이션, 미컴, 언론, 신문방송">
+<meta name="keywords" content="Nexora, 넥스로라, 대입, 입시, 진로, 학과, 대학, 입결, 70%컷, 내신, 수시, 정시, 학생부교과, 학생부종합">
 <meta name="author" content="Nexora">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://nexora-blue-eight.vercel.app/">
@@ -243,8 +243,13 @@ textarea{min-height:96px;resize:vertical}
 .uhero .row2{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .uhero .row2 div{font-size:13px;color:var(--ink)}.uhero .row2 small{display:block;color:var(--sub);font-size:12px}
 .uhero .row2 b{font-size:17px;color:var(--n);letter-spacing:-.01em}
-/* --- 5차: 용어 풀이·미커 배지 --- */
+/* --- 5차: 용어 풀이 · 학과 개설 여부 --- */
 .bd.media{background:#e8f6ee;color:#0a6b3d;border:1px solid #b9e0cb}
+/* 2026-12-04: 학과 상세에서 개설 여부와 개설 대학·모집단위 이름을 바로 보여 줍니다. */
+.opbox{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0;background:var(--bg)}
+.opbox p{margin:0}
+.opbox .cmpw{margin-top:12px}
+.opbox .stt{vertical-align:middle}
 .tm{position:relative;border-bottom:1px dotted var(--sub);cursor:help;font:inherit;color:inherit}
 .tm .tp{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:9;width:250px;background:#151b28;color:#fff;font-size:12.5px;line-height:1.5;padding:9px 11px;border-radius:4px;box-shadow:0 10px 24px rgba(15,22,40,.22);font-weight:400;letter-spacing:0;white-space:normal;text-align:left}
 .tm:hover .tp,.tm:focus .tp,.tm:focus-within .tp{display:block}
@@ -861,6 +866,8 @@ html[data-theme="dark"] ::placeholder{color:var(--ink-500)}
 /* 브랜드가 채워지는 면(흰 글자)은 어두운 화면에서도 진한 파랑을 유지합니다. */
 .btn,.chip.on,.tile,.tile.g1,.tile.g2,.cv.g1,.cv.g2,.sb .go,.pgb i{background:var(--nbg);border-color:var(--nbg);color:#fff}
 .btn:hover{background:var(--nbg-h);border-color:var(--nbg-h)}
+/* 2026-12-04: 보조 버튼(.btn.s)은 마우스를 올려도 진한 파랑 배경으로 바뀌지 않게 합니다(글자·배경 대비 유지). */
+.btn.s:hover,.btn.s:focus-visible{background:var(--navy-50);border-color:var(--navy-600);color:var(--navy-800)}
 .st .on,.st.on{color:var(--accent)}
 /* 상태 표시(라이트 전용 파스텔) 어두운 화면 보정 */
 html[data-theme="dark"] .stt.g{border-color:#2C6B4F;background:#10261C;color:#7FE0AE}
@@ -1149,11 +1156,14 @@ html[data-theme="dark"] .path-cta span{background:var(--nbg)}
 <a class="skip-link" href="#main">본문 바로가기</a>
 <noscript><p style="padding:24px">NEXORA는 JavaScript가 필요합니다.</p></noscript>
 <header class="top"><div class="hd"><a class="hd-logo" href="#/" aria-label="NEXORA 홈"><svg class="mark" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="20" fill="#1E3A8A"/><path d="M12 27V13h3.4l7.2 9.6V13H26v14h-3.4l-7.2-9.6V27H12z" fill="#FFFFFF"/><path d="M20 8.5l6 2.2-6 2.2-6-2.2 6-2.2z" fill="#FFFFFF" opacity="0.9"/><circle cx="30.5" cy="10.5" r="1.6" fill="#B45309"/></svg><span class="wm">NEXORA</span></a><nav class="nav" id="nav" aria-label="주 메뉴"></nav><button class="hd-menu" id="mnavb" type="button" aria-expanded="false" aria-controls="mp" aria-label="전체 메뉴 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div><div class="hd-searchwrap sb"><form class="hd-search" id="sf" role="search"><label class="sr-only" for="sq">대학·학과·초성·줄임말 검색</label><input id="sq" name="q" value="" placeholder="학과·대학·전형 검색" autocomplete="off" enterkeyhint="search"><button type="button" class="sqclear" id="sqx" aria-label="검색어 지우기" hidden>✕</button><button class="go" type="submit" aria-label="검색"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button><div class="dd" id="dd" hidden></div></form></div><div class="mpanel" id="mp" role="dialog" aria-modal="true" aria-label="전체 메뉴"></div></header>
-<main class="wrap" id="main" tabindex="-1"><div id="app"><section class="hero" id="ssrhero" aria-label="NEXORA 소개"><p class="hero-kicker">직업 · 학과 · 대학 · 활동</p><h1 class="hero-title">NEXORA</h1><p class="hero-sub">더 넓게, 더 깊게.</p><dl class="hstats"><div class="hstat"><dt>학과 상세</dt><dd>61</dd></div><div class="hstat"><dt>대학</dt><dd>214</dd></div><div class="hstat"><dt>직업</dt><dd>25</dd></div><div class="hstat"><dt>공식 출처</dt><dd>24</dd></div></dl><p class="meta" style="margin:8px 0 0">예: <b>고대</b> · <b>ㄱㄹㄷ</b> · <b>미컴</b> · <b>행정학과</b></p></section><script>if(location.hash&&location.hash!=="#/"&&location.hash!=="#"){var _h=document.getElementById("ssrhero");if(_h)_h.remove()}</script></div></main><aside id="aux" aria-label="화면 보조"><p id="srlive" class="sr-only" role="status" aria-live="polite"></p><button id="up" hidden aria-label="맨 위로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></aside>
+<main class="wrap" id="main" tabindex="-1"><div id="app"><section class="hero" id="ssrhero" aria-label="NEXORA 소개"><p class="hero-kicker">직업 · 학과 · 대학 · 활동</p><h1 class="hero-title">NEXORA</h1><p class="hero-sub">더 넓게, 더 깊게.</p><dl class="hstats"><div class="hstat"><dt>학과 상세</dt><dd>61</dd></div><div class="hstat"><dt>대학</dt><dd>214</dd></div><div class="hstat"><dt>직업</dt><dd>25</dd></div><div class="hstat"><dt>공식 출처</dt><dd>24</dd></div></dl><p class="meta" style="margin:8px 0 0">예: <b>고대</b> · <b>ㄱㄹㄷ</b> · <b>컴퓨터공학과</b> · <b>행정학과</b></p></section><script>if(location.hash&&location.hash!=="#/"&&location.hash!=="#"){var _h=document.getElementById("ssrhero");if(_h)_h.remove()}</script></div></main><aside id="aux" aria-label="화면 보조"><p id="srlive" class="sr-only" role="status" aria-live="polite"></p><button id="up" hidden aria-label="맨 위로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></aside>
 <footer class="ft" id="ft"></footer>
 <nav class="tabbar" id="tb" aria-label="하단 메뉴"></nav>
 <script>
 const UPD="2026-12-02",$=s=>document.querySelector(s),enc=encodeURIComponent;
+/* 2026-12-04: 최근 점검일(data/freshness.json) — 매일 아침 실제로 확인한 날짜. 원자료 기준일(UPD)과 따로 표시합니다. */
+let FRESH={};
+const FRESHD=()=>((FRESH&&FRESH._meta&&FRESH._meta.checkedAt)||UPD),freshOf=n=>((FRESH.activities||[]).find(x=>x.name===n)||null);
 const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* ===== 화면 설정(테마·글자 크기·고대비·모션·간결 보기·검색 기록) ===== */
 const PREFS_K="nxs";
@@ -1266,53 +1276,6 @@ D.forEach(e=>{if(e.t==="일정")e.yr="2027학년도"});
 const UN=[["서울대학교","서울","국립"],["연세대학교","서울","사립"],["고려대학교","서울","사립"],["서강대학교","서울","사립"],["성균관대학교","서울","사립"],["한양대학교","서울","사립"],["중앙대학교","서울","사립"],["경희대학교","서울","사립"],["한국외국어대학교","서울","사립"],["이화여자대학교","서울","사립"],["건국대학교","서울","사립"],["동국대학교","서울","사립"],["홍익대학교","서울","사립"],["숭실대학교","서울","사립"],["국민대학교","서울","사립"],["세종대학교","서울","사립"],["숙명여자대학교","서울","사립"],["서울시립대학교","서울","공립"],["서울과학기술대학교","서울","국립"],["아주대학교","경기","사립"],["가천대학교","경기","사립"],["경기대학교","경기","사립"],["인하대학교","인천","사립"],["인천대학교","인천","공립"],["강원대학교","강원","국립"],["충북대학교","충북","국립"],["KAIST","대전","과학기술원"],["충남대학교","대전","국립"],["한남대학교","대전","사립"],["부산대학교","부산","국립"],["부경대학교","부산","국립"],["동아대학교","부산","사립"],["경북대학교","대구","국립"],["계명대학교","대구","사립"],["DGIST","대구","과학기술원"],["영남대학교","경북","사립"],["포항공과대학교","경북","사립"],["전남대학교","광주","국립"],["조선대학교","광주","사립"],["GIST","광주","과학기술원"],["전북대학교","전북","국립"],["울산대학교","울산","사립"],["UNIST","울산","과학기술원"],["경상국립대학교","경남","국립"],["제주대학교","제주","국립"],["단국대학교","경기","사립"],["광운대학교","서울","사립"],["명지대학교","서울","사립"],["상명대학교","서울","사립"],["가톨릭대학교","경기","사립"],["한성대학교","서울","사립"],["서경대학교","서울","사립"],["삼육대학교","서울","사립"],["국립강릉원주대학교","강원","국립"],["경성대학교","부산","사립"],["경일대학교","경북","사립"],["국립창원대학교","경남","국립"],["대진대학교","경기","사립"],["동명대학교","부산","사립"],["동의대학교","부산","사립"],["성신여자대학교","서울","사립"],["순천향대학교","충남","사립"],["신한대학교","경기","사립"],["청운대학교","충남","사립"],["호서대학교","충남","사립"],["대구대학교","경북","사립"],["선문대학교","충남","사립"],["신라대학교","부산","사립"],["중부대학교","충남","사립"],["덕성여자대학교","서울","사립"],["동덕여자대학교","서울","사립"],["서울여자대학교","서울","사립"],["서울교육대학교","서울","국립"],["경인교육대학교","인천","국립"],["한국교원대학교","충북","국립"],["한국체육대학교","서울","국립"],["국립한국해양대학교","부산","국립"]];
 UN.forEach(([n,rg,kd])=>{A("대학",n,"",kd==="과학기술원"?`${rg} 소재 과학기술원. 학과·전형은 공식 입학처 확인.`:`${rg} 소재 ${kd} 대학. 학과·전형은 공식 입학처와 대학알리미 확인.`,"대학알리미","https://www.academyinfo.go.kr",`${rg},${kd},대학,${n}`);const e=D[D.length-1];e.rg=rg;e.kd=kd});
 {const u=[];D.forEach(e=>{if(!u.some(x=>x.n===e.n))u.push(e)});D.length=0;D.push(...u)}
-/* ===== 미디어커뮤니케이션 명칭 학과·학부 (대교협 어디가 학과정보 2027학년도, 2026-12-01 확인) ===== */
-/* [대학, 학과·전공명, 지역, 2026 수시경쟁률, 2026 정시경쟁률, 입학정원, 캠퍼스] */
-const MEDR=[
-["강원대학교","디지털미디어커뮤니케이션학과","강원",0,0,21,"제4캠퍼스(원주)"],
-["국립강릉원주대학교","디지털미디어커뮤니케이션학과","강원",21.67,0,21,"제2캠퍼스"],
-["가천대학교","미디어커뮤니케이션학과","경기",73.9,11,30,""],
-["강원대학교","미디어커뮤니케이션학과","강원",10.47,7.6,24,"본교(춘천)"],
-["건국대학교","미디어커뮤니케이션학과","서울",42.65,11.2,31,""],
-["경북대학교","미디어커뮤니케이션학과","대구",42.79,6,25,""],
-["경상국립대학교","미디어커뮤니케이션학과","경남",15.47,6.57,25,""],
-["경성대학교","미디어커뮤니케이션학과","부산",7.58,6.67,40,""],
-["경일대학교","미디어커뮤니케이션학과","경북",4.3,7,20,""],
-["국립창원대학교","미디어커뮤니케이션학과","경남",13.27,7.5,17,""],
-["대진대학교","미디어커뮤니케이션학과","경기",6.67,5.8,54,""],
-["동명대학교","미디어커뮤니케이션학과","부산",8.38,6.5,40,""],
-["동아대학교","미디어커뮤니케이션학과","부산",11.17,4.88,60,""],
-["동의대학교","미디어커뮤니케이션학과","부산",6.39,0,70,""],
-["부산대학교","미디어커뮤니케이션학과","부산",13.63,4.92,28,""],
-["성신여자대학교","미디어커뮤니케이션학과","서울",15.96,4.29,30,""],
-["세종대학교","미디어커뮤니케이션학과","서울",30.25,0,16,""],
-["순천향대학교","미디어커뮤니케이션학과","충남",11.7,6.77,51,""],
-["신한대학교","미디어커뮤니케이션학과","경기",0,0,0,"제2캠퍼스"],
-["영남대학교","미디어커뮤니케이션학과","경북",9.76,6.33,45,""],
-["인천대학교","미디어커뮤니케이션학과","인천",19,4.71,26,""],
-["인하대학교","미디어커뮤니케이션학과","인천",16.86,34.5,38,""],
-["전남대학교","미디어커뮤니케이션학과","전남광주",10.64,4.67,23,""],
-["조선대학교","미디어커뮤니케이션학과","전남광주",8.96,0,49,""],
-["청운대학교","미디어커뮤니케이션학과","충남",4.44,5.33,25,""],
-["한양대학교","미디어커뮤니케이션학과","서울",74.6,8.81,41,""],
-["호서대학교","미디어커뮤니케이션학과","충남",10.4,6,33,""],
-["가천대학교","미디어커뮤니케이션학과(국제)","경기",0,0,0,""],
-["광운대학교","미디어커뮤니케이션학부","서울",26.65,6,50,""],
-["부경대학교","미디어커뮤니케이션학부","부산",11.76,7.83,31,""],
-["단국대학교","미디어커뮤니케이션학부","경기",28.79,5.47,41,""],
-["대구대학교","미디어커뮤니케이션학부","경북",6.53,0,0,""],
-["선문대학교","미디어커뮤니케이션학부","충남",4.14,0,0,""],
-["신라대학교","미디어커뮤니케이션학부","부산",4.87,5.25,55,""],
-["중앙대학교","미디어커뮤니케이션학부","서울",51.24,3.58,0,""],
-["한국외국어대학교","미디어커뮤니케이션학부","서울",24.74,5.92,46,""],
-["중부대학교","미디어커뮤니케이션학전공","충남",7.34,10.67,47,""],
-["동국대학교","사회언론정보학부 미디어커뮤니케이션학전공","서울",28.27,4.05,45,""]
-];
-const MED=MEDR.map(a=>({u:a[0],d:a[1],rg:a[2],sj:a[3],jj:a[4],q:a[5],cap:a[6]}));
-const MEDALT=[{u:"경희대학교",d:"미디어학과",rg:"서울"},{u:"국민대학교",d:"미디어·광고학부(미디어전공·광고홍보학전공)",rg:"서울"}];
-const MEDOF=n=>MED.filter(x=>x.u===n);
-const MEDOFALT=n=>MEDALT.filter(x=>x.u===n);
-const MEDSRC="대교협 대입정보포털 어디가 「학과정보」 2027학년도 · 2026 경쟁률·입학정원 공시";
 /* ===== 4개 집중 대학 2027 전형·입결 (어디가 전형별 주요사항 / 각 대학 입학처) ===== */
 const FOCUS={
 "서울시립대학교":{adm:"https://admission.uos.ac.kr/",admN:"서울시립대 입학처",
@@ -1414,7 +1377,19 @@ UN2.forEach(([n,rg,kd,home])=>{A("대학",n,"",`${rg} 소재 ${kd} 대학. 학�
 /* 7단계: 대학별 설치학과(모집단위)는 data/uni-depts.json 으로 분리했습니다. */
 let UD={};
 const UDL=n=>UD[n]?UD[n].split("|"):[];
-const UDOF=q=>{const k=q.replace(/\s/g,"");const out=[];if(!k)return out;for(const u in UD){const d=UD[u].split("|").find(x=>x.replace(/\s/g,"").includes(k));if(d)out.push([u,d])}return out};
+/* 2026-12-04: 학과 이름이 정확히 같은 모집단위(학부·전공 포함)를 둔 대학만 셉니다.
+   이전에는 이름이 들어가기만 하면(예: 경찰행정학과 ↔ 행정학과) 세어 개설 대학 수가 부풀었습니다. */
+const UDOF=q=>{const o=dopen(q),out=[];for(const [u,ds] of o.ux)out.push([u,ds[0]]);for(const [u,ds] of o.us)if(!o.ux.has(u))out.push([u,ds[0]]);return out};
+/* 2026-12-04: 학과 개설 여부. 어디가 학과정보 2027 설치학과(207개 대학·7,872개 모집단위)에서
+   이름이 같은 모집단위(같은 이름) / 학부·전공 등으로 이름만 다른 모집단위(학부·전공) / 이 학과 이름이 들어간 모집단위(이름 포함)를 나눠 찾습니다. */
+const DK=s=>String(s||"").replace(/\([^)]*\)/g,"").replace(/\s/g,"").replace(/[·・ㆍ∙]/g,"");
+const DB=s=>DK(s).replace(/(학과|학부|전공|학)$/,"");
+function dopen(n){const k=DK(n),b=DB(n),ex=[],si=[],co=[];
+ for(const u in UD){for(const d of UD[u].split("|")){if(!d)continue;const nk=DK(d),nb=DB(d);
+  if(nk===k)ex.push([u,d]);else if(b.length>1&&nb===b)si.push([u,d]);else if(k.length>=3&&nk.includes(k))co.push([u,d]);}}
+ const g=a=>{const m=new Map();for(const [u,d] of a){if(!m.has(u))m.set(u,[]);m.get(u).push(d)}return m};
+ return {k,ex,si,co,ux:g(ex),us:g(si),uc:g(co)};
+}
 /* 4년제 일반대·교육대 54곳 추가 */
 const UN3=[
 ["성공회대학교","서울","사립"],
@@ -1811,12 +1786,11 @@ function search(q){
  const raw=String(q==null?"":q);
  if(!raw.trim())return [];
  const toks=raw.trim().split(/\s+/).filter(Boolean);
- let hint=new Set(),rg="",terms=[],choTok=[],enTok=[],media=false,jong=false,gyo=false;
+ let hint=new Set(),rg="",terms=[],choTok=[],enTok=[],jong=false,gyo=false;
  toks.forEach(t0=>{const t=t0.replace(/(이|가|은|는|을|를|의|에|으로|로)$/,"");
   if(["대학","대학교","학과","학부"].includes(t)){hint.add(t==="학과"?"학과":"대학");return}
   if(TYW[t]||TYW[t0]){hint.add(TYW[t]||TYW[t0]);return}
   if(STOP.has(t)||STOP.has(t0))return;
-  if(/미컴|미커|미디어|언론|신문방송|방송/.test(t)){media=true;return}
   if(/학종|학생부종합/.test(t)){jong=true;return}
   if(/^교과$|학생부교과|교과전형/.test(t)){gyo=true;return}
   const r=RG.find(x=>t.startsWith(x)&&t.length>1&&t.length<=2+x.length);
@@ -1828,7 +1802,7 @@ function search(q){
   if(/^[a-z0-9.]+$/i.test(t)){enTok.push(t.toLowerCase());return}
   terms.push(norm(t.replace(/(과|와)$/,"")));
  });
- if(!terms.length&&!choTok.length&&!enTok.length&&!rg&&!hint.size&&!media&&!jong&&!gyo)return [];
+ if(!terms.length&&!choTok.length&&!enTok.length&&!rg&&!hint.size&&!jong&&!gyo)return [];
  let L=[];
  D.forEach(e=>{let s=0;
   const nm=norm(e.n),ks=e.k.map(norm),ds=norm(e.d||"");
@@ -1837,11 +1811,8 @@ function search(q){
    else if(ks.some(k=>k.includes(t)))s+=5;else if(ds.includes(t))s+=1});
   choTok.forEach(t=>{const c=cho(e.n);if(c===t)s+=24;else if(c.startsWith(t))s+=15;else if(c.includes(t))s+=10});
   enTok.forEach(t=>{const en=(EN[e.n]||"")+" "+e.n.toLowerCase()+" "+(e.eng||"").toLowerCase();if(en.includes(t))s+=12});
-  if(media&&e.t==="대학"&&MEDOF(e.n).length)s+=8;
-  if(media&&e.t==="대학"&&MEDOFALT(e.n).length)s+=7;
   if(jong&&e.t==="대학"&&(TS[e.n]||{}).j)s+=6;
   if(gyo&&e.t==="대학"&&(TS[e.n]||{}).g)s+=6;
-  if(media&&e.t==="대학"&&/미디어커뮤니케이션/.test(MEDOF(e.n).map(x=>x.d).join("")))s+=2;
   if(rg&&e.rg===rg)s+=terms.length?2:5;
   if(rg&&e.t==="대학"&&nm.startsWith(rg))s+=6;
   if(!terms.length&&!choTok.length&&hint.size&&hint.has(e.t)&&(!rg||e.rg===rg))s=Math.max(s,3);
@@ -1859,14 +1830,13 @@ function search(q){
     if(lev(full,t)<=1||lev(base,tq||t)<=1)L.push({e,s:7})})});
  }
  L.sort((a,b)=>b.s-a.s||({"대학":0,"학과":1,"직업":2}[a.e.t]??3)-({"대학":0,"학과":1,"직업":2}[b.e.t]??3)||a.e.n.length-b.e.n.length||a.e.n.localeCompare(b.e.n,"ko"));
- if(media&&!terms.length&&!choTok.length&&!enTok.length){const mi=n=>{const i=MED.findIndex(x=>x.u===n);if(i>=0)return i;const j=MEDALT.findIndex(x=>x.u===n);return j>=0?100+j:999};L.sort((a,b)=>mi(a.e.n)-mi(b.e.n))}
  const _dps=new Set();terms.forEach(t=>{if(t.length<2)return;D.forEach(e=>{if(e.t==="학과"&&norm(e.n).includes(t))_dps.add(e.n)})});
  if(_dps.size){const _hit=new Set();adm().forEach(r=>{for(const d of _dps){if(dmatch(r,d)){_hit.add(r.univ);break}}});_hit.forEach(n=>{const e=byN(n);if(e&&!L.some(l=>l.e===e))L.push({e,s:2.6})})}
  L.slice(0,3).forEach(({e})=>e.r.forEach(n=>{const x=byN(n);if(x&&!L.some(l=>l.e===x))L.push({e:x,s:1.5})}));
  return L;
 }
 function relFor(e){const o=e.r.map(byN).filter(Boolean);D.filter(x=>x!==e&&!o.includes(x)&&(x.t===e.t||x.k.some(k=>e.k.includes(k)))).sort((a,b)=>b.k.filter(k=>e.k.includes(k)).length-a.k.filter(k=>e.k.includes(k)).length).slice(0,Math.max(0,5-o.length)).forEach(x=>o.push(x));return o}
-const badge=e=>`<span class="bd">${e.t==="대학"&&e.it?itLab(e):e.t}</span>`+(e.t==="대학"&&MEDOF(e.n).length?`<span class="bd media">미커</span>`:"")+(e.t==="대학"&&!MEDOF(e.n).length&&MEDOFALT(e.n).length?`<span class="bd media">미디어</span>`:"")+(e.yr?`<span class="bd">${e.yr}</span>`:"")+(e.unv?`<span class="bd w">비공식 출처 · 주최 확인 필요</span>`:["직업","학과","대학"].includes(e.t)?`<span class="bd o">참고 요약 · 출처 ${esc(e.s)}</span>`:`<span class="bd o">공식 출처 ${esc(e.s)}</span>`)+(dday(UPD,TODAY)>90?`<span class="stt x">오래된 정보</span>`:"");
+const badge=e=>`<span class="bd">${e.t==="대학"&&e.it?itLab(e):e.t}</span>`+(e.yr?`<span class="bd">${e.yr}</span>`:"")+(e.unv?`<span class="bd w">비공식 출처 · 주최 확인 필요</span>`:["직업","학과","대학"].includes(e.t)?`<span class="bd o">참고 요약 · 출처 ${esc(e.s)}</span>`:`<span class="bd o">공식 출처 ${esc(e.s)}</span>`)+(dday(UPD,TODAY)>90?`<span class="stt x">오래된 정보</span>`:"");
 const star=e=>`<button class="st ${sv().includes(e.n)?"on":""}" data-s="${esc(e.n)}" aria-label="${esc(e.n)} 저장" aria-pressed="${sv().includes(e.n)}">${sv().includes(e.n)?"★":"☆"}</button>`;
 const kws=e=>`<div class="kw">${e.k.map(k=>`<span>#${esc(k)}</span>`).join("")}</div>`;
 const TODAY=new Date().toLocaleDateString("sv-SE"),dday=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5),fm=x=>x.replace(/-/g,"."),per=e=>e.ds===e.de?fm(e.ds):fm(e.ds)+" ~ "+fm(e.de);
@@ -1894,8 +1864,8 @@ const cover=e=>{let h=0;for(const c of e.n)h=(h*31+c.charCodeAt(0))%3;const cap=
  return e.img?`<div class="cv"><img src="${esc(e.img.u)}" alt="${esc(e.n)}" loading="lazy" onerror="this.parentNode.classList.add('g${h}');this.remove()"><small>${esc(e.img.c)}</small></div>`:`<div class="cv g${h}" role="img" aria-label="${esc(e.n)} 대체 이미지"><b>${esc(e.n)}</b><small>${cap} · 출처·사용 권한 확인 후 게재</small></div>`};
 const sim=q=>{const c=[...new Set(q.replace(/\s/g,""))];return D.map(e=>({e,n:c.filter(x=>(e.n+e.k.join("")).includes(x)).length})).filter(x=>x.n>=2).sort((a,b)=>b.n-a.n).slice(0,5).map(x=>x.e.n)};
 const info=e=>[e.ds?"기간 "+per(e):"",e.tg?"대상 "+e.tg:"",e.pr?"주최 "+e.pr:""].filter(Boolean).map(esc).join(" · ");
-const card=e=>`<div class="res"><div class="dh"><span class="cth">${e.t==="대학"?`<span class="crdlg">${logoBox(e,40)}</span>`:""}<h2><a href="#/d/${id(e)}">${esc(e.n)}</a></h2></span>${star(e)}</div><div>${badge(e)}${sbadge(e)}</div><p>${esc(e.d)}</p>${e.t==="대학"&&UDL(e.n).length?`<p class="meta"><b>설치학과 ${UDL(e.n).length}개</b> · ${esc(UDL(e.n).slice(0,4).join(" · "))}${UDL(e.n).length>4?" 외":""}</p>`:""}${e.t==="대학"&&(e.d2||e.d3||e.d4)?`<p class="meta">수업연한 ${durTxt(e)||"확인 필요"}${e.it==="col"?`${+e.p1||+e.p2?` · 전공심화 ${+e.p1?`${e.p1}개(1년)`:""}${+e.p1&&+e.p2?"·":""}${+e.p2?`${e.p2}개(2년)`:""} 과정 운영`:" · 전공심화 운영 확인 필요"}`:""}</p>`:""}${e.t==="대학"&&MEDOF(e.n).length?`<p class="meta"><b>미디어커뮤니케이션</b> · ${esc([...new Set(MEDOF(e.n).map(x=>x.d))].join(" / "))}</p>`:""}${e.t==="대학"&&!MEDOF(e.n).length&&MEDOFALT(e.n).length?`<p class="meta"><b>미디어 계열</b> · ${esc(MEDOFALT(e.n).map(x=>x.d).join(" / "))}</p>`:""}<div class="meta">${info(e)?info(e)+"<br>":""}제공: ${esc(e.s)} · <a href="${e.u}" target="_blank" rel="noopener noreferrer">원본 링크</a>${(()=>{const u=e.t==="대학"?(udAll()[e.n]||{}).admsite:"";return u?` · <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">입학처</a>`:""})()} · 업데이트 ${UPD}</div>${kws(e)}${cmpBtn(e)}</div>`;
-const POP_Q=["고려대","연세대","서울시립대","행정학과","간호학과","컴퓨터공학과","미컴","ㄱㄹㄷ"];
+const card=e=>`<div class="res"><div class="dh"><span class="cth">${e.t==="대학"?`<span class="crdlg">${logoBox(e,40)}</span>`:""}<h2><a href="#/d/${id(e)}">${esc(e.n)}</a></h2></span>${star(e)}</div><div>${badge(e)}${sbadge(e)}</div><p>${esc(e.d)}</p>${e.t==="대학"&&UDL(e.n).length?`<p class="meta"><b>설치학과 ${UDL(e.n).length}개</b> · ${esc(UDL(e.n).slice(0,4).join(" · "))}${UDL(e.n).length>4?" 외":""}</p>`:""}${e.t==="대학"&&(e.d2||e.d3||e.d4)?`<p class="meta">수업연한 ${durTxt(e)||"확인 필요"}${e.it==="col"?`${+e.p1||+e.p2?` · 전공심화 ${+e.p1?`${e.p1}개(1년)`:""}${+e.p1&&+e.p2?"·":""}${+e.p2?`${e.p2}개(2년)`:""} 과정 운영`:" · 전공심화 운영 확인 필요"}`:""}</p>`:""}<div class="meta">${info(e)?info(e)+"<br>":""}제공: ${esc(e.s)} · <a href="${e.u}" target="_blank" rel="noopener noreferrer">원본 링크</a>${(()=>{const u=e.t==="대학"?(udAll()[e.n]||{}).admsite:"";return u?` · <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">입학처</a>`:""})()} · 업데이트 ${UPD}</div>${kws(e)}${cmpBtn(e)}</div>`;
+const POP_Q=["고려대","연세대","서울시립대","행정학과","간호학과","컴퓨터공학과","기계공학과","ㄱㄹㄷ"];
 let SQ="";
 const sbox=(q="",sugg=false)=>{SQ=q||"";return sugg?(()=>{const on=rcOn(),rc=on?ls.get("rc",[]).slice(0,6):[];return `<div class="kwrow sbx"><span>최근 검색어</span>${rc.length?rc.map(x=>`<a href="#/s/${enc(x)}/">${esc(x)}</a>`).join(""):`<i class="meta">${on?"아직 없음":"저장 꺼짐"}</i>`}${on?(rc.length?`<button class="kwx" data-clr>전체 삭제</button>`:`<button class="kwx" data-set="rc:0">저장 끄기</button>`):`<button class="kwx" data-set="rc:1">저장 켜기</button>`}</div><div class="kwrow sbx"><span>인기 검색어</span>${POP_Q.map(x=>`<a href="#/s/${enc(x)}/">${x}</a>`).join("")}</div>`})():""};
 const mini=l=>l.map(e=>`<a class="l" href="#/d/${id(e)}">${esc(e.n)} <small class="meta">${e.t}</small></a>`).join("");
@@ -1929,7 +1899,7 @@ const actCard=e=>{const src=e.u2&&/^https:\/\//.test(e.u2)?e.u2:e.u;const b=dueB
  const verb=ph.k===1?"신청 페이지 이동":ph.k===2?"공식 공고 확인":ph.k===0?"공식 안내 확인":"마감일 확인";
  return `<li class="card-li"><article class="card">
  <div class="card-top">
-  <div class="chips"><span class="chip-cat">${esc(e.t)}</span>${e.fld?`<span class="chip-cat">${esc(e.fld)}</span>`:""}</div>
+  <div class="chips"><span class="chip-cat">${esc(e.t)}</span>${e.fld?`<span class="chip-cat">${esc(e.fld)}</span>`:""}${(()=>{const f=freshOf(e.n);return f&&f.checkedAt?`<span class="chip-cat" title="공식 페이지를 마지막으로 확인한 날짜">점검 ${esc(f.checkedAt)}</span>`:""})()}</div>
   ${b?`<span class="dday ${b.c}" role="note" aria-label="${esc(b.a)}">${b.t}</span>`:`<span class="dday">${ph.lab}</span>`}
  </div>
  <h3><a href="#/d/${id(e)}">${esc(e.n)}</a></h3>
@@ -1971,7 +1941,7 @@ function actPage(fld){
  const sec=(t,l,sub)=>`<h2>${t} <i>${l.length}건${sub?" · "+sub:""}</i></h2>${l.length?`<ul class="cards">${l.map(actCard).join("")}</ul>`:`<div class="notice">해당하는 활동이 없습니다.</div>`}`;
  const fchip=(k,v,l)=>`<button type="button" class="chip ${ACTF[k]===v?"on":""}" data-actf="${k}:${v}" aria-pressed="${ACTF[k]===v}">${l}</button>`;
  return `<p class="bc"><a href="#/">홈</a> › 공모전 · 대외활동</p>
- <h1 style="margin-top:12px">공모전 · 대외활동</h1><p class="meta" style="margin-top:4px">${all.length}건 · 확인일 ${UPD} · 각 카드의 신청 기간은 공식 공고 기준입니다.</p>
+ <h1 style="margin-top:12px">공모전 · 대외활동</h1><p class="meta" style="margin-top:4px">${all.length}건 · 공고 확인일 ${UPD} · 최근 점검일 ${FRESHD()} · 각 카드의 신청 기간은 공식 공고 기준입니다.</p>
  ${secNav([["act-open","신청 상태"],["act-all","분야별 전체"],["act-my","맞춤 활동"]])}
  <p class="meta">고등학생이 참여할 수 있는 공식 공모전·정책제안·탐구대회·진로체험 가운데 지금 참여할 수 있는 것만 모았습니다. 날짜가 공개되지 않은 프로그램은 ‘일정 확인 필요’로 두었고, 확인되지 않은 신청 가능 여부를 임의로 표시하지 않습니다.</p>
  <div class="notice" style="margin-top:14px"><b>관심 분야 설정</b> · ${mine.length?esc(mine.join(" · "))+" 선택됨":'아직 선택하지 않았습니다'}<div class="kwrow" style="margin-top:10px">${AF.map(x=>`<button class="chip ${mine.includes(x)?"on":""}" data-pf="in:${esc(x)}" aria-pressed="${mine.includes(x)}">${esc(x)}</button>`).join("")}</div></div>
@@ -1986,7 +1956,7 @@ function actPage(fld){
   ${filtered?`${shown.length?`<ul class="cards">${shown.map(actCard).join("")}</ul>`:`<div class="notice">조건에 맞는 활동이 없습니다. <button class="btn s" type="button" data-actf="st:">조건 초기화</button></div>`}`
    :`${sec("접수 중 · 곧 열리는 일정",G[1],"신청 기간 확인")}${sec("상시 여부 확인이 필요한 프로그램",G[0],"공식 안내 확인")}`}
  </section>
- <p class="note">주최·대상·일정은 각 기관의 공식 공고를 요약한 것입니다(${UPD} 확인). 접수 기간이 지나면 이 목록에서 자동으로 빠지며, 다음 회차 일정은 각 기관 공고에서 확인하세요.</p>`}
+ <p class="note">주최·대상·일정은 각 기관의 공식 공고를 요약한 것입니다(공고 확인일 ${UPD} · 최근 점검일 ${FRESHD()}). 접수 기간이 지나면 이 목록에서 자동으로 빠지며, 다음 회차 일정은 각 기관 공고에서 확인하세요.</p>`}
 
 function home(){
  const T=t=>D.filter(e=>e.t===t),live=e=>stat(e)&&stat(e).c!=="x";
@@ -2010,10 +1980,10 @@ function home(){
   <p class="hero-sub">더 넓게, 더 깊게.</p>
   <form class="home-search" id="hsf" role="search">
    <label class="sr-only" for="hq">대학·학과·계열·전형·공모전·진로체험·장학금 통합 검색</label>
-   <input id="hq" name="q" type="search" placeholder="대학·학과·전형 검색 (예: 미컴, ㄱㄹㄷ)" autocomplete="off" enterkeyhint="search">
+   <input id="hq" name="q" type="search" placeholder="대학·학과·전형 검색 (예: 행정학과, ㄱㄹㄷ)" autocomplete="off" enterkeyhint="search">
    <button class="btn" type="submit">검색</button>
   </form>
-  <p class="home-hints"><b>예:</b><a href="#/s/${enc("고대")}/">고대</a><a href="#/s/${enc("ㄱㄹㄷ")}/">ㄱㄹㄷ</a><a href="#/s/${enc("미컴")}/">미컴</a><a href="#/s/${enc("행정학과")}/">행정학과</a></p>
+  <p class="home-hints"><b>예:</b><a href="#/s/${enc("고대")}/">고대</a><a href="#/s/${enc("ㄱㄹㄷ")}/">ㄱㄹㄷ</a><a href="#/s/${enc("간호학과")}/">간호학과</a><a href="#/s/${enc("행정학과")}/">행정학과</a></p>
  </section>
  <div class="paths" aria-label="진로 탐색 시작 경로">
  ${pathCard("성적 · 입결","clipboard","내 성적으로 대학 찾기","내신과 희망 조건을 넣으면 공개된 입결과 비교해 상향·적정·안정을 나눠 보여드립니다.",["진학 프로필 등록·수정","내신 등급제 선택(5등급제·9등급제)","학년·학기별 성적과 모의고사 입력","관심 지역·계열·희망 대학·학과 설정","입력한 조건으로 대학 탐색"],"#/analysis","성적 입력하고 대학 찾기 →")}
@@ -2035,10 +2005,10 @@ function home(){
   <p class="lab">지역별 대학</p><div class="kwrow" style="margin-top:0">${RG.map(r=>`<a href="#/s/${enc(r+" 대학")}/">${r} ${D.filter(e=>e.t==="대학"&&e.rg===r).length}</a>`).join("")}</div>
   <p class="lab">대학 유형</p><div class="kwrow" style="margin-top:0">${[["gn","4년제 일반대"],["edu","교육대"],["col","전문대학"],["sp","특성화·사이버·방통대"]].map(([k,l])=>`<button class="chip" type="button" data-itype="${k}">${l} ${D.filter(e=>e.t==="대학"&&e.it===k).length}</button>`).join("")}</div>
   <p class="lab">관심사로 시작</p><div class="kwrow" style="margin-top:0">${INT.map(x=>`<a href="#/i/${enc(x[0])}/">${x[0]}</a>`).join("")}</div>
-  <p class="lab">미디어커뮤니케이션</p><div class="kwrow" style="margin-top:0"><a href="#/media">미커 개설 대학 ${MED.length}곳</a><a href="#/grade">5등급제·9등급제 안내</a><a href="#/glossary">입시 용어</a><a href="#/roadmap">진학 로드맵</a></div>
+  <p class="lab">안내</p><div class="kwrow" style="margin-top:0"><a href="#/grade">5등급제·9등급제 안내</a><a href="#/glossary">입시 용어</a><a href="#/roadmap">진학 로드맵</a></div>
   <p class="lab">다음 일정</p>${sc.length?`<ol class="tline">${sc.slice(0,3).map(tlItem).join("")}</ol>`:`<p class="meta">예정된 일정이 없습니다.</p>`}
  </div></details>
- <div class="home-stats" aria-label="데이터 현황"><span>학과 상세 <b>${deptN}</b></span><span>대학 <b>${uniN}</b></span><span>직업 <b>${jobN}</b></span><span>공식 출처 <b>${srcN}</b></span><span>정보 기준일 <b>${UPD}</b></span></div>
+ <div class="home-stats" aria-label="데이터 현황"><span>학과 상세 <b>${deptN}</b></span><span>대학 <b>${uniN}</b></span><span>직업 <b>${jobN}</b></span><span>공식 출처 <b>${srcN}</b></span><span>원자료 기준일 <b>${UPD}</b></span><span>최근 점검일 <b>${FRESHD()}</b></span></div>
  ${noticeStrip()}
  ${glossBlock()}`;
 }
@@ -2066,7 +2036,7 @@ function explore(){
   </ol>
  </section>
  <section id="ex-dept" class="sec" aria-labelledby="ex-dept-h"><div class="sh2"><h2 id="ex-dept-h">계열 · 학과로 찾기</h2><small>학과 ${depts.length}개</small></div>
-  <form class="home-search" id="exf" role="search" style="max-width:560px"><label class="sr-only" for="exq">관심 학과 검색</label><input id="exq" type="search" placeholder="관심 학과 검색 (예: 간호, 미컴, 경영)" autocomplete="off"><button class="btn" type="submit">검색</button></form>
+  <form class="home-search" id="exf" role="search" style="max-width:560px"><label class="sr-only" for="exq">관심 학과 검색</label><input id="exq" type="search" placeholder="관심 학과 검색 (예: 간호, 경영, 기계)" autocomplete="off"><button class="btn" type="submit">검색</button></form>
   <p class="lab">관심 계열</p><div class="kwrow" style="margin-top:0">${FI.map(f=>`<a href="#/f/${enc(f)}/">${f} 계열 ${depts.filter(e=>e.f===f).length}</a>`).join("")}</div>
   <div class="deptgrid">${show.map(e=>dcard(e.n)).join("")}</div>
   ${rest.length?`<details class="fold"><summary>학과 ${rest.length}개 더 보기</summary><div class="fold-body"><div class="deptgrid">${rest.map(e=>dcard(e.n)).join("")}</div></div></details>`:""}
@@ -2146,7 +2116,7 @@ function admPage(u0){
    <li><span>3</span><div><b>과거 결과와 현재 요강 구분</b>입결은 전년도 공개 결과이고, 모집 인원·전형 방법은 다음 학년도 모집요강에서 달라질 수 있습니다.</div></li>
    <li><span>4</span><div><b>등급제 환산 금지</b>5등급제와 9등급제 자료는 섞거나 임의로 환산하지 않습니다. 공식 환산 기준이 확인된 경우에만 별도로 안내합니다.</div></li>
   </ol>
-  <p class="meta">출처 · 대교협 대입정보포털 어디가 「전형 평가기준 및 전년도 결과공개」, 한국전문대학교육협의회 전문대학포털, 각 대학 입학처 · 기준일 ${UPD} · <a href="#/sources">자료 출처·이용 조건</a></p>
+  <p class="meta">출처 · 대교협 대입정보포털 어디가 「전형 평가기준 및 전년도 결과공개」, 한국전문대학교육협의회 전문대학포털, 각 대학 입학처 · 원자료 기준일 ${UPD} · 최근 점검일 ${FRESHD()} · <a href="#/sources">자료 출처·이용 조건</a></p>
  </section>`;
 }
 function initHome(){
@@ -2169,31 +2139,28 @@ function enhancePage(){
  const u=$("#up");if(u)u.hidden=window.scrollY<600;
 }
 
-let F={sort:"rel",rg:"",kd:"",it:"",open:false,fd:"",med:false,n:20};
+let F={sort:"rel",rg:"",kd:"",it:"",open:false,fd:"",n:20};
 function results(q,ty,gr,fld,ttl){
  const G=gr&&GR[gr],all=(q.trim()?search(q):D.map(e=>({e,s:1}))).filter(({e})=>(!G||G.includes(e.t))&&(!fld||e.f===fld));let t=ty||"";
  const cnt={};all.forEach(({e})=>cnt[e.t]=(cnt[e.t]||0)+1);
  let L=all.filter(({e})=>!t||e.t===t);
  if(t==="대학")L=L.filter(({e})=>(!F.rg||e.rg===F.rg)&&(!F.kd||e.kd===F.kd)&&(!F.it||e.it===F.it));
  if(F.fd)L=L.filter(({e})=>e.f===F.fd);
- if(F.med)L=L.filter(({e})=>e.t==="대학"&&MEDOF(e.n).length);
  if(F.open)L=L.filter(({e})=>!stat(e)||stat(e).c!=="x");
  const tot=L.length;
  if(F.sort==="due")L=L.slice().sort((a,b)=>dueKey(a.e)-dueKey(b.e));
  if(F.sort==="name")L=L.slice().sort((a,b)=>a.e.n.localeCompare(b.e.n,"ko"));
  L=L.slice(0,F.n);
  const base=gr?`#/g/${enc(gr)}/`:fld?`#/f/${enc(fld)}/`:`#/s/${enc(q)}/`,types=G||TY;
- const tabs=`<div class="tabs"><a class="chip ${!t?"on":""}" href="${base}">전체 ${all.length}</a>${types.map(x=>`<a class="chip ${t===x?"on":""}" href="${base}${enc(x)}">${x} ${cnt[x]||0}</a>`).join("")}${t==="대학"?`<a class="chip" href="#/media">미커 학과 ${MED.length}</a>`:""}</div>`;
+ const tabs=`<div class="tabs"><a class="chip ${!t?"on":""}" href="${base}">전체 ${all.length}</a>${types.map(x=>`<a class="chip ${t===x?"on":""}" href="${base}${enc(x)}">${x} ${cnt[x]||0}</a>`).join("")}</div>`;
  const so=(v,l)=>`<option value="${v}" ${F.sort===v?"selected":""}>${l}</option>`;
  const hasDue=D.some(e=>stat(e)&&stat(e).ds);
- const bar=`<div class="bar"><label>정렬 <select id="so">${so("rel","관련도순")}${hasDue?so("due","마감 임박순"):""}${so("name","이름순")}</select></label>${["","학과","직업"].includes(t)?`<select id="ffd" aria-label="계열"><option value="">전체 계열</option>${FI.map(r=>`<option ${F.fd===r?"selected":""}>${r}</option>`).join("")}</select>`:""}${hasDue&&["","일정","기회","지원","체험"].includes(t)?`<label><input type="checkbox" id="ho" ${F.open?"checked":""}> 마감 제외</label>`:""}${t==="대학"||!t?`<label><input type="checkbox" id="fmed" ${F.med?"checked":""}> ${TM("미커 개설","미커")}</label>`:""}${t==="대학"?`<select id="fit" aria-label="대학 유형"><option value="">전체 유형</option>${[["gn","4년제 일반대"],["edu","교육대"],["col","전문대학"],["sp","특성화·사이버·방통대"]].map(x=>`<option value="${x[0]}" ${F.it===x[0]?"selected":""}>${x[1]}</option>`).join("")}</select><select id="frg" aria-label="지역"><option value="">전체 지역</option>${RG.map(r=>`<option ${F.rg===r?"selected":""}>${r}</option>`).join("")}</select><select id="fkd" aria-label="설립"><option value="">전체 설립</option>${["국립","공립","사립","과학기술원"].map(r=>`<option ${F.kd===r?"selected":""}>${r}</option>`).join("")}</select>`:""}</div>`;
+ const bar=`<div class="bar"><label>정렬 <select id="so">${so("rel","관련도순")}${hasDue?so("due","마감 임박순"):""}${so("name","이름순")}</select></label>${["","학과","직업"].includes(t)?`<select id="ffd" aria-label="계열"><option value="">전체 계열</option>${FI.map(r=>`<option ${F.fd===r?"selected":""}>${r}</option>`).join("")}</select>`:""}${hasDue&&["","일정","기회","지원","체험"].includes(t)?`<label><input type="checkbox" id="ho" ${F.open?"checked":""}> 마감 제외</label>`:""}${t==="대학"?`<select id="fit" aria-label="대학 유형"><option value="">전체 유형</option>${[["gn","4년제 일반대"],["edu","교육대"],["col","전문대학"],["sp","특성화·사이버·방통대"]].map(x=>`<option value="${x[0]}" ${F.it===x[0]?"selected":""}>${x[1]}</option>`).join("")}</select><select id="frg" aria-label="지역"><option value="">전체 지역</option>${RG.map(r=>`<option ${F.rg===r?"selected":""}>${r}</option>`).join("")}</select><select id="fkd" aria-label="설립"><option value="">전체 설립</option>${["국립","공립","사립","과학기술원"].map(r=>`<option ${F.kd===r?"selected":""}>${r}</option>`).join("")}</select>`:""}</div>`;
  const sg=q?sim(q):[];
- const mq=q&&/미컴|미커|미디어|언론|신문방송|방송/.test(q);
- const mblk=mq?`<div class="notice" style="margin-top:6px"><b>미디어커뮤니케이션 개설 대학 ${MED.length}건</b> · 어디가 학과정보(2027)에서 확인했습니다. <a href="#/media">모아보기</a><div class="ex" style="margin-top:8px">${[...new Set(MED.map(x=>x.u))].slice(0,8).map(n=>`<a class="chip" href="#/d/${enc(n)}">${esc(n)}</a>`).join("")}</div></div>`:"";
  const body=L.length?L.map(({e})=>card(e)).join(""):`<div class="empty"><b>검색 결과 없음${q?`: ‘${esc(q)}’`:""}</b><p class="meta" style="margin:8px 0 4px">유사 검색어</p><div class="ex">${(sg.length?sg:POP).map(x=>`<a class="chip" href="#/s/${enc(x)}/">${esc(x)}</a>`).join("")}</div><p class="meta" style="margin-top:14px">카테고리 · ${CATS.map(c=>`<a href="${c[3]}">${c[1]}</a>`).join(" · ")}</p>${q?`<a class="btn s" target="_blank" rel="noopener noreferrer" href="${gs(q+" 진로")}">웹 검색</a>`:""}</div>`;
  const title=ttl?esc(ttl):q?`‘${esc(q)}’ 검색 결과`:gr?esc(gr):fld?`${esc(fld)} 계열`:`${t||"전체"} 탐색`;
  const _mix=`대학 ${cnt["대학"]||0}곳 · 학과 ${cnt["학과"]||0}곳${Object.keys(cnt).filter(k=>!["대학","학과"].includes(k)).length?` · 그 밖 ${Object.keys(cnt).filter(k=>!["대학","학과"].includes(k)).reduce((a,k)=>a+cnt[k],0)}개`:""}`;
- return `${sbox(q,true)}<h1 style="margin-top:32px;font-size:22px">${title}</h1><p class="meta" role="status">${_mix} · 정확도순</p>${tabs}${bar}<p class="meta" role="status">표시 ${Math.min(L.length,tot)}건 / 전체 ${tot}건</p>${mblk}<div id="rl">${body}</div>${tot>F.n?`<button class="btn s" data-more>더 보기 (${tot-F.n})</button>`:""}`;
+ return `${sbox(q,true)}<h1 style="margin-top:32px;font-size:22px">${title}</h1><p class="meta" role="status">${_mix} · 정확도순</p>${tabs}${bar}<p class="meta" role="status">표시 ${Math.min(L.length,tot)}건 / 전체 ${tot}건</p><div id="rl">${body}</div>${tot>F.n?`<button class="btn s" data-more>더 보기 (${tot-F.n})</button>`:""}`;
 }
 function detail(n){
  const e=byN(n);if(!e)return `<div class="empty">정보 없음 · <a href="#/">홈</a></div>`;ls.set("rv",[n,...ls.get("rv",[]).filter(x=>x!==n)].slice(0,6));if(e.t==="학과"&&DP[e.n])return deptDetail(e);if(e.t==="대학")return univDetail(e);
@@ -2213,9 +2180,27 @@ const doShare=()=>{const d={title:document.title,text:"NEXORA · 대입 입결·
  if(navigator.clipboard)return navigator.clipboard.writeText(location.href).then(()=>toast("링크가 복사되었습니다"),()=>prompt("주소 복사",location.href));
  prompt("주소 복사",location.href)};
 const NOTE=`<p class="note">일반적인 예시이며 대학마다 다릅니다. 이미지는 출처와 사용 권한 확인 후 게재 예정. 최신 정보는 공식 출처 확인.</p>`;
+/* 2026-12-04: 학과 상세 상단의 개설 여부 요약. 확인되지 않은 값을 만들지 않고, 자료에 없으면 이유를 밝힙니다. */
+const DOPEN_SRC="대교협 대입정보포털 어디가 「학과정보」 2027학년도 설치학과(모집단위) 공시";
+function dopenBlock(e){const o=dopen(e.n);
+ const same=[...o.ux].map(([u,ds])=>({u,ds,t:"같은 이름"})),sub=[...o.us].map(([u,ds])=>({u,ds,t:"학부·전공"})),inc=[...o.uc].map(([u,ds])=>({u,ds,t:"이름 포함"}));
+ const main=same.concat(sub),ucnt=new Set(main.map(x=>x.u)).size,icnt=new Set(inc.map(x=>x.u)).size;
+ const st=same.length?"g":(ucnt||icnt)?"u":"x";
+ const lab=same.length?"개설됨":(ucnt||icnt)?"유사 명칭으로 개설":"원자료 기준 미수록";
+ const sum=same.length?`이 이름(학부·전공 포함)의 모집단위를 둔 대학이 <b>${ucnt}곳</b>입니다.`
+  :(ucnt||icnt)?`이 이름과 똑같은 모집단위는 없고, 이름이 비슷하거나 이 학과 이름이 들어가는 모집단위를 둔 대학이 <b>${new Set(main.concat(inc).map(x=>x.u)).size}곳</b> 있습니다.`
+  :`어디가 학과정보 2027 설치학과 7,872개에 이 학과 이름의 모집단위가 없습니다. 개설되지 않았다는 뜻은 아니며, 대학이 다른 이름으로 두었거나 이 자료에 없는 대학일 수 있습니다. 지원 전 입학처 모집요강을 확인하세요.`;
+ const tbl=a=>`<div class="cmpw"><table class="cmp narrow"><thead><tr><th scope="col">대학</th><th scope="col">모집단위 이름</th><th scope="col">구분</th></tr></thead><tbody>${a.map(x=>`<tr><td><a href="#/d/${enc(x.u)}">${esc(x.u)}</a></td><td>${x.ds.map(esc).join(" · ")}</td><td><span class="bd">${x.t}</span></td></tr>`).join("")}</tbody></table></div>`;
+ return `<div class="opbox"><p><span class="stt ${st}">${lab}</span> ${sum}</p>
+ ${main.length?tbl(main.slice(0,12)):""}
+ ${main.length>12?`<details class="fold"><summary>나머지 ${main.length-12}곳 보기</summary><div class="fold-body">${tbl(main.slice(12))}</div></details>`:""}
+ ${inc.length?`<details class="fold"><summary>이 학과 이름이 들어가는 다른 모집단위 ${inc.length}건</summary><div class="fold-body">${tbl(inc)}</div></details>`:""}
+ <p class="meta" style="margin-top:10px">출처 · ${DOPEN_SRC} · 최근 점검일 ${FRESHD()} · 4년제·전문대 모두 포함. 이 자료에 없는 대학(KAIST·GIST·DGIST·UNIST·한국방송통신대·서울사이버대·한양사이버대)은 입학처·대학 홈페이지에서 확인하세요.</p></div>`;
+}
 function deptDetail(e){const d=DP[e.n],cur=DR===null?(pf().rg[0]||""):DR,us=D.filter(x=>x.t==="대학"&&(!cur||x.rg===cur));
  return `${sbox()}<nav class="bc" aria-label="경로"><a href="#/">홈</a> › <a href="#/t/${enc(e.t)}">${e.t==="학과"?"학과 정보":"대학 정보"}</a> › ${esc(e.n)}</nav><div class="dl"><aside id="toc" class="toc" aria-label="목차"></aside><div class="dm">${cover(e)}
  <div class="dh"><h1 style="margin:4px 0;font-size:30px">${esc(e.n)}</h1>${star(e)}</div><div>${badge(e)}<span class="bd">${e.f} 계열</span></div><p style="font-size:17px">${esc(e.d)}</p><div class="facts"><div><small>계열</small>${e.f}</div><div><small>대표 과목</small>${esc(d.s.slice(0,3).join(" · "))}</div><div><small>연결 직업</small>${esc(e.r.filter(x=>byN(x)&&byN(x).t==="직업").join(" · ")||"-")}</div></div><div>${cmpBtn(e)}${ext(e.u,"원본 사이트")}<a class="btn s" href="#/dr/${enc(e.n)}">대학별 입결 보기</a>${shr}</div>
+ <h2 id="open">개설 여부 <i>어디가 학과정보 2027</i></h2>${dopenBlock(e)}
  <h2>교육 목표</h2><p>${esc(d.g)}</p>
  <h2>배우는 전공 과목</h2><div class="ex" style="margin-top:0">${d.s.map(x=>`<a class="chip" href="#/s/${enc(x)}/">${esc(x)}</a>`).join("")}</div>
  <h2>학년별 교육과정 예시 <i>대학별 상이</i></h2><ul class="pl">${li(d.y)}</ul>
@@ -2225,16 +2210,15 @@ function deptDetail(e){const d=DP[e.n],cur=DR===null?(pf().rg[0]||""):DR,us=D.fi
  <h2>졸업 후 진로</h2><p>${esc(d.af)}</p>
  <h2>관련 자격증 · 추천 활동</h2><p><b>자격</b> · ${esc(d.c)}</p><p><b>활동</b> · ${esc(d.ac)}</p>
  <h2>수업연한 · 학위 · 학사학위 전공심화과정</h2><p class="meta">전문대학·원격대학 개설 현황입니다. 학사학위 전공심화과정은 전문대학 졸업 후 1~2년 더 다녀 학사학위를 받는 경로로, 4년제 편입과는 다른 제도입니다. 모집 여부는 연도별로 달라질 수 있어 지원 전 입학처 공고를 확인하세요.</p>
- ${(()=>{const P_=DEPTOF[e.n]||[];return P_.length?`<div class="cmpw"><table class="cmp narrow"><thead><tr><th>대학</th><th>모집단위</th><th>수업연한</th><th>졸업 학위</th><th>학사학위 전공심화</th></tr></thead><tbody>${P_.map(r=>`<tr><td><a href="#/d/${enc(r.u)}">${esc(r.u)}</a>${r.rm?' <span class="bd o">원격</span>':""}</td><td>${esc(r.n)}</td><td>${esc(r.dur)}</td><td>${esc(r.deg)}</td><td>${r.deep==="운영"?`운영 · ${esc(r.dy)} 과정${r.dk?" ("+esc(r.dk)+")":""}`:r.deep==="해당 없음"?"해당 없음":esc(r.deep)}</td></tr>`).join("")}</tbody></table></div>`:`<div class="notice">이 학과의 전문대학·사이버대 개설 정보는 아직 정리하지 않았습니다. <a href="#/t/${enc("대학")}">대학 찾기</a>에서 유형(전문대학·사이버대)별로 확인할 수 있습니다.</div>`})()}
+ ${(()=>{const P_=DEPTOF[e.n]||[];return P_.length?`<div class="cmpw"><table class="cmp narrow"><thead><tr><th>대학</th><th>모집단위</th><th>수업연한</th><th>졸업 학위</th><th>학사학위 전공심화</th></tr></thead><tbody>${P_.map(r=>`<tr><td><a href="#/d/${enc(r.u)}">${esc(r.u)}</a>${r.rm?' <span class="bd o">원격</span>':""}</td><td>${esc(r.n)}</td><td>${esc(r.dur)}</td><td>${esc(r.deg)}</td><td>${r.deep==="운영"?`운영 · ${esc(r.dy)} 과정${r.dk?" ("+esc(r.dk)+")":""}`:r.deep==="해당 없음"?"해당 없음":esc(r.deep)}</td></tr>`).join("")}</tbody></table></div>`:`<div class="notice">이 학과의 전문대학·사이버대 <b>전공심화과정</b> 세부 정보(수업연한·학위·모집단위)는 아직 정리하지 않았습니다. 개설 여부는 위 <a href="#open">개설 여부</a>에 함께 표시했습니다. <a href="#/t/${enc("대학")}">대학 찾기</a>에서 유형(전문대학·사이버대)별로 확인할 수 있습니다.</div>`})()}
  ${PFI[e.n]?`<h2>실기 · 포트폴리오 안내</h2><div class="box"><p><b>실기 종목</b> · ${esc(PFI[e.n].k)}</p><p><b>평가 방식</b> · ${esc(PFI[e.n].e)}</p><p><b>포트폴리오</b> · ${esc(PFI[e.n].p)}</p></div><p class="note">${PFINOTE}</p>`:""}
- <h2>개설 대학 확인</h2><p class="meta">위 표는 NEXORA가 공식 자료로 확인한 개설 대학입니다. 그 밖의 대학은 이 학과 개설 여부를 확인하지 않았습니다. 대학 찾기에서 유형(4년제·전문대학)·지역으로 살펴보고, 각 대학 페이지와 입학처에서 개설 여부를 확인하세요.</p>
+ <h2>개설 대학 확인</h2><p class="meta">개설 여부와 개설 대학은 위 <a href="#open">개설 여부</a>에 정리했습니다. 전문대학·사이버대를 포함한 어디가 학과정보 2027 설치학과 207개 대학을 기준으로 했고, <b>전공심화과정 세부 정보</b>는 아래 표에 있는 대학만 따로 정리했습니다. 대학 찾기에서 유형(4년제·전문대학)·지역으로 더 살펴볼 수 있습니다.</p>
  <div><a class="btn s" href="#/t/${enc("대학")}">대학 찾기</a>${ext(gs(e.n+" 개설 대학"),"개설 대학 검색")}${ext(gs(e.n+" 학과 교육과정"),"교육과정 검색")}</div>
- ${(()=>{const O=UDOF(e.n);return O.length?`<h2>이 학과 이름을 쓰는 모집단위가 있는 대학 <i>${O.length}곳</i></h2><p class="meta">학과명에 ‘${esc(e.n)}’이(가) 들어가는 모집단위를 둔 대학입니다(어디가 학과정보 2027). 이름이 비슷해도 실제 교육 내용은 다를 수 있으니 대학 페이지에서 확인하세요.</p><div class="ex" style="margin-top:0">${O.slice(0,24).map(([u,d])=>`<a class="chip" href="#/d/${enc(u)}">${esc(u)}</a>`).join("")}</div>${O.length>24?`<p class="meta">외 ${O.length-24}곳은 대학 찾기에서 학과명으로 검색하세요.</p>`:""}`:""})()}
  <h2>유사 · 관련 학과</h2><div class="ex" style="margin-top:0">${d.sim.map(x=>byN(x)?`<a class="chip" href="#/d/${enc(x)}">${x}</a>`:ext(gs(x+" 학과"),x+" ↗","chip")).join("")}</div>
  <h2>함께 보면 좋은 서비스</h2><div class="box">${mini(["커리어넷 진로심리검사","커리어넷 진로상담","대학알리미"].map(byN).filter(Boolean))}</div>
  <h2>출처</h2><p>참고 요약 · 출처 ${esc(e.s)} · 업데이트 ${UPD}${/커리어넷/.test(e.s)?" · 공공누리 제1유형 조건에 따른 출처 표시":""} · <a href="#/sources">자료 출처·이용 조건</a></p>${NOTE}</div></div>`}
 /* ===== 용어 풀이(툴팁) ===== */
-const GLT={"70%컷":"최종 등록자 성적을 좋은 순으로 세웠을 때 70% 지점의 등급. 대학마다 산출 기준이 달라요.","50%컷":"같은 방식으로 50% 지점(중간)의 등급.","수능최저":"수시 합격에 필요한 수능 최소 조건. 못 채우면 다른 평가가 좋아도 불합격.","환산점수":"대학이 자체 기준으로 교과·수능 성적을 점수로 바꾼 값.","충원":"합격자가 등록하지 않아 생긴 빈자리를 예비 순위로 채우는 추가 합격.","반영교과":"교과 성적 계산에 넣는 과목군(예: 국영수사과, 전 교과).","모집단위":"대학이 학생을 뽑는 단위. 학과·학부·전공으로 나뉘어요.","경쟁률":"지원자 수 ÷ 모집인원.","교과전형":"학생부 교과 성적 중심으로 뽑는 전형.","종합전형":"교과+활동 기록을 서류·면접으로 종합 평가하는 전형.","논술":"대학이 낸 문제를 글로 풀어 평가하는 전형.","정시":"수능 성적 중심으로 뽑는 전형.","입결":"전년도 합격자 성적 결과.","학종":"학생부종합전형의 줄임말.","미커":"미디어커뮤니케이션의 줄임말. 학과명에 미디어커뮤니케이션이 들어간 학과·학부."};
+const GLT={"70%컷":"최종 등록자 성적을 좋은 순으로 세웠을 때 70% 지점의 등급. 대학마다 산출 기준이 달라요.","50%컷":"같은 방식으로 50% 지점(중간)의 등급.","수능최저":"수시 합격에 필요한 수능 최소 조건. 못 채우면 다른 평가가 좋아도 불합격.","환산점수":"대학이 자체 기준으로 교과·수능 성적을 점수로 바꾼 값.","충원":"합격자가 등록하지 않아 생긴 빈자리를 예비 순위로 채우는 추가 합격.","반영교과":"교과 성적 계산에 넣는 과목군(예: 국영수사과, 전 교과).","모집단위":"대학이 학생을 뽑는 단위. 학과·학부·전공으로 나뉘어요.","경쟁률":"지원자 수 ÷ 모집인원.","교과전형":"학생부 교과 성적 중심으로 뽑는 전형.","종합전형":"교과+활동 기록을 서류·면접으로 종합 평가하는 전형.","논술":"대학이 낸 문제를 글로 풀어 평가하는 전형.","정시":"수능 성적 중심으로 뽑는 전형.","입결":"전년도 합격자 성적 결과.","학종":"학생부종합전형의 줄임말."};
 const TM=(label,key)=>{const t=GLT[key]||"";return `<span class="tm" tabindex="0" role="button" aria-expanded="false" aria-label="${esc(label)} 설명: ${esc(t)}" data-tm>${esc(label)}<span class="tp" role="tooltip">${esc(t)}</span></span>`};
 const glossBlock=()=>`<details class="gloss"><summary><span>처음이라면</span> · 용어 4개 한 번에 보기</summary>
  <div class="gl-body"><div class="terms">${["70%컷","수능최저","환산점수","충원"].map(k=>`<details class="term" open><summary>${esc(k)}</summary><p>${esc(GLT[k])}</p></details>`).join("")}</div>
@@ -2246,31 +2230,6 @@ const tlItem=e=>{const t=stat(e);return `<li class="tl-item">
  <div class="tl-body"><p class="tl-org">${[e.pr?esc(e.pr):"",per(e)].filter(Boolean).join(" · ")}</p>
  <h3 class="tl-title"><a href="#/d/${id(e)}">${esc(e.n)}</a></h3>
  <p class="tl-desc">${esc(e.d)}</p></div></li>`};
-
-/* ===== 미디어커뮤니케이션 모아보기 ===== */
-function mediaPage(f){
- const f2=decodeURIComponent(f||"")||"전체", all=MED.slice();
- let list=all;
- if(f2==="서울")list=all.filter(x=>x.rg==="서울");
- else if(f2==="수도권")list=all.filter(x=>["서울","경기","인천"].includes(x.rg));
- else if(f2==="지방")list=all.filter(x=>!["서울","경기","인천"].includes(x.rg));
- else if(f2==="여대")list=all.filter(x=>/여자대학교/.test(x.u));
- const unis=[...new Set(list.map(x=>x.u))];
- const chips=["전체","서울","수도권","지방","여대"].map(x=>`<a class="chip ${f2===x?"on":""}" href="#/media/${enc(x)}">${x}</a>`).join("");
- return `<p class="bc"><a href="#/">홈</a> › 미디어커뮤니케이션</p>
- <h1 style="margin-top:12px">미디어커뮤니케이션 학과·학부 <i style="font-style:normal;font-size:13px;background:var(--g);padding:2px 8px;border-radius:3px;color:var(--sub);margin-left:6px">${all.length}건 · ${[...new Set(all.map(x=>x.u))].length}개 대학</i></h1>
- <p class="meta">학과명에 ‘미디어커뮤니케이션’이 들어간 학과·학부·전공을 대교협 어디가 학과정보(2027학년도)에서 전수 확인했습니다. 이름이 다른 미디어 계열(경희대 미디어학과, 국민대 미디어·광고학부)은 각 대학 상세에서 따로 표시합니다.</p>
- ${sbox()}
- <div class="tabs" style="margin-top:14px">${chips}</div>
- <p class="meta" role="status">${f2} · ${unis.length}개 대학 ${list.length}개 학과</p>
- <div class="uc-grid" style="margin-top:10px">${unis.map(u=>{const rows=list.filter(x=>x.u===u);const e=byN(u);
-   return `<div class="uc">${e?`<div class="uc-top">${logoBox(e,40)}<h3 style="margin:0"><a href="#/d/${id(e)}">${esc(u)}</a></h3></div>`:`<h3>${esc(u)}</h3>`}<div><span class="bd media">미커</span> <span class="bd o">${esc(rows[0].rg)}</span></div>
-   ${rows.map(r=>`<p class="meta" style="margin:6px 0"><b style="color:var(--ink)">${esc(r.d)}</b>${r.cap?` <span class="meta">(${esc(r.cap)})</span>`:""}<br>2026 경쟁률 수시 ${r.sj?r.sj:"–"} · 정시 ${r.jj?r.jj:"–"} · 입학정원 ${r.q?r.q+"명":"–"}</p>`).join("")}
-   ${e?`<a class="btn s" href="#/d/${id(e)}">대학 상세 · 입결</a>`:""}</div>`}).join("")}</div>
- <h2 style="margin-top:28px">이름이 다른 미디어 계열 <i>${MEDALT.length}곳</i></h2><p class="meta">학과명에 ‘미디어커뮤니케이션’이 들어가지는 않지만, 미디어·언론을 배우는 학과·학부입니다. 각 대학 2027 전형은 대학 상세에서 확인하세요.</p>
- <div class="uc-grid">${MEDALT.map(x=>{const e=byN(x.u);return `<div class="uc">${e?`<div class="uc-top">${logoBox(e,40)}<h3 style="margin:0"><a href="#/d/${id(e)}">${esc(x.u)}</a></h3></div>`:`<h3>${esc(x.u)}</h3>`}<div><span class="bd media">미디어</span> <span class="bd o">${esc(x.rg)}</span></div><p class="meta" style="margin:6px 0"><b style="color:var(--ink)">${esc(x.d)}</b></p>${e?`<a class="btn s" href="#/d/${id(e)}">대학 상세 · 2027 전형</a>`:""}</div>`}).join("")}</div>
- <p class="note">출처 · ${MEDSRC}. 경쟁률 0은 공시값 0 또는 미공개. 학과 개설·모집단위는 매년 바뀔 수 있어 지원 전 입학처 모집요강을 확인하세요.</p>`;
-}
 
 /* ===== 4개 집중 대학 심층 카드 ===== */
 function focusBlock(e){const f=FOCUS[e.n];if(!f)return "";
@@ -2287,8 +2246,7 @@ function focusBlock(e){const f=FOCUS[e.n];if(!f)return "";
  <div class="tgrid">${cards}</div>
  <h3 style="font-size:16px;margin:22px 0 6px">주요 모집단위 입결 <i style="font-style:normal;font-size:12px;color:var(--sub)">2025학년도 공개 결과</i></h3>
  <div class="cmpw cardify"><table class="cmp mini cardify"><thead><tr><th scope="col">모집단위</th><th scope="col">모집</th><th scope="col">경쟁률</th><th scope="col">충원</th><th scope="col">${TM("50%컷","50%컷")}</th><th scope="col">${TM("70%컷","70%컷")}</th><th scope="col">평균</th></tr></thead><tbody>${rows}</tbody></table></div>
- <p class="meta">${hasCut?"50%·70%컷은 최종등록자 환산등급 기준.":"이 대학은 50%·70%컷 대신 최종등록자 평균등급만 공개합니다."} 출처 · ${esc(FOCUSSRC)} · <a href="#/sources">이용 조건</a></p>
- ${e.n==="서울시립대학교"?`<div class="warn"><b>참고</b> · 서울시립대는 미디어커뮤니케이션 학과를 개설하지 않습니다(입학처 전공안내 확인). 미디어 계열은 다른 대학에서 찾아보세요. <a href="#/media">미커 개설 대학 보기</a></div>`:""}`}
+ <p class="meta">${hasCut?"50%·70%컷은 최종등록자 환산등급 기준.":"이 대학은 50%·70%컷 대신 최종등록자 평균등급만 공개합니다."} 출처 · ${esc(FOCUSSRC)} · <a href="#/sources">이용 조건</a></p>`}
 
 const uniDepts=u=>Object.keys(DEPTOF).reduce((a,d)=>a.concat(DEPTOF[d].filter(r=>r.u===u).map(r=>({d:d,u:r.u,n:r.n,dur:r.dur,deg:r.deg,deep:r.deep,dy:r.dy,dk:r.dk,rm:r.rm}))),[]);
 /* ===== 전문대학 학사학위 전공심화과정: 모집단위(전공) 공개 자료 (한국전문대학교육협의회, 2026-12-02 확인) ===== */
@@ -2591,7 +2549,7 @@ function saved(){const sl=sv().map(byN).filter(Boolean),r=recsW();
 let FB={t:"오류"};
 function feedbackPage(){const recs=ls.get("fb",[])||[],types=[["오류","정보가 틀렸어요"],["누락","찾는 정보가 없어요"],["불편","화면이 불편해요"],["제안","이런 기능이 있으면 좋겠어요"]];
  return `<h1 style="margin-top:36px">오류 신고 · 의견</h1><p class="meta">보내는 내용은 운영자 메일(nexora.help.kr@gmail.com)로만 전달됩니다. 이름·성적·연락처는 적지 않아도 됩니다. 회신을 원할 때만 이메일을 적어 주세요.</p><div class="box"><p class="lab">어떤 문제인가요</p><div class="ex">${types.map(x=>`<button class="chip ${FB.t===x[0]?"on":""}" data-fbt="${x[0]}" aria-pressed="${FB.t===x[0]}">${x[1]}</button>`).join("")}</div><label class="fl"><span>화면 주소</span><input id="fb_url" value="${esc(location.href)}" readonly></label><label class="fl"><span>내용</span><textarea id="fb_body" rows="6" placeholder="예: OO대학교 2026학년도 70%컷이 2.4로 나오는데 입학처 공지와 달라요."></textarea></label><label class="fl"><span>회신 받을 이메일(선택)</span><input id="fb_mail" type="email" autocomplete="email" placeholder="비워 두어도 됩니다"></label><div><button class="btn" data-fbsend>메일로 보내기</button><button class="btn s" data-fbcopy>내용 복사</button></div><p class="meta">메일 앱이 열리지 않으면 '내용 복사'로 본문을 복사해 nexora.help.kr@gmail.com 으로 보내 주세요. 신고 내용은 서버에 저장하지 않습니다.</p></div><h2>최근 보낸 내용 <i>이 기기</i></h2>${recs.length?recs.map(r=>`<div class="res"><b>${esc(r.type)}</b> <span class="meta">${esc(String(r.at||"").slice(0,16).replace("T"," "))}</span><p class="meta">${esc(String(r.body||"").slice(0,160))}</p></div>`).join(""):`<div class="notice">보낸 기록이 없습니다. 보낸 내용은 이 기기의 브라우저에만 남습니다.</div>`}`}
-const NAV=[["홈","#/",""],["진로 탐색","#/explore","explore"],["대학 피라미드","#/pyramid","pyramid"],["진학 분석","#/analysis","analysis"],["수시 6장","#/susi","susi"],["대학 찾기","#/t/"+enc("대학"),"대학"],["학과 탐색","#/t/"+enc("학과"),"학과"],["대학 비교","#/compare","compare"],["학생부 분석","#/record","record"],["내신 분석","#/grades","grades"],["진학 로드맵","#/roadmap","roadmap"],["입시 정보","#/admission","admission"],["전형·입결 상세","#/adm","adm"],["공모전·활동","#/act","act"],["미커 학과","#/media","media"],["관심 대학","#/saved","saved"]];
+const NAV=[["홈","#/",""],["진로 탐색","#/explore","explore"],["대학 피라미드","#/pyramid","pyramid"],["진학 분석","#/analysis","analysis"],["수시 6장","#/susi","susi"],["대학 찾기","#/t/"+enc("대학"),"대학"],["학과 탐색","#/t/"+enc("학과"),"학과"],["대학 비교","#/compare","compare"],["학생부 분석","#/record","record"],["내신 분석","#/grades","grades"],["진학 로드맵","#/roadmap","roadmap"],["입시 정보","#/admission","admission"],["전형·입결 상세","#/adm","adm"],["공모전·활동","#/act","act"],["관심 대학","#/saved","saved"]];
 const MARK=`<svg class="mark" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="20" fill="#1E3A8A"/><path d="M12 27V13h3.4l7.2 9.6V13H26v14h-3.4l-7.2-9.6V27H12z" fill="#FFFFFF"/><path d="M20 8.5l6 2.2-6 2.2-6-2.2 6-2.2z" fill="#FFFFFF" opacity="0.9"/><circle cx="30.5" cy="10.5" r="1.6" fill="#B45309"/></svg>`;
 const ICO={search:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>`,clock:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,mic:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`,ext:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M7 17L17 7M9 7h8v8"/></svg>`,up:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg>`};
 /* ===== Lucide 아이콘 시스템 (2026-12-04) =====
@@ -2633,7 +2591,7 @@ const LI={
  eye:"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>"
 };
 const ico=(n,cls)=>`<svg class="ico${cls?" "+cls:""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${LI[n]||LI.info}</svg>`;
-const NAVICO={"#/":"house","#/explore":"compass","#/adm":"info","#/pyramid":"university","#/analysis":"chart","#/susi":"clipboard","#/compare":"layoutGrid","#/record":"fileText","#/grades":"chart","#/roadmap":"map","#/admission":"info","#/act":"star","#/media":"compass","#/saved":"bookmark"};
+const NAVICO={"#/":"house","#/explore":"compass","#/adm":"info","#/pyramid":"university","#/analysis":"chart","#/susi":"clipboard","#/compare":"layoutGrid","#/record":"fileText","#/grades":"chart","#/roadmap":"map","#/admission":"info","#/act":"star","#/saved":"bookmark"};
 const navIco=m=>NAVICO[m[1]]||(m[2]==="대학"?"university":m[2]==="학과"?"graduationCap":"chevronRight");
 /* 전체 메뉴(드로어): 열기·닫기·포커스 트랩·배경 스크롤 잠금 */
 let MOPEN = false, MFOCUS = null;
@@ -2660,7 +2618,7 @@ function closeMenu(restore) {
   if (restore && b) b.focus();
   else if (restore && MFOCUS && MFOCUS.focus) MFOCUS.focus();
 }
-const FT=`<div class="fi"><div><div class="foot-brand">${MARK}<b class="wm">NEXORA</b></div>더 넓게, 더 깊게.<br><br>학과 · 대학 · 직업 · 활동 정보 통합 검색</div><div><p class="lab">탐색</p><div class="kwrow" style="margin:0;flex-direction:column;gap:6px">${CATS.map(c=>`<a href="${c[3]}">${c[1]}</a>`).join("")}<a href="#/act">공모전·대외활동</a><a href="#/media">미커 개설 대학</a><a href="#/compare">비교</a><a href="#/f/예체능/">예체능 계열</a><a href="#/grade">5등급제·9등급제 안내</a><a href="#/saved">마이페이지</a><a href="#/settings">화면·데이터 설정</a><a href="#/about">서비스 안내</a><a href="#/feedback">오류 신고·의견</a><a href="/university/">대학 전체 목록</a><a href="/department/">학과 전체 목록</a><a href="privacy.html">개인정보 처리방침</a><a href="terms.html">이용약관</a><a href="billing-terms.html">유료 서비스 안내</a></div></div><div><p class="lab">공식 사이트</p><div class="kwrow" style="margin:0;flex-direction:column;gap:6px"><a href="https://www.career.go.kr" target="_blank" rel="noopener noreferrer">커리어넷</a><a href="https://www.adiga.kr" target="_blank" rel="noopener noreferrer">어디가</a><a href="https://www.academyinfo.go.kr" target="_blank" rel="noopener noreferrer">대학알리미</a><a href="https://www.kosaf.go.kr" target="_blank" rel="noopener noreferrer">한국장학재단</a></div></div><div>공식 출처 우선 표시. 참고 요약과 비공식 출처는 별도 표시.<br>대학 이름·상표는 각 대학 소유이고, NEXORA는 외부 대학 로고 이미지를 쓰지 않고 이름으로만 보여 줍니다(제휴 없음).<br>정보 출처 · 대교협 어디가 · 대학알리미 · 한국전문대학교육협의회 · 커리어넷 · 공공데이터포털 · 교육부·한국교육과정평가원<br>정보 기준일 ${UPD}<br>로그인하지 않으면 저장 정보는 이 기기에만 보관<br>광고·후원 없이 운영 · <a href="#/about">운영·후원·제휴 안내</a> · <a href="#/sources">출처별 이용 조건</a> · <a href="terms.html#rights">자료 출처·저작권</a><br>운영자 문의 <a href="mailto:nexora.help.kr@gmail.com">nexora.help.kr@gmail.com</a><br>${NEXORA_BIZ.line()}</div></div>`;
+const FT=()=>`<div class="fi"><div><div class="foot-brand">${MARK}<b class="wm">NEXORA</b></div>더 넓게, 더 깊게.<br><br>학과 · 대학 · 직업 · 활동 정보 통합 검색</div><div><p class="lab">탐색</p><div class="kwrow" style="margin:0;flex-direction:column;gap:6px">${CATS.map(c=>`<a href="${c[3]}">${c[1]}</a>`).join("")}<a href="#/act">공모전·대외활동</a><a href="#/compare">비교</a><a href="#/f/예체능/">예체능 계열</a><a href="#/grade">5등급제·9등급제 안내</a><a href="#/saved">마이페이지</a><a href="#/settings">화면·데이터 설정</a><a href="#/about">서비스 안내</a><a href="#/feedback">오류 신고·의견</a><a href="/university/">대학 전체 목록</a><a href="/department/">학과 전체 목록</a><a href="privacy.html">개인정보 처리방침</a><a href="terms.html">이용약관</a><a href="billing-terms.html">유료 서비스 안내</a></div></div><div><p class="lab">공식 사이트</p><div class="kwrow" style="margin:0;flex-direction:column;gap:6px"><a href="https://www.career.go.kr" target="_blank" rel="noopener noreferrer">커리어넷</a><a href="https://www.adiga.kr" target="_blank" rel="noopener noreferrer">어디가</a><a href="https://www.academyinfo.go.kr" target="_blank" rel="noopener noreferrer">대학알리미</a><a href="https://www.kosaf.go.kr" target="_blank" rel="noopener noreferrer">한국장학재단</a></div></div><div>공식 출처 우선 표시. 참고 요약과 비공식 출처는 별도 표시.<br>대학 이름·상표는 각 대학 소유이고, NEXORA는 외부 대학 로고 이미지를 쓰지 않고 이름으로만 보여 줍니다(제휴 없음).<br>정보 출처 · 대교협 어디가 · 대학알리미 · 한국전문대학교육협의회 · 커리어넷 · 공공데이터포털 · 교육부·한국교육과정평가원<br>원자료 기준일 ${UPD} · 최근 점검일 ${FRESHD()}<br>로그인하지 않으면 저장 정보는 이 기기에만 보관<br>광고·후원 없이 운영 · <a href="#/about">운영·후원·제휴 안내</a> · <a href="#/sources">출처별 이용 조건</a> · <a href="terms.html#rights">자료 출처·저작권</a><br>운영자 문의 <a href="mailto:nexora.help.kr@gmail.com">nexora.help.kr@gmail.com</a><br>${NEXORA_BIZ.line()}</div></div>`;
 function buildToc(){const t=$("#toc");if(!t||!document.querySelectorAll)return;const hs=[...document.querySelectorAll("#app .dm h2")];t.innerHTML=`<p>목차</p>`+hs.map((h,i)=>{h.id="h"+i;return `<button data-sc="h${i}">${esc(h.childNodes[0].textContent.trim())}</button>`}).join("")}
 function parts(){return location.hash.slice(1).split("/").map(x=>{try{return decodeURIComponent(x)}catch(e){return x}})}
 const PAGES=new Set(["settings","susi","sources","grade","act","media","a","","s","t","g","f","compare","login","account","admin","dev","notice","privacy","terms","pyramid","grp","dr","analysis","profile","sim","record","roadmap","admission","glossary","data","about","i","d","saved","feedback","grades","teacher","explore","adm"]);
@@ -2684,10 +2642,10 @@ function settingsPage(){
 function view(p){const v=p[1]||"";
  if(!PAGES.has(v))return notFound();
  if(!DATAOK&&LOADV.has(v))return loadingPage();
- if(v==="act")return actPage(p[2]||"");if(v==="media")return mediaPage(p[2]||"");if(v==="s")return results(p[2]||"",p[3]||"");if(v==="t")return results("",p[2]||"");
+ if(v==="act")return actPage(p[2]||"");if(v==="media")return results("미디어커뮤니케이션","","","","미디어커뮤니케이션");if(v==="s")return results(p[2]||"",p[3]||"");if(v==="t")return results("",p[2]||"");
  if(v==="g")return results("",p[3]||"",p[2]);if(v==="f")return results("",p[3]||"","",p[2]);
  if(v==="compare")return compare();if(v==="susi")return susiPage(p[2]||"");if(v==="sources")return sourcesPage();if(v==="login")return loginPage();if(v==="account")return accountPage();if(v==="settings")return settingsPage();if(v==="dev"||v==="admin")return devPage();if(v==="notice")return noticePage();if(v==="privacy")return redir("/privacy.html","개인정보 처리방침");if(v==="terms")return redir("/terms.html","이용약관");if(v==="pyramid")return pyramidPage();if(v==="grp")return grpPage(p[2]||"");if(v==="dr")return drPage(p[2]||"");if(v==="analysis")return analysis();if(v==="grades")return gradesPage();if(v==="teacher")return teacherPage();if(v==="profile")return profile();if(v==="sim")return simPage();if(v==="record")return recordPage();if(v==="roadmap")return roadmap();if(v==="admission"||v==="glossary")return admission();if(v==="adm")return admPage(p[2]||"");if(v==="explore")return explore();if(v==="data")return dataPage();if(v==="about")return about();if(v==="feedback")return feedbackPage();if(v==="grade")return gradePage();if(v==="i"){const it=INT.find(x=>x[0]===p[2]);return it?results(it[1],p[3]||"","","",it[0]+" 관련 학과·직업"):home()}if(v==="d")return detail(p[2]||"");if(v==="saved")return saved();return home()}
-const BCLABEL={explore:"관심 학과·진로 탐색",adm:"전형·입결 상세",account:"내 계정",settings:"화면·데이터 설정",login:"로그인",susi:"수시 6장 설계",grades:"내신 분석",analysis:"나의 진학 분석",saved:"관심 대학·학과",compare:"대학 비교",record:"학생부 분석",roadmap:"진학 로드맵",admission:"입시 정보",act:"공모전·대외활동",media:"미디어커뮤니케이션",teacher:"교사용 내신 관리",dev:"개발자 콘솔",admin:"개발자 콘솔",about:"서비스 안내",sources:"자료 출처·저작권",grade:"등급제 안내",pyramid:"대학 피라미드",profile:"진학 프로필",sim:"내신 시뮬레이션",feedback:"오류 신고·의견",glossary:"입시 용어",data:"데이터 관리",notice:"공지",grp:"대학군 비교",dr:"학과별 입결"};
+const BCLABEL={explore:"관심 학과·진로 탐색",adm:"전형·입결 상세",account:"내 계정",settings:"화면·데이터 설정",login:"로그인",susi:"수시 6장 설계",grades:"내신 분석",analysis:"나의 진학 분석",saved:"관심 대학·학과",compare:"대학 비교",record:"학생부 분석",roadmap:"진학 로드맵",admission:"입시 정보",act:"공모전·대외활동",media:"학과 검색",teacher:"교사용 내신 관리",dev:"개발자 콘솔",admin:"개발자 콘솔",about:"서비스 안내",sources:"자료 출처·저작권",grade:"등급제 안내",pyramid:"대학 피라미드",profile:"진학 프로필",sim:"내신 시뮬레이션",feedback:"오류 신고·의견",glossary:"입시 용어",data:"데이터 관리",notice:"공지",grp:"대학군 비교",dr:"학과별 입결"};
 /* 현재 위치(경로) 안내: 화면마다 같은 모양으로 보여 줍니다. 이미 화면 안에 경로 표시가 있으면 겹치지 않게 그립니다. */
 function bcHTML(p){const v=p[1]||"";if(!v)return "";
  let mid="";
@@ -2708,7 +2666,7 @@ function trackRecent(p){const v=p[1]||"";const map={analysis:"나의 진학 분�
 function route(){
  const app=$("#app"),p=parts(),v=p[1]||"";
  $("#nav").innerHTML=NAV.map((m,_i)=>`<a class="m m${_i+1} ${(m[2]===""&&!v)||v===m[2]||(v==="t"&&p[2]===m[2])||((v==="profile"||v==="sim")&&m[2]==="analysis")||((v==="data"||v==="glossary")&&m[2]==="admission")||((v==="grp"||v==="dr")&&m[2]==="pyramid")||(v==="act"&&m[2]==="act")?"on":""}" href="${m[1]}">${m[2]==="compare"&&cn()?`비교 (${cn()})`:m[0]}</a>`).join("")+authLink();
- $("#tb").innerHTML=[["홈","#/",!v,"house"],["내 분석","#/analysis",["analysis","profile","sim"].includes(v),"chart"],["대학","#/pyramid",["pyramid","grp","dr"].includes(v)||(v==="t"&&p[2]==="대학"),"university"],["학과","#/t/"+enc("학과"),(v==="t"&&p[2]==="학과")||v==="media","graduationCap"],["관심","#/saved",v==="saved","bookmark"]].map(x=>`<a href="${x[1]}" class="${x[2]?"on":""}">${ico(x[3])}<span>${x[0]}</span></a>`).join("");
+ $("#tb").innerHTML=[["홈","#/",!v,"house"],["내 분석","#/analysis",["analysis","profile","sim"].includes(v),"chart"],["대학","#/pyramid",["pyramid","grp","dr"].includes(v)||(v==="t"&&p[2]==="대학"),"university"],["학과","#/t/"+enc("학과"),(v==="t"&&p[2]==="학과"),"graduationCap"],["관심","#/saved",v==="saved","bookmark"]].map(x=>`<a href="${x[1]}" class="${x[2]?"on":""}">${ico(x[3])}<span>${x[0]}</span></a>`).join("");
  [...document.querySelectorAll("#nav a.m")].forEach(a=>{if(a.classList.contains("on"))a.setAttribute("aria-current","page")});
  [...document.querySelectorAll("#tb a")].forEach(a=>{if(a.classList.contains("on"))a.setAttribute("aria-current","page")});
  const _mo=m=>(m[2]===""&&!v)||v===m[2]||(v==="act"&&m[2]==="act")||(v==="t"&&p[2]===m[2])||((v==="profile"||v==="sim")&&m[2]==="analysis")||((v==="data"||v==="glossary")&&m[2]==="admission")||((v==="grp"||v==="dr")&&m[2]==="pyramid");
@@ -2716,8 +2674,8 @@ function route(){
  const _mpl=`<div class="mp-top"><span class="mp-title">전체 메뉴</span><button class="mp-close" type="button" data-mpclose aria-label="메뉴 닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="inner">${_mauth}${NAV.map(m=>`<a class="${_mo(m) ? "on" : ""}" href="${m[1]}"><span class="mico">${ico(navIco(m))}</span>${m[0]}</a>`).join("")}</div><div class="mp-foot"><a href="#/saved">관심 대학</a><a href="#/settings">화면·데이터 설정</a><a href="#/glossary">입시 용어</a><a href="#/about">서비스 안내</a><a href="#/feedback">${ico("headset","ico-sm")}오류 신고·의견</a></div>`;
  $("#mp").innerHTML=_mpl;
  closeMenu(false);
- if(!KEEP&&!document.getElementById("ssrhero"))app.innerHTML=`<div style="padding-top:36px" aria-busy="true"><div class="sk" style="width:40%"></div><div class="sk"></div><div class="sk" style="width:80%"></div></div>`;$("#ft").innerHTML=FT+pwaBox();
- setTimeout(()=>{try{SQ="";app.innerHTML=view(p);if(v&&!app.querySelector(".bc"))app.insertAdjacentHTML("afterbegin",bcHTML(p));trackRecent(p);const _sqi=$("#sq");if(_sqi&&document.activeElement!==_sqi)_sqi.value=SQ||"";[...app.querySelectorAll("table thead th")].forEach(th=>{if(!th.getAttribute("scope"))th.setAttribute("scope","col")});if($("#sq"))initSearch();initUniSearch();initSusiForm();initHome();buildToc();enhancePage();if(KEEP)KEEP=false;else window.scrollTo(0,0);const nm=!PAGES.has(v)?"페이지를 찾을 수 없습니다":{s:p[2],g:p[2],f:p[2]&&p[2]+" 계열",d:p[2],t:p[2],saved:"관심 대학·학과",settings:"화면·데이터 설정",susi:"수시 6장 설계",sources:"자료 출처·저작권",about:"서비스 안내",grade:"등급제 안내",compare:"대학 비교",i:p[2],analysis:"나의 진학 분석",feedback:"오류 신고·의견",pyramid:"대학 피라미드",login:"로그인",account:"내 계정",dev:"개발자 콘솔",admin:"개발자 콘솔",notice:"공지",privacy:"개인정보 처리방침",terms:"이용약관",grp:"대학군 비교",dr:"학과별 입결",profile:"진학 프로필",sim:"내신 시뮬레이션",record:"학생부 분석",roadmap:"진학 로드맵",admission:"입시 정보",explore:"관심 학과·진로 탐색",adm:"전형·입결 상세",act:"공모전·대외활동",media:"미디어커뮤니케이션",data:"데이터 관리",glossary:"입시 용어",grades:"내신 분석",teacher:"교사용 내신 관리"}[v];document.title=nm?nm+" · NEXORA":"NEXORA · 대입 입결·교과·면접·진학 분석";const _lv=$("#srlive");if(_lv)_lv.textContent=(nm||"NEXORA")+" 화면으로 이동했습니다"}catch(err){app.innerHTML=`<div class="empty" style="margin-top:32px">오류 발생 <button class="btn s" data-retry>다시 시도</button> <a href="#/">홈</a></div>`;console.error(err)}},60);
+ if(!KEEP&&!document.getElementById("ssrhero"))app.innerHTML=`<div style="padding-top:36px" aria-busy="true"><div class="sk" style="width:40%"></div><div class="sk"></div><div class="sk" style="width:80%"></div></div>`;$("#ft").innerHTML=FT()+pwaBox();
+ setTimeout(()=>{try{SQ="";app.innerHTML=view(p);if(v&&!app.querySelector(".bc"))app.insertAdjacentHTML("afterbegin",bcHTML(p));trackRecent(p);const _sqi=$("#sq");if(_sqi&&document.activeElement!==_sqi)_sqi.value=SQ||"";[...app.querySelectorAll("table thead th")].forEach(th=>{if(!th.getAttribute("scope"))th.setAttribute("scope","col")});if($("#sq"))initSearch();initUniSearch();initSusiForm();initHome();buildToc();enhancePage();if(KEEP)KEEP=false;else window.scrollTo(0,0);const nm=!PAGES.has(v)?"페이지를 찾을 수 없습니다":{s:p[2],g:p[2],f:p[2]&&p[2]+" 계열",d:p[2],t:p[2],saved:"관심 대학·학과",settings:"화면·데이터 설정",susi:"수시 6장 설계",sources:"자료 출처·저작권",about:"서비스 안내",grade:"등급제 안내",compare:"대학 비교",i:p[2],analysis:"나의 진학 분석",feedback:"오류 신고·의견",pyramid:"대학 피라미드",login:"로그인",account:"내 계정",dev:"개발자 콘솔",admin:"개발자 콘솔",notice:"공지",privacy:"개인정보 처리방침",terms:"이용약관",grp:"대학군 비교",dr:"학과별 입결",profile:"진학 프로필",sim:"내신 시뮬레이션",record:"학생부 분석",roadmap:"진학 로드맵",admission:"입시 정보",explore:"관심 학과·진로 탐색",adm:"전형·입결 상세",act:"공모전·대외활동",media:"학과 검색",data:"데이터 관리",glossary:"입시 용어",grades:"내신 분석",teacher:"교사용 내신 관리"}[v];document.title=nm?nm+" · NEXORA":"NEXORA · 대입 입결·교과·면접·진학 분석";const _lv=$("#srlive");if(_lv)_lv.textContent=(nm||"NEXORA")+" 화면으로 이동했습니다"}catch(err){app.innerHTML=`<div class="empty" style="margin-top:32px">오류 발생 <button class="btn s" data-retry>다시 시도</button> <a href="#/">홈</a></div>`;console.error(err)}},60);
 }
 const csvCell=v=>{let s=v==null?"":String(v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;s=s.replace(/"/g,'""');return '"'+s+'"'};
 const csvUnq=s=>String(s==null?"":s).trim().replace(/^"(.*)"$/,"$1").replace(/^'+/, "");
@@ -2728,9 +2686,8 @@ function initSearch(){
  const i=$("#sq"),dd=$("#dd");if(!i||i.dataset.bound)return;i.dataset.bound="1";let idx=-1;
  const show=()=>{const v=i.value.trim();let h="";const sx=$("#sqx");if(sx)sx.hidden=!i.value;
   if(!v){const rc=rcOn()?ls.get("rc",[]):[];if(!rcOn())h+=`<div class="sh">최근 검색어 저장이 꺼져 있습니다<button type="button" data-set="rc:1">저장 켜기</button></div>`;else if(rc.length)h+=`<div class="sh">최근 검색어<button data-clr type="button">전체 삭제</button></div>`+rc.map(x=>`<div class="si" data-q="${esc(x)}"><span class="si-txt"><span class="si-ico">${ICO.clock}</span>${esc(x)}</span><b data-del="${esc(x)}" aria-label="${esc(x)} 삭제">✕</b></div>`).join("");h+=`<div class="sh">인기 검색어<i>예시</i></div>`+POP.map(x=>`<div class="si" data-q="${esc(x)}"><span class="si-txt"><span class="si-ico">${ICO.search}</span>${x}</span></div>`).join("")}
-  else{const res=search(v)||[],m=res.slice(0,6).map(x=>x.e),cnt={};res.forEach(x=>cnt[x.e.t]=(cnt[x.e.t]||0)+1);const mq=/미컴|미커|미디어|언론|신문방송|방송/.test(v);
-   const cats=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,6);
-   h=(mq?`<div class="si" data-q="미커"><span class="si-txt"><span class="si-ico">${ICO.mic}</span>미커 개설 대학 ${MED.length}건 모아보기</span><small>학과</small></div>`:"")+m.map(e=>`<div class="si" data-q="${esc(e.n)}"><span class="si-txt"><span class="si-ico">${ICO.search}</span>${esc(e.n)}</span><small>${e.t}</small></div>`).join("")+`<div class="si" data-q="${esc(v)}"><span class="si-txt"><span class="si-ico">${ICO.search}</span>‘${esc(v)}’ 전체 결과 ${res.length}건 보기</span><small>통합 검색</small></div>`+(cats.length?`<div class="sh">분야별 결과${cats.map(k=>`<i>${k} ${cnt[k]}</i>`).join("")}</div>`:"")+`<div class="sh">관련 검색어</div>`+[" 관련 직업"," 관련 대학"," 진로 체험"].map(x=>`<div class="si" data-q="${esc(v+x)}"><span class="si-txt"><span class="si-ico">${ICO.ext}</span>${esc(v+x)}</span></div>`).join("")}
+  else{const res=search(v)||[],m=res.slice(0,6).map(x=>x.e),cnt={};res.forEach(x=>cnt[x.e.t]=(cnt[x.e.t]||0)+1);   const cats=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,6);
+   h=m.map(e=>`<div class="si" data-q="${esc(e.n)}"><span class="si-txt"><span class="si-ico">${ICO.search}</span>${esc(e.n)}</span><small>${e.t}</small></div>`).join("")+`<div class="si" data-q="${esc(v)}"><span class="si-txt"><span class="si-ico">${ICO.search}</span>‘${esc(v)}’ 전체 결과 ${res.length}건 보기</span><small>통합 검색</small></div>`+(cats.length?`<div class="sh">분야별 결과${cats.map(k=>`<i>${k} ${cnt[k]}</i>`).join("")}</div>`:"")+`<div class="sh">관련 검색어</div>`+[" 관련 직업"," 관련 대학"," 진로 체험"].map(x=>`<div class="si" data-q="${esc(v+x)}"><span class="si-txt"><span class="si-ico">${ICO.ext}</span>${esc(v+x)}</span></div>`).join("")}
   dd.innerHTML=h;dd.hidden=false;idx=-1};
  i.addEventListener("focus",show);i.addEventListener("input",show);
  i.addEventListener("keydown",e=>{const it=[...dd.querySelectorAll(".si")];if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();idx=(idx+(e.key==="ArrowDown"?1:-1)+it.length)%it.length;it.forEach((x,k)=>x.classList.toggle("sel",k===idx));if(it[idx])i.value=it[idx].dataset.q}else if(e.key==="Escape")dd.hidden=true});
@@ -2817,7 +2774,7 @@ window.addEventListener("keydown",e=>{
   }
 });
 window.addEventListener("scroll",()=>{const u=$("#up");if(u)u.hidden=window.scrollY<600},{passive:true});
-window.addEventListener("hashchange",()=>{if(!AUTHIN){AUTHIN=readAuthHash();if(AUTHIN){applyAuthHash();return}}const _it=F.it;F={sort:"rel",rg:"",kd:"",it:_it,open:false,fd:"",med:false,n:20};route()});
+window.addEventListener("hashchange",()=>{if(!AUTHIN){AUTHIN=readAuthHash();if(AUTHIN){applyAuthHash();return}}const _it=F.it;F={sort:"rel",rg:"",kd:"",it:_it,open:false,fd:"",n:20};route()});
 /* ===== 진학 분석 모듈 ===== */
 const SEED={"ud":{"서울대학교":{"home":"https://www.snu.ac.kr/","admsite":"https://admission.snu.ac.kr/index.html","eng":"Seoul National University","logoPage":"https://snu.ac.kr/about/symbol/ui","group":"SKY","hv":"2026-11-06","av":"2026-11-06","slogan":"VERITAS LUX MEA (진리는 나의 빛)","slogan_note":"서울대 정장(엠블럼)에 새겨진 라틴어 문구. 별도 홍보 슬로건이 아님.","src":"https://www.snu.ac.kr/about/symbol/ui","date":"2026-11-06","logoNote":"공식 UI 자료 확인됨. 정장은 상표 등록되어 있어 외부 사용은 산학협력단 지식재산관리부 허가 필요. 허가 전에는 이름 글자로 표시.","resultPage":"https://admission.snu.ac.kr/materials/stats/competition_rate"},"고려대학교":{"home":"https://www.korea.ac.kr/","admsite":"https://oku.korea.ac.kr/","eng":"Korea University","logoPage":"","group":"SKY"},"연세대학교":{"home":"https://www.yonsei.ac.kr/","admsite":"https://admission.yonsei.ac.kr/","eng":"Yonsei University","logoPage":"https://yonsei.ac.kr/en_sc/1801/subview.do","group":"SKY","logoNote":"공식 UI 자료 확인됨. UI는 상표 등록되어 있고 상업적 이용이 금지되며 사용 승인 절차가 있음. 승인 전에는 이름 글자로 표시."},"서강대학교":{"home":"https://www.sogang.ac.kr/","admsite":"https://admission.sogang.ac.kr/","eng":"Sogang University","logoPage":"","group":"서성한"},"성균관대학교":{"home":"https://www.skku.edu/","admsite":"https://admission.skku.edu/","eng":"Sungkyunkwan University","logoPage":"","group":"서성한"},"한양대학교":{"home":"https://www.hanyang.ac.kr/","admsite":"https://go.hanyang.ac.kr/","eng":"Hanyang University","logoPage":"","group":"서성한"},"중앙대학교":{"home":"https://www.cau.ac.kr/","admsite":"https://admission.cau.ac.kr/","eng":"Chung-Ang University","logoPage":"","group":"중경외시"},"경희대학교":{"home":"https://www.khu.ac.kr/","admsite":"https://iphak.khu.ac.kr/","eng":"Kyung Hee University","logoPage":"","group":"중경외시"},"한국외국어대학교":{"home":"https://www.hufs.ac.kr/","admsite":"https://adms.hufs.ac.kr/","eng":"Hankuk University of Foreign Studies","logoPage":"","group":"중경외시"},"서울시립대학교":{"home":"https://www.uos.ac.kr/","admsite":"https://admission.uos.ac.kr/","eng":"University of Seoul","logoPage":"","group":"중경외시"},"건국대학교":{"home":"https://www.konkuk.ac.kr/","admsite":"https://enter.konkuk.ac.kr/","eng":"Konkuk University","logoPage":"","group":"건동홍"},"동국대학교":{"home":"https://www.dongguk.edu/","admsite":"https://ipsi.dongguk.edu/","eng":"Dongguk University","logoPage":"","group":"건동홍"},"홍익대학교":{"home":"https://www.hongik.ac.kr/","admsite":"https://admission.hongik.ac.kr/","eng":"Hongik University","logoPage":"","group":"건동홍"},"국민대학교":{"home":"https://www.kookmin.ac.kr/","admsite":"https://admission.kookmin.ac.kr/","eng":"Kookmin University","logoPage":"","group":"국숭세단"},"숭실대학교":{"home":"https://www.ssu.ac.kr/","admsite":"https://iphak.ssu.ac.kr/","eng":"Soongsil University","logoPage":"","group":"국숭세단"},"세종대학교":{"home":"https://www.sejong.ac.kr/","admsite":"https://ipsi.sejong.ac.kr/","eng":"Sejong University","logoPage":"","group":"국숭세단"},"단국대학교":{"home":"https://www.dankook.ac.kr/","eng":"Dankook University","logoPage":"","group":"국숭세단"},"광운대학교":{"home":"https://www.kw.ac.kr/","admsite":"https://iphak.kw.ac.kr/","eng":"Kwangwoon University","logoPage":"","group":"광명상가"},"명지대학교":{"home":"https://www.mju.ac.kr/","admsite":"https://iphak.mju.ac.kr/","eng":"Myongji University","logoPage":"","group":"광명상가"},"상명대학교":{"home":"https://www.smu.ac.kr/","admsite":"https://admission.smu.ac.kr/","eng":"Sangmyung University","logoPage":"","group":"광명상가"},"가톨릭대학교":{"home":"https://www.catholic.ac.kr/","admsite":"https://ipsi.catholic.ac.kr/","eng":"The Catholic University of Korea","logoPage":"","group":"광명상가"},"한성대학교":{"home":"https://www.hansung.ac.kr/","admsite":"https://enter.hansung.ac.kr/","eng":"Hansung University","logoPage":"","group":"한서삼"},"서경대학교":{"home":"https://www.skuniv.ac.kr/","eng":"Seokyeong University","logoPage":"","group":"한서삼"},"삼육대학교":{"home":"https://www.syu.ac.kr/","admsite":"https://ipsi.syu.ac.kr/","eng":"Sahmyook University","logoPage":"","group":"한서삼"}},"adm":[]};
 /* 신규 대학 공식 홈페이지·입학처 (2026-12-01 확인; 입학처는 실제 접속 확인된 곳만) */
@@ -3266,10 +3223,20 @@ function roadmap(){const p=prof(),S=stats(p),y=+p.yr||0,dps=pf().dp,dp=dps[0],d=
  ${st.map(x=>`<label class="ck"><input type="checkbox" data-rm="${x[0]}" ${ck[x[0]]?"checked":""}><span><b>${x[1]}</b>${pri.includes(x[0])?` <span class="stt s">지금 우선</span>`:""}<small>${esc(x[2])}</small></span></label>`).join("")}
  <p class="note">입력한 프로필과 입결 데이터 기준의 참고 안내. 개인 상담과 공식 모집요강을 함께 확인.</p>`}
 const GL=[["70% 컷","최종 등록자 성적을 좋은 순서로 세웠을 때 70% 지점의 성적. 산출 기준(등록자·합격자)은 대학마다 다르므로 공시 기준 확인."],["50% 컷","같은 방식으로 50% 지점의 성적. 평균과 다를 수 있음."],["경쟁률","지원자 수를 모집인원으로 나눈 값."],["충원 합격","합격자가 등록하지 않아 생긴 빈자리를 예비 순위 순서로 채우는 추가 합격."],["수능 최저학력기준","수시 전형에서 정한 수능 성적 최소 조건. 충족하지 못하면 다른 평가가 좋아도 불합격."],["학생부교과전형","학생부의 교과 성적 중심 평가. 반영 교과와 학년, 산출 방식은 대학마다 다름."],["학생부종합전형","교과 성적과 함께 학업·진로·공동체 역량, 활동 기록을 서류와 면접으로 종합 평가."],["교과 환산점수","대학이 자체 기준으로 교과 성적을 점수화한 값."],["반영 교과","교과 성적 계산에 포함하는 과목군. 예: 국영수사과, 전 교과."],["5등급제·9등급제","내신 등급 체계. 2015 개정은 보통 9등급, 2022 개정은 일반선택과목 기준 5등급. 서로 단순 환산하지 않음."],["성취도(A~E)","성취평가제에서 과목별 성취 수준. 진로선택과목에 주로 사용."],["진로선택과목","학생의 진로와 적성에 맞춰 선택하는 과목. 성취도로 평가."],["수시·정시","수시는 학생부·논술·실기 등 중심, 정시는 수능 중심 선발."],["모집인원","전형별로 선발하는 인원."]];
+/* 2026-12-04: 자료 점검 현황 — data/freshness.json 에 실제로 확인한 결과만 표시합니다. */
+function checkBlock(){const T=FRESH.targets||[],A2=(FRESH.activities||[]).filter(a=>a.deadline);
+ if(!T.length&&!A2.length)return `<div class="notice">점검 기록을 불러오지 못했습니다. <a href="#/data">데이터 관리</a>에서 상태를 확인하세요.</div>`;
+ const st=s=>/정상|신청 가능|마감 임박|마감됨/.test(s)?"g":"x";
+ const row=t=>`<tr><td><a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${esc(t.name)}</a></td><td><span class="stt ${st(t.status)}">${esc(t.status)}</span></td><td>${esc(t.checkedAt||"확인 전")}</td><td class="meta">${esc(t.detail||"")}</td></tr>`;
+ const rowA=a=>`<tr><td>${esc(a.name)}</td><td>${esc(a.deadline||"미공개")}</td><td><span class="stt ${st(a.status)}">${esc(a.status)}</span></td><td>${esc(a.checkedAt||"확인 전")}</td><td class="meta">${esc(a.evidence||"")}</td></tr>`;
+ return `<p class="meta">실서버·4개 대학 입학처 공지·공모전 공식 페이지를 매일 아침 확인합니다. <b>최근 점검일 ${esc(FRESHD())}</b>. 원자료 기준일(${esc(UPD)})은 어디가·커리어넷이 새 자료를 공개할 때만 바뀌고, 확인하지 못한 항목은 이전 확인일을 그대로 둡니다.</p>
+ ${T.length?`<div class="cmpw"><table class="cmp narrow"><thead><tr><th scope="col">확인 대상</th><th scope="col">결과</th><th scope="col">최근 확인일</th><th scope="col">확인 내용</th></tr></thead><tbody>${T.map(row).join("")}</tbody></table></div>`:""}
+ ${A2.length?`<h3 style="margin:20px 0 6px;font-size:16px">공모전·대외활동 마감 상태 <i style="font-style:normal;font-size:12px;color:var(--sub)">공식 페이지 확인</i></h3><div class="cmpw"><table class="cmp narrow"><thead><tr><th scope="col">공모전</th><th scope="col">마감일</th><th scope="col">상태</th><th scope="col">최근 확인일</th><th scope="col">근거</th></tr></thead><tbody>${A2.map(rowA).join("")}</tbody></table></div>`:""}`;
+}
 function admission(){const A=adm(),sc=D.filter(e=>e.t==="일정").sort((a,b)=>a.ds.localeCompare(b.ds)),ds=A.map(r=>r.date).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort();
  const y=+prof().yr,ay=y?2030-y:0;
- return `<h1 style="margin-top:36px">입시 정보</h1><p class="meta">정보 기준일 ${UPD} · 일정은 공식 공고 확인 필요</p>
- ${secNav([["adm-sched","일정"],["adm-data","입결 현황"],["adm-cmp","교과·종합 비교"],["adm-sum","모집요강 요약"],["adm-src","공식 자료"]]) }
+ return `<h1 style="margin-top:36px">입시 정보</h1><p class="meta">원자료 기준일 ${UPD} · 최근 점검일 ${FRESHD()} · 일정은 공식 공고 확인 필요</p>
+ ${secNav([["adm-sched","일정"],["adm-data","입결 현황"],["adm-cmp","교과·종합 비교"],["adm-sum","모집요강 요약"],["adm-check","점검 현황"],["adm-src","공식 자료"]]) }
  <div class="notice"><b>전형·입결을 항목별로 보기</b> · 대학·학과·전형·등급제로 찾고 모집 인원·경쟁률·학생부 반영·수능 최저·면접·자료 기준일·공식 출처를 카드 한 장에서 확인하세요. <a href="#/adm">전형·입결 상세</a> · <a href="#/pyramid">대학군 비교</a></div>
  <section id="adm-sched" class="sec"><div class="sh2"><h2>2028학년도 일정</h2><small>5등급제·통합형 수능 첫 적용</small></div>
   <p class="meta">출처 교육부 · 한국대학교육협의회. 대교협 「2028학년도 대학입학전형시행계획」(2026.4.30. 공표)과 교육부 수능 시행일 발표 기준입니다. 대학별 접수일·전형일은 모집요강을 확인하세요.</p>
@@ -3288,6 +3255,7 @@ function admission(){const A=adm(),sc=D.filter(e=>e.t==="일정").sort((a,b)=>a.
   ${(()=>{const D2=A.filter(r=>r.basis||r.min||r.iv||r.doc);return D2.length?`<div class="cmpw"><table class="cmp" style="min-width:760px"><thead><tr><th>대학·학과</th><th>학년도·전형</th><th>모집</th><th>반영</th><th>수능최저</th><th>면접</th><th>제출서류</th><th>출처·확인일</th></tr></thead><tbody>${D2.slice(0,120).map(r=>`<tr><td>${esc(r.univ)} ${esc(r.dept)}${r.ex?` <span class="bd w">가상</span>`:""}</td><td>${esc(r.year)} ${esc(r.track)}</td><td>${V(r.quota)}</td><td>${V(r.basis)}</td><td>${V(r.min)}</td><td>${V(r.iv)}</td><td>${V(r.doc)}</td><td>${V(r.src)} ${V(r.date)}</td></tr>`).join("")}</tbody></table></div><p class="meta">확인되지 않은 항목은 ‘자료 없음’으로 두었습니다. 더 자세한 카드로 보려면 <a href="#/adm">전형·입결 상세</a>를 여세요.</p>`:`<div class="notice">반영 교과·수능 최저·면접까지 정리된 자료는 아직 없습니다. 지금 입결 표는 전형별 70%컷·경쟁률 중심이며, 대학별 상세 요강은 입학처에서 확인하세요.</div>`})()}
  </section>
  <section class="sec"><div class="sh2"><h2>지원 자격</h2></div><p>수시·정시 지원은 일반적으로 고3(졸업예정자)과 졸업생이 대상입니다. 세부 자격과 제한은 대학 모집요강을 확인하세요.${y&&y<3?` 현재 입력 학년은 고${y}로, 올해 모집 대상이 아닐 수 있습니다.`:""}</p></section>
+ <section id="adm-check" class="sec"><div class="sh2"><h2>자료 점검 현황</h2><small>최근 점검일 ${FRESHD()}</small></div>${checkBlock()}</section>
  <section id="adm-src" class="sec"><div class="sh2"><h2>공식 자료</h2></div><div>${ext("https://www.adiga.kr","대입정보포털 어디가")}${ext("https://www.kcue.or.kr","한국대학교육협의회")}${ext("https://www.academyinfo.go.kr","대학알리미")}${ext("https://www.moe.go.kr","교육부")}</div><p class="meta">원문을 복제하지 않고 공식 페이지로 연결합니다. 자료별 이용 조건은 <a href="#/sources">자료 출처·이용 조건</a>에 있습니다.</p></section>
  <section class="sec"><div class="sh2"><h2>입시 용어 사전</h2><small>${GL.length}개</small></div><details class="fold" style="margin-top:2px"><summary>용어 펼쳐 보기</summary><div class="fold-body"><dl class="gl">${GL.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join("")}</dl></div></details></section>`}
 
@@ -3429,10 +3397,11 @@ function grpPage(id_){const g=GROUPS.find(x=>x.id===id_);if(!g)return home();con
  </section>
  <p class="meta"><a href="#/pyramid">다른 대학군 비교</a> · <a href="#/adm">전형·입결 상세에서 대학·학과로 찾기</a> · <a href="#/sources">자료 출처·이용 조건</a></p>`}
 
-function drPage(q){const A=adm(),all=GROUPS.flatMap(g=>g.u.map(n=>({n,g}))).filter(x=>byN(x.n)),st_=stem(q);
- return `<p class="bc"><a href="#/">홈</a> › <a href="#/pyramid">대학 피라미드</a> › 학과별 입결</p><h1 style="margin-top:12px">${esc(q)} 입결</h1><p class="meta">입력된 공식 자료 기준. 실제 개설 여부와 학과 명칭은 대학 공식 자료 확인 필요. 동일 학과와 유사 명칭을 구분해 표시하며 없는 학과를 만들지 않음.</p>
+function drPage(q){const A=adm(),all=GROUPS.flatMap(g=>g.u.map(n=>({n,g}))).filter(x=>byN(x.n)),st_=stem(q),OP=dopen(q);
+ const opOf=n=>OP.ux.has(n)?["같은 이름",OP.ux.get(n)]:OP.us.has(n)?["학부·전공",OP.us.get(n)]:OP.uc.has(n)?["이름 포함",OP.uc.get(n)]:null;
+ return `<p class="bc"><a href="#/">홈</a> › <a href="#/pyramid">대학 피라미드</a> › 학과별 입결</p><h1 style="margin-top:12px">${esc(q)} 입결</h1><p class="meta">입력된 공식 자료 기준. 개설 여부는 어디가 학과정보 2027 설치학과로 확인해 대학별로 표시하고, 입결은 같은 이름과 유사 명칭을 구분해 보여 줍니다. 없는 값을 만들지 않습니다.</p>
  ${all.map(({n,g})=>{const e=byN(n),rs=A.filter(r=>r.univ===n&&dmatch(r,q));
-  const body=rs.length?Object.entries(dgroup(rs)).map(([d,x])=>`<div class="box" style="margin:8px 0"><p><b>${esc(d)}</b> <span class="bd ${stem(d)===st_?"":"w"}">${stem(d)===st_?"동일 학과":"유사 명칭"}</span></p>${["교과","종합"].map(t=>{const l=x.filter(r=>r.type===t);return `<p class="meta"><b>${t}전형</b> ${l.length?l.sort((a,b)=>yrNum(b.year)-yrNum(a.year)).slice(0,3).map(r=>`${esc(r.year)} ${r.scale}등급제 ${cutTxt(r)}${tsMin(r)?" · 최저 "+esc(tsMin(r)):""}${tsIv(r)?" · 면접 "+esc(tsIv(r)):""} · ${kindB(r)}`).join("<br>"):"자료 확인 필요"}</p>`}).join("")}</div>`).join(""):`<p class="meta">자료 확인 필요 · 개설 여부 포함 · ${ext(gs(n+" "+q),"개설 확인","chip")}</p>`;
+  const body=rs.length?Object.entries(dgroup(rs)).map(([d,x])=>`<div class="box" style="margin:8px 0"><p><b>${esc(d)}</b> <span class="bd ${stem(d)===st_?"":"w"}">${stem(d)===st_?"동일 학과":"유사 명칭"}</span></p>${["교과","종합"].map(t=>{const l=x.filter(r=>r.type===t);return `<p class="meta"><b>${t}전형</b> ${l.length?l.sort((a,b)=>yrNum(b.year)-yrNum(a.year)).slice(0,3).map(r=>`${esc(r.year)} ${r.scale}등급제 ${cutTxt(r)}${tsMin(r)?" · 최저 "+esc(tsMin(r)):""}${tsIv(r)?" · 면접 "+esc(tsIv(r)):""} · ${kindB(r)}`).join("<br>"):"자료 확인 필요"}</p>`}).join("")}</div>`).join(""):(()=>{const o=opOf(n);return o?`<p class="meta"><span class="bd">${o[0]} 개설</span> ${esc(o[1].join(" · "))}<br>이 대학은 입력된 입결 자료가 없습니다. <a href="#/d/${enc(q)}">${esc(q)} 개설 여부·대학 보기</a></p>`:OP.ux.size||OP.us.size||OP.uc.size?`<p class="meta">이 대학은 어디가 학과정보 2027 설치학과에 ‘${esc(q)}’ 계열 모집단위가 없습니다. 입결 자료도 없습니다. ${ext(gs(n+" "+q+" 학과"),"입학처에서 확인","chip")}</p>`:`<p class="meta">어디가 학과정보 2027에 없는 대학이거나 이 학과명이 없는 대학입니다. 입결 자료도 없습니다. ${ext(gs(n+" "+q+" 학과"),"입학처에서 확인","chip")}</p>`})();
   return `<div class="res"><div style="display:flex;gap:14px;align-items:center"><div style="width:110px">${logoBox(e,48)}</div><div><h3><a href="#/d/${id(e)}">${esc(n)}</a></h3><span class="bd">${g.label}</span></div></div>${body}</div>`}).join("")}`}
 const TFROW=(k,l,v)=>`<div style="display:flex;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)"><span class="meta" style="min-width:120px">${l}</span><span>${v?esc(v):"공식 자료 확인 필요"}</span></div>`;
 const LC=(seq,mx)=>{const W=520,H=210,L=38,R=20,T=26,B=36,vs=seq.map(x=>x.v),lo=Math.min(...vs),hi=Math.max(...vs),pad=Math.max(0.12,(hi-lo)*0.4),a=Math.max(1,Math.round((lo-pad)*10)/10),b=Math.min(mx,Math.round((hi+pad)*10)/10),span=(b-a)||1;
@@ -4008,7 +3977,7 @@ async function admDo(k,idv){if(!isAdm()){DEV.msg="권한 없음";KEEP=true;route
 /* PWA */
 let DEFER=null,UPAV=false;const ISIOS=typeof navigator!=="undefined"&&/iphone|ipad/i.test(navigator.userAgent||"")&&!navigator.standalone;
 const pwaBox=()=>(DEFER||ISIOS||UPAV)?`<div class="fi" style="padding-top:0;display:flex;gap:10px;flex-wrap:wrap;align-items:center">${DEFER?`<button class="btn s" data-install>앱 설치</button>`:""}${ISIOS?`<span>iPhone · 공유 버튼 → 홈 화면에 추가</span>`:""}${UPAV?`<button class="btn" data-reload>새 버전 적용</button>`:""}</div>`:"";
-const refreshFt=()=>{const f=$("#ft");if(f)f.innerHTML=FT+pwaBox()};
+const refreshFt=()=>{const f=$("#ft");if(f)f.innerHTML=FT()+pwaBox()};
 try{window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();DEFER=e;refreshFt()});
  if(typeof navigator!=="undefined"&&"serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").then(r=>{r.addEventListener("updatefound",()=>{const w=r.installing;if(w)w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller){UPAV=true;refreshFt()}})})}).catch(()=>{})}catch(_){}
 document.addEventListener("click",e=>{const t=e.target;
@@ -4102,10 +4071,10 @@ initSB();
 
 /* 7단계: 큰 자료는 HTML과 따로 받아 옵니다. 먼저 화면 틀을 그리고, 자료가 오면 지금 화면을 다시 그립니다. */
 let DATAOK=false,SRC={};
-const CORE=["data/uni-depts.json","data/deep-programs.json","data/adm-rows.json","data/sources.json"];
+const CORE=["data/uni-depts.json","data/deep-programs.json","data/adm-rows.json","data/sources.json","data/freshness.json"];
 async function loadCore(){
   const r=await Promise.all(CORE.map(u=>fetch(u).then(x=>{if(!x.ok)throw new Error(u+" "+x.status);return x.json()})));
-  UD=r[0];P7=r[1];buildAdm(r[2]);SRC=r[3]||{};
+  UD=r[0];P7=r[1];buildAdm(r[2]);SRC=r[3]||{};FRESH=r[4]||{};
   /* 분리 전에는 화면을 만들 때 UD를 읽어 대학 소개 문장에 설치학과 수를 넣었습니다. 그 문장만 다시 채웁니다. */
   D.forEach(e=>{if(e.t==="대학"&&e.d&&e.d.indexOf("설치학과(모집단위) 0개")>0){const n=UDL(e.n).length;if(n)e.d=e.d.replace("설치학과(모집단위) 0개","설치학과(모집단위) "+n+"개")}});
   DATAOK=true;
