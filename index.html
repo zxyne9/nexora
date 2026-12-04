@@ -3095,7 +3095,7 @@ const ASRC="https://www.adiga.kr/uct/acd/ade/criteriaAndResultView.do?menuId=PCU
 const PCSRC="https://www.procollege.kr/web/entrance/webEntrancePreResult.do";
 let ENTRY=[],ENTRY_BY={},ENTRY_LINKS={};
 function buildEntry(d){
-  ENTRY=d&&Array.isArray(d.universities)?d:[];
+  ENTRY=d&&Array.isArray(d.universities)?d.universities:[];
   ENTRY_BY={};SEED.adm=[];
   for(const u of ENTRY){
     ENTRY_BY[u.univ]=u;
