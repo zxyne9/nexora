@@ -312,7 +312,7 @@ function uniPage(u) {
 <div style="overflow-x:auto"><table>
 <caption class="note" style="text-align:left;padding:0 0 8px">지원자 순으로 최대 40개 학과. 경쟁률·충원율은 원자료 값입니다.</caption>
 <thead><tr><th scope="col">학과</th><th scope="col">단과대학</th><th scope="col" style="text-align:right">모집인원</th><th scope="col" style="text-align:right">지원자</th><th scope="col" style="text-align:right">경쟁률</th><th scope="col" style="text-align:right">충원율</th></tr></thead>
-<tbody>${psRows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1] || "–")}</td><td class="num">${Number(r[3]).toLocaleString()}</td><td class="num">${Number(r[4]).toLocaleString()}</td><td class="num">${r[5] == null ? "–" : r[5]}</td><td class="num">${r[6] == null ? "–" : r[6] + "%"}</td></tr>`).join("")}</tbody></table></div>
+<tbody>${psRows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1] || "–")}</td><td class="num">${Number(r[3]).toLocaleString()}</td><td class="num">${Number(r[4]).toLocaleString()}</td><td class="num">${r[5] == null ? "–" : r[5]}</td><td class="num">${r[6] == null ? "–" : Math.round(r[6] * 10) / 10 + "%"}</td></tr>`).join("")}</tbody></table></div>
 <p class="note">출처 · 교육부·한국대학교육협의회 대학정보공시센터 「신입생 충원 현황(학과별)」(공공데이터포털 15163924, 공공누리 제1유형·출처 표시). 정원내 모집인원·지원자 기준.</p>`
     : "";
   const desc = `${u.n}(${u.rg} · ${it})의 설치학과 ${deps.length}개와 공개 입결 ${adm.length}건${psSum && psSum.rate != null ? `, 2026학년도 경쟁률 ${psSum.rate}대 1` : ""}을 정리했습니다. 학과 목록, 전형별 70%컷, 입학처 링크를 한 화면에서 확인하세요.`;
