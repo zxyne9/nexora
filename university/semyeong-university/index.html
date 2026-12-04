@@ -16,7 +16,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1E3A8A">
-<script>(function(){try{var p=JSON.parse(localStorage.getItem("nxs")||"{}")||{};var d=document.documentElement,os=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";var t=p.theme||"system";d.dataset.theme=(t==="system"?os:t);if(p.fs==="lg")d.dataset.fs="lg";if(p.fs==="sm")d.dataset.fs="sm";var m=document.querySelector('meta[name="theme-color"]');if(m&&d.dataset.theme==="dark")m.content="#0D1524";}catch(e){}})();</script>
+<script>(function(){try{var p=JSON.parse(localStorage.getItem("nxs")||"{}")||{};var d=document.documentElement,os=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";var t=p.theme||"system";d.dataset.theme=(t==="system"?os:t);if(p.fs==="lg")d.dataset.fs="lg";if(p.fs==="sm")d.dataset.fs="sm";if(p.contrast)d.dataset.contrast="high";if(p.motion==="reduce"||(p.motion!=="full"&&matchMedia("(prefers-reduced-motion: reduce)").matches))d.dataset.motion="reduce";var m=document.querySelector('meta[name="theme-color"]');if(m&&d.dataset.theme==="dark")m.content="#0D1524";}catch(e){}})();</script>
 <meta name="google-site-verification" content="xAG_Y2364TxoyR_XFgqvcp9zTZ5b_Nl07eL5n_SeZ4o">
 <meta name="naver-site-verification" content="38adbbde680a30724ee60571d885cdea25185bda">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -56,7 +56,13 @@ html[data-theme="dark"]{color-scheme:dark;--ink-900:#E9EEF8;--ink-700:#C9D4E5;--
 html[data-theme="dark"] .cta a.btn{background:#2B55C9;border-color:#2B55C9;color:#fff}
 html[data-theme="dark"] .tag,html[data-theme="dark"] .skip:focus{background:var(--surface)}
 html[data-fs="lg"] body{font-size:18.2px}
-html[data-fs="sm"] body{font-size:15px}</style>
+html[data-fs="sm"] body{font-size:15px}
+/* 고대비·애니메이션 줄이기도 앱과 같은 설정을 따릅니다. (2026-12-04) */
+html[data-contrast="high"]{--ink-900:#000;--ink-700:#151515;--ink-500:#333;--line:#6B7280;--navy-800:#0B2A6F;--navy-600:#0B2A6F;--navy-50:#EDF2FF;--sub:#333;--ink:#000}
+html[data-theme="dark"][data-contrast="high"]{--ink-900:#fff;--ink-700:#F2F5FA;--ink-500:#E3E9F3;--line:#A9B6C9;--surface:#000;--bg:#000;--navy-800:#D6E3FF;--navy-600:#D6E3FF;--navy-50:#101C33;--sub:#E3E9F3;--ink:#fff}
+html[data-contrast="high"] a{text-decoration:underline}
+html[data-contrast="high"] .fact,html[data-contrast="high"] table th,html[data-contrast="high"] table td{border-color:#6B7280}
+html[data-motion="reduce"] *,html[data-motion="reduce"] *::before,html[data-motion="reduce"] *::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}</style>
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>

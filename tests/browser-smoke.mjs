@@ -662,6 +662,115 @@ const roleUI = await ap.evaluate(() => {
   ? ok("최고 권한 계정: '최고 권한 개발자' 표시·개발자 콘솔 열림")
   : bad(`최고 권한 표시 이상 ${roleUI.admin.slice(0, 200)}`);
 
+/* 2026-12-04 P0~P2: 로그인 확인 전 노출 방지·안전한 복귀·로그아웃 정리·마이페이지 대시보드 */
+const gateUI = await ap.evaluate(() => {
+  const keep = SBREADY; SBREADY = false; SESS = null;
+  const html = accountPage(); SBREADY = keep;
+  return { pending: /로그인 상태를 확인하는 중/.test(html), form: /id="a_email"/.test(html), busy: /aria-busy="true"/.test(html) };
+});
+gateUI.pending && !gateUI.form && gateUI.busy
+  ? ok("로그인 확인 전 계정 화면: 개인 화면·로그인 폼 대신 확인 중 표시(깜빡임 방지)")
+  : bad(`로그인 확인 전 표시 이상 ${JSON.stringify(gateUI)}`);
+const nextTest = await ap.evaluate(() => {
+  sessionStorage.setItem("nexora_next", "#/dev");
+  const a = safeNextPeek(); const b = takeNext(); const after = sessionStorage.getItem("nexora_next");
+  sessionStorage.setItem("nexora_next", "https://evil.example/x"); const c = safeNextPeek();
+  sessionStorage.setItem("nexora_next", "#/account#access_token=abc"); const d = safeNextPeek();
+  sessionStorage.setItem("nexora_next", "javascript:alert(1)"); const e = safeNextPeek();
+  sessionStorage.removeItem("nexora_next");
+  return { a, b, after, c, d, e };
+});
+nextTest.a === "#/dev" && nextTest.b === "#/dev" && nextTest.after === null && nextTest.c === "" && nextTest.d === "" && nextTest.e === ""
+  ? ok("로그인 후 복귀: 허용된 앱 경로만 기억(외부 주소·토큰 주소 차단)")
+  : bad(`복귀 경로 검사 이상 ${JSON.stringify(nextTest)}`);
+const prot = await ap.evaluate(async () => {
+  const s = SESS; SESS = null; location.hash = "#/dev"; KEEP = true; route();
+  await new Promise((r) => setTimeout(r, 300));
+  const t = document.querySelector("#app").innerText;
+  const savedNext = sessionStorage.getItem("nexora_next");
+  SESS = s; return { notice: /로그인이 필요한 화면입니다/.test(t), login: !!document.querySelector("#a_email"), savedNext };
+});
+prot.notice && prot.login && prot.savedNext === "#/dev"
+  ? ok("보호 화면 비로그인 접근: 로그인 안내·원래 경로 기억")
+  : bad(`보호 화면 안내 이상 ${JSON.stringify(prot)}`);
+const logoutTest = await ap.evaluate(async () => {
+  SBREADY = true;
+  SESS = { user: { id: "00000000-0000-0000-0000-000000000000", email: "tester@example.com" } };
+  ME = { email: "tester@example.com", role: "user" }; MEE = true;
+  ls.set("sv", ["서울대학교"]); ls.set("prof", { sc: "9" }); ls.set("rf", [{ h: "#/grades", t: "내신 분석" }]); localStorage.setItem("nexora_uid", "00000000-0000-0000-0000-000000000000");
+  handleAuth("SIGNED_OUT", null);
+  await new Promise((r) => setTimeout(r, 120));
+  return { sv: (ls.get("sv", []) || []).length, prof: ls.get("prof", null), rf: (ls.get("rf", []) || []).length, uid: localStorage.getItem("nexora_uid"), msg: AMSG };
+});
+logoutTest.sv === 0 && logoutTest.prof === null && logoutTest.rf === 0 && logoutTest.uid === null && /정리/.test(logoutTest.msg)
+  ? ok("로그아웃·세션 만료: 이 기기의 성적·관심·최근 기능 기록 삭제")
+  : bad(`로그아웃 정리 이상 ${JSON.stringify(logoutTest)}`);
+/* 대시보드: 9개 바로가기·아이콘·역할·맞춤 안내·개발 예정 표시 */
+async function dash(role) {
+  await ap.evaluate((role) => {
+    SBREADY = true;
+    SESS = { user: { id: "00000000-0000-0000-0000-000000000000", email: "tester@example.com", created_at: "2026-11-01T00:00:00Z", last_sign_in_at: "2026-12-04T01:00:00Z" } };
+    ME = { email: "tester@example.com", role }; MEE = true; MEERR = "";
+    ls.set("sv", ["서울대학교", "행정학과"]); ls.set("rc", ["간대"]); ls.set("rv", ["경희대학교"]); ls.set("dn", "지윤");
+    ls.set("rf", [{ h: "#/grades", t: "내신 분석", at: "2026-12-04T01:00:00Z" }]);
+    location.hash = "#/account"; KEEP = true; route();
+  }, role);
+  await ap.waitForTimeout(450);
+  return ap.evaluate(() => ({
+    text: document.querySelector("#app").innerText,
+    tiles: document.querySelectorAll(".acct-tile").length,
+    links: [...document.querySelectorAll(".acct-tile")].filter((a) => a.tagName === "A" ? a.getAttribute("href") : a.dataset.scrollto).length,
+    icons: document.querySelectorAll("#app svg.ico").length,
+    chip: (document.querySelector(".rolechip") || {}).innerText || "",
+    soon: (document.querySelector(".soon") || {}).innerText || "",
+    bc: !!document.querySelector(".bcw .bc-ol"), back: !!document.querySelector("[data-goback]"),
+  }));
+}
+const dUser = await dash("user");
+const userNeeds = ["대학 찾기", "학과 찾기", "관심 대학", "관심 학과", "최근 검색", "최근 본 대학", "성적 관리", "입시 분석", "계정 설정"];
+dUser.tiles === 9 && dUser.links === 9 && userNeeds.every((x) => dUser.text.includes(x))
+  ? ok("마이페이지: 주요 기능 9개 바로가기(모두 실제 화면)")
+  : bad(`마이페이지 바로가기 이상 tiles=${dUser.tiles} links=${dUser.links}`);
+dUser.icons >= 9 && dUser.bc && dUser.back ? ok(`아이콘·경로 안내(아이콘 ${dUser.icons}개, 뒤로가기 포함)`) : bad(`아이콘·경로 이상 ${JSON.stringify(dUser)}`);
+dUser.text.includes("맞춤 안내") && dUser.text.includes("합격 가능성을 단정하지 않습니다") && dUser.soon === "개발 예정" && dUser.chip.includes("학생 회원") && dUser.text.includes("학생용 화면")
+  ? ok("마이페이지: 맞춤 안내·학생 화면·개발 예정 표시")
+  : bad(`마이페이지 안내 이상 ${JSON.stringify({ chip: dUser.chip, soon: dUser.soon })}`);
+const dTeacher = await dash("teacher");
+dTeacher.chip.includes("교사 회원") && dTeacher.text.includes("교사용 화면") && dTeacher.text.includes("담당 학급") && dTeacher.text.includes("학급 성적 분석")
+  ? ok("권한별 마이페이지: 교사 회원 화면 분리")
+  : bad(`교사 화면 이상 ${JSON.stringify({ chip: dTeacher.chip })}`);
+const dAdmin = await dash("admin");
+dAdmin.chip.includes("최고 권한 개발자") ? ok("권한별 마이페이지: 최고 권한 개발자 표시") : bad(`최고 권한 표시 이상 ${dAdmin.chip}`);
+/* 390px 모바일에서 계정 대시보드 가로 넘침 */
+await ap.setViewportSize({ width: 390, height: 844 });
+await ap.waitForTimeout(300);
+const mAcc = await ap.evaluate(() => ({ sx: document.documentElement.scrollWidth - document.documentElement.clientWidth, cols: getComputedStyle(document.querySelector(".acct-grid")).gridTemplateColumns.split(" ").length }));
+await ap.setViewportSize({ width: 1280, height: 900 });
+mAcc.sx <= 2 && mAcc.cols === 2 ? ok("마이페이지 390px: 가로 넘침 없음(2열 배치)") : bad(`마이페이지 모바일 이상 ${JSON.stringify(mAcc)}`);
+/* 계정 화면 접근성 */
+try {
+  const axeSrc2 = await (await ap.request.get("https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js")).text();
+  await dash("user");
+  await ap.addScriptTag({ content: axeSrc2 });
+  const av = await ap.evaluate(async () => { const r = await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }); return r.violations.map((x) => `${x.id}(${x.nodes.length})`); });
+  av.length ? bad(`접근성 마이페이지: ${av.join(", ")}`) : ok("접근성 마이페이지 위반 0");
+} catch (e) { warn("마이페이지 접근성을 건너뜁니다: " + String(e).slice(0, 60)); }
+/* 경로 안내: 다른 화면에서도 현재 위치가 보입니다. */
+await ap.goto(base + "/#/grades", { waitUntil: "load", timeout: 45000 });
+await ap.waitForTimeout(1400);
+const bcGrades = await ap.evaluate(() => ({ bc: (document.querySelector(".bcw") || {}).innerText || "", own: !!document.querySelector("#app .bc") }));
+/홈/.test(bcGrades.bc) && /내신 분석/.test(bcGrades.bc) ? ok("현재 위치(경로) 안내") : bad(`경로 안내 이상 ${JSON.stringify(bcGrades)}`);
+/* 로그인 화면: 보호 화면에서 넘어왔을 때 안내 + Enter 제출 */
+const loginNext = await ap.evaluate(async () => {
+  sessionStorage.setItem("nexora_next", "#/saved"); SESS = null; location.hash = "#/login"; KEEP = true; route();
+  await new Promise((r) => setTimeout(r, 300));
+  const t = document.querySelector("#app").innerText;
+  const af = document.activeElement && document.activeElement.id;
+  const ek = (document.querySelector("#a_pw") || {}).getAttribute && document.querySelector("#a_pw").getAttribute("enterkeyhint");
+  sessionStorage.removeItem("nexora_next"); return { notice: /로그인이 필요한 화면입니다/.test(t), af, ek };
+});
+loginNext.notice && loginNext.ek === "go" ? ok("로그인 화면: 보호 화면 안내·모바일 키보드 완료 키") : bad(`로그인 안내 이상 ${JSON.stringify(loginNext)}`);
+await ap.evaluate(() => { SESS = { user: { id: "00000000-0000-0000-0000-000000000000", email: "tester@example.com" } }; ME = { email: "tester@example.com", role: "user" }; MEE = true; });
 /* 권한 확인 데드락: Auth 콜백 안에서 프로필 조회가 영원히 멈춰도 '확인 중'에 갇히지 않고
    세션 토큰으로 REST를 직접 불러 권한을 받아와야 합니다(2026-12-03 실서버 신고 재현). */
 const dl = await ap.evaluate(async () => {

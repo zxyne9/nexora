@@ -219,6 +219,26 @@ if (!swV) err("sw.js에서 캐시 버전을 찾지 못했습니다");
 else say(`서비스워커 캐시 ${swV}`);
 if (indexHtml.includes("nexora-v14")) err("index.html에 이전 서비스워커 버전 표기가 남아 있습니다");
 
+/* 7-2. 로그인·마이페이지 구조 (2026-12-04) ------------------------------- */
+{
+  const authNeed = [
+    [/let SBC=null,SESS=null/, "인증 상태 변수"],
+    [/SBREADY=false/, "로그인 상태 확인 플래그"],
+    [/로그인 상태를 확인하는 중입니다/, "로그인 확인 중 안내(FOUC 방지)"],
+    [/const SAFE_NEXT=new Set\(\["#\/account","#\/saved","#\/grades","#\/teacher","#\/dev"\]\)/, "안전한 복귀 경로 목록"],
+    [/clearAccountLocal\(\);try\{localStorage\.removeItem\(UIDK\)/, "로그아웃 시 로컬 데이터 정리"],
+    [/class="acct-grid"/, "마이페이지 바로가기 목록"],
+    [/data-goback/, "경로 안내·뒤로가기"],
+    [/data-twtab/, "교사 화면 바로가기"],
+  ];
+  for (const [re, name] of authNeed) if (!re.test(indexHtml)) err(`index.html에 ${name} 항목이 없습니다`);
+  const tiles = (indexHtml.match(/\$\{tile\(/g) || []).length;
+  if (tiles !== 9) err(`마이페이지 주요 기능 바로가기가 9개가 아닙니다(${tiles}개)`);
+  if (!/prefers-reduced-motion/.test(indexHtml)) err("index.html에 동작 줄이기(prefers-reduced-motion) 처리가 없습니다");
+  const seo = await readText("scripts/build-seo.mjs");
+  if (!/data-motion/.test(seo) || !/data-contrast/.test(seo)) warn("정적 SEO 페이지가 고대비·동작 줄이기 설정을 따르지 않습니다");
+}
+
 /* 8. 사업자 정보 표시(BIZ_INFO) -------------------------------------------- */
 {
   let biz = "";
