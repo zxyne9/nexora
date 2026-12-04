@@ -250,6 +250,12 @@ textarea{min-height:96px;resize:vertical}
 .opbox p{margin:0}
 .opbox .cmpw{margin-top:12px}
 .opbox .stt{vertical-align:middle}
+/* 2026-12-04: 자료 점검 현황은 좁은 화면에서도 읽히도록 표 대신 목록으로 보여 줍니다. */
+.chklist{border:1px solid var(--line);border-radius:8px;padding:2px 14px;margin-top:10px}
+.chkrow{border-top:1px solid var(--line);padding:11px 0}
+.chkrow:first-child{border-top:0}
+.chkrow p{margin:4px 0 0}
+.chkrow b{font-weight:600}
 .tm{position:relative;border-bottom:1px dotted var(--sub);cursor:help;font:inherit;color:inherit}
 .tm .tp{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:9;width:250px;background:#151b28;color:#fff;font-size:12.5px;line-height:1.5;padding:9px 11px;border-radius:4px;box-shadow:0 10px 24px rgba(15,22,40,.22);font-weight:400;letter-spacing:0;white-space:normal;text-align:left}
 .tm:hover .tp,.tm:focus .tp,.tm:focus-within .tp{display:block}
@@ -2190,10 +2196,10 @@ function dopenBlock(e){const o=dopen(e.n);
  const sum=same.length?`이 이름(학부·전공 포함)의 모집단위를 둔 대학이 <b>${ucnt}곳</b>입니다.`
   :(ucnt||icnt)?`이 이름과 똑같은 모집단위는 없고, 이름이 비슷하거나 이 학과 이름이 들어가는 모집단위를 둔 대학이 <b>${new Set(main.concat(inc).map(x=>x.u)).size}곳</b> 있습니다.`
   :`어디가 학과정보 2027 설치학과 7,872개에 이 학과 이름의 모집단위가 없습니다. 개설되지 않았다는 뜻은 아니며, 대학이 다른 이름으로 두었거나 이 자료에 없는 대학일 수 있습니다. 지원 전 입학처 모집요강을 확인하세요.`;
- const tbl=a=>`<div class="cmpw"><table class="cmp narrow"><thead><tr><th scope="col">대학</th><th scope="col">모집단위 이름</th><th scope="col">구분</th></tr></thead><tbody>${a.map(x=>`<tr><td><a href="#/d/${enc(x.u)}">${esc(x.u)}</a></td><td>${x.ds.map(esc).join(" · ")}</td><td><span class="bd">${x.t}</span></td></tr>`).join("")}</tbody></table></div>`;
+ const tbl=a=>`<div class="cmpw cardify"><table class="cmp narrow cardify"><thead><tr><th scope="col">대학</th><th scope="col">모집단위 이름</th><th scope="col">구분</th></tr></thead><tbody>${a.map(x=>`<tr><td><a href="#/d/${enc(x.u)}">${esc(x.u)}</a></td><td>${x.ds.map(esc).join(" · ")}</td><td data-l="구분"><span class="bd">${x.t}</span></td></tr>`).join("")}</tbody></table></div>`;
  return `<div class="opbox"><p><span class="stt ${st}">${lab}</span> ${sum}</p>
- ${main.length?tbl(main.slice(0,12)):""}
- ${main.length>12?`<details class="fold"><summary>나머지 ${main.length-12}곳 보기</summary><div class="fold-body">${tbl(main.slice(12))}</div></details>`:""}
+ ${main.length?tbl(main.slice(0,8)):""}
+ ${main.length>8?`<details class="fold"><summary>나머지 ${main.length-8}곳 보기</summary><div class="fold-body">${tbl(main.slice(8))}</div></details>`:""}
  ${inc.length?`<details class="fold"><summary>이 학과 이름이 들어가는 다른 모집단위 ${inc.length}건</summary><div class="fold-body">${tbl(inc)}</div></details>`:""}
  <p class="meta" style="margin-top:10px">출처 · ${DOPEN_SRC} · 최근 점검일 ${FRESHD()} · 4년제·전문대 모두 포함. 이 자료에 없는 대학(KAIST·GIST·DGIST·UNIST·한국방송통신대·서울사이버대·한양사이버대)은 입학처·대학 홈페이지에서 확인하세요.</p></div>`;
 }
@@ -3227,11 +3233,11 @@ const GL=[["70% 컷","최종 등록자 성적을 좋은 순서로 세웠을 때 
 function checkBlock(){const T=FRESH.targets||[],A2=(FRESH.activities||[]).filter(a=>a.deadline);
  if(!T.length&&!A2.length)return `<div class="notice">점검 기록을 불러오지 못했습니다. <a href="#/data">데이터 관리</a>에서 상태를 확인하세요.</div>`;
  const st=s=>/정상|신청 가능|마감 임박|마감됨/.test(s)?"g":"x";
- const row=t=>`<tr><td><a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${esc(t.name)}</a></td><td><span class="stt ${st(t.status)}">${esc(t.status)}</span></td><td>${esc(t.checkedAt||"확인 전")}</td><td class="meta">${esc(t.detail||"")}</td></tr>`;
- const rowA=a=>`<tr><td>${esc(a.name)}</td><td>${esc(a.deadline||"미공개")}</td><td><span class="stt ${st(a.status)}">${esc(a.status)}</span></td><td>${esc(a.checkedAt||"확인 전")}</td><td class="meta">${esc(a.evidence||"")}</td></tr>`;
+ const row=t=>`<div class="chkrow"><div><b>${esc(t.name)}</b> <span class="stt ${st(t.status)}">${esc(t.status)}</span></div><p class="meta">확인 ${esc(t.checkedAt||"전")}${t.detail?" · "+esc(t.detail):""}</p></div>`;
+ const rowA=a=>`<div class="chkrow"><div><b>${esc(a.name)}</b></div><p class="meta">마감 ${esc(a.deadline||"미공개")} · <span class="stt ${st(a.status)}">${esc(a.status)}</span> · 확인 ${esc(a.checkedAt||"전")}</p><p class="meta">${esc(a.evidence||"")}</p></div>`;
  return `<p class="meta">실서버·4개 대학 입학처 공지·공모전 공식 페이지를 매일 아침 확인합니다. <b>최근 점검일 ${esc(FRESHD())}</b>. 원자료 기준일(${esc(UPD)})은 어디가·커리어넷이 새 자료를 공개할 때만 바뀌고, 확인하지 못한 항목은 이전 확인일을 그대로 둡니다.</p>
- ${T.length?`<div class="cmpw"><table class="cmp narrow"><thead><tr><th scope="col">확인 대상</th><th scope="col">결과</th><th scope="col">최근 확인일</th><th scope="col">확인 내용</th></tr></thead><tbody>${T.map(row).join("")}</tbody></table></div>`:""}
- ${A2.length?`<h3 style="margin:20px 0 6px;font-size:16px">공모전·대외활동 마감 상태 <i style="font-style:normal;font-size:12px;color:var(--sub)">공식 페이지 확인</i></h3><div class="cmpw"><table class="cmp narrow"><thead><tr><th scope="col">공모전</th><th scope="col">마감일</th><th scope="col">상태</th><th scope="col">최근 확인일</th><th scope="col">근거</th></tr></thead><tbody>${A2.map(rowA).join("")}</tbody></table></div>`:""}`;
+ ${T.length?`<div class="chklist">${T.map(row).join("")}</div>`:""}
+ ${A2.length?`<h3 style="margin:20px 0 6px;font-size:16px">공모전·대외활동 마감 상태 <i style="font-style:normal;font-size:12px;color:var(--sub)">공식 페이지 확인</i></h3><div class="chklist">${A2.map(rowA).join("")}</div>`:""}`;
 }
 function admission(){const A=adm(),sc=D.filter(e=>e.t==="일정").sort((a,b)=>a.ds.localeCompare(b.ds)),ds=A.map(r=>r.date).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort();
  const y=+prof().yr,ay=y?2030-y:0;

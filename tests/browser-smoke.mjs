@@ -1118,10 +1118,10 @@ await page.evaluate(() => { ls.set("prof", null); ls.set("pf", null); ls.set("cp
   await go("#/admission", 2000);
   const chk = await page.evaluate(() => ({
     sec: (document.querySelector("#adm-check") || {}).innerText || "",
-    rows: document.querySelectorAll("#adm-check tbody tr").length,
+    rows: document.querySelectorAll("#adm-check .chkrow").length,
   }));
   /자료 점검 현황/.test(chk.sec) && chk.rows >= 5
-    ? ok(`입시 정보: 자료 점검 현황 표 ${chk.rows}행`)
+    ? ok(`입시 정보: 자료 점검 현황 ${chk.rows}행`)
     : bad(`자료 점검 현황 표 이상(${chk.rows}행)`);
 }
 
