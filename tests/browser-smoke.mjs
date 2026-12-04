@@ -616,7 +616,7 @@ const lgErr = await page.evaluate(() => ({ m: (document.querySelector("#authmsg"
   : bad(`로그인 오류 처리 이상 ${JSON.stringify(lgErr)}`);
 /* 만 14세 미만 가입 차단·약관 동의 (2026-12-05) */
 await go("#/login", 900);
-await page.click('[data-at="signup"]');
+await page.click('#app .tabs button[data-at="signup"]');
 await page.waitForTimeout(400);
 const signupUI = await page.evaluate(() => ({ bd: !!document.querySelector("#a_bd"), age: !!document.querySelector("#a_age"), terms: !!document.querySelector("#a_terms"), priv: !!document.querySelector("#a_priv"), type: (document.querySelector("#a_bd") || {}).type }));
 signupUI.bd && signupUI.age && signupUI.terms && signupUI.priv && signupUI.type === "date"
