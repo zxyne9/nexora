@@ -1,8 +1,8 @@
 {
   "_meta": {
     "note": "화면의 '최근 점검일'은 NEXORA가 매일 아침 실서버·4개 대학 입학처 공지·공모전 공식 페이지를 실제로 확인한 날짜입니다. 어디가·커리어넷 같은 원자료의 기준일은 원자료가 새로 공개되지 않는 한 바뀌지 않으며, 확인하지 못한 항목은 이전 확인일을 그대로 둡니다.",
-    "checkedAt": "2026-12-04",
-    "updated": "2026-12-04",
+    "checkedAt": "2026-12-05",
+    "updated": "2026-12-05",
     "targetCount": 5,
     "activityCount": 12,
     "failed": [
@@ -23,50 +23,50 @@
       "name": "NEXORA 실서버 주요 화면",
       "kind": "service",
       "url": "https://nexora-blue-eight.vercel.app",
-      "checkedAt": "2026-12-04",
+      "checkedAt": "2026-12-05",
       "status": "정상",
       "detail": "11/11 경로 응답",
-      "evidence": "check-nexora.mjs 2026-12-04 실행 결과"
+      "evidence": "check-nexora.mjs 2026-12-05 실행 결과"
     },
     {
       "id": "adm-uos",
       "name": "서울시립대 입학처 공지",
       "kind": "admission",
       "url": "https://admission.uos.ac.kr/admissionNew/noticeBoard/list.do?list_id=OB1&menuid=2002004001000000000",
-      "checkedAt": "2026-12-04",
+      "checkedAt": "2026-12-05",
       "status": "정상",
       "detail": "13건 확인 · 최신 2027학년도 학생부종합전형 면접평가 유의사항 (2026-11-20)",
-      "evidence": "check-nexora.mjs 2026-12-04 실행 결과"
+      "evidence": "check-nexora.mjs 2026-12-05 실행 결과"
     },
     {
       "id": "adm-khu",
       "name": "경희대 입학처 공지",
       "kind": "admission",
       "url": "https://iphak.khu.ac.kr/submenu.do?board_seq=16712&categoryid=0&menuurl=RnNfVbLHUGrJz9kJgEyRDQ%3D%3D",
-      "checkedAt": "2026-12-04",
+      "checkedAt": "2026-12-05",
       "status": "정상",
       "detail": "10건 확인 · 최신 2027학년도 편입학 모집요강 (2026-12-02)",
-      "evidence": "check-nexora.mjs 2026-12-04 실행 결과"
+      "evidence": "check-nexora.mjs 2026-12-05 실행 결과"
     },
     {
       "id": "adm-dgu",
       "name": "동국대 입학처 공지",
       "kind": "admission",
       "url": "https://ipsi.dongguk.edu/admission/html/rolling/notice.asp",
-      "checkedAt": "2026-12-04",
+      "checkedAt": "2026-12-05",
       "status": "정상",
       "detail": "7건 확인 · 최신 2027학년도 수시모집 학생부위주(일괄), 실기/실적위주전형 최초합격자 발표 안내 (2026-12-01)",
-      "evidence": "check-nexora.mjs 2026-12-04 실행 결과"
+      "evidence": "check-nexora.mjs 2026-12-05 실행 결과"
     },
     {
       "id": "adm-kmu",
       "name": "국민대 입학처 공지",
       "kind": "admission",
       "url": "https://admission.kookmin.ac.kr/nonschedule/notice.php",
-      "checkedAt": "2026-12-04",
+      "checkedAt": "2026-12-05",
       "status": "정상",
       "detail": "8건 확인 · 최신 논술고사 셔틀버스, 대중교통 이용 안내. (2026-11-25)",
-      "evidence": "check-nexora.mjs 2026-12-04 실행 결과"
+      "evidence": "check-nexora.mjs 2026-12-05 실행 결과"
     }
   ],
   "activities": [
@@ -95,7 +95,7 @@
       "url": "https://www.q-net.or.kr",
       "start": "",
       "deadline": "",
-      "checkedAt": "2026-12-04",
+      "checkedAt": "2026-12-05",
       "status": "일정 확인 필요",
       "deadlineConfirmed": false,
       "evidence": "마감일이 공개되지 않은 상시·수시 프로그램 · 공식 페이지 응답 확인"
@@ -105,7 +105,7 @@
       "url": "https://www.kmooc.kr",
       "start": "",
       "deadline": "",
-      "checkedAt": "2026-12-04",
+      "checkedAt": "2026-12-05",
       "status": "일정 확인 필요",
       "deadlineConfirmed": false,
       "evidence": "마감일이 공개되지 않은 상시·수시 프로그램 · 공식 페이지 응답 확인"
@@ -115,7 +115,7 @@
       "url": "https://www.kosaf.go.kr",
       "start": "",
       "deadline": "",
-      "checkedAt": "2026-12-04",
+      "checkedAt": "2026-12-05",
       "status": "일정 확인 필요",
       "deadlineConfirmed": false,
       "evidence": "마감일이 공개되지 않은 상시·수시 프로그램 · 공식 페이지 응답 확인"
@@ -125,7 +125,7 @@
       "url": "https://www.bokjiro.go.kr",
       "start": "",
       "deadline": "",
-      "checkedAt": "2026-12-04",
+      "checkedAt": "2026-12-05",
       "status": "일정 확인 필요",
       "deadlineConfirmed": false,
       "evidence": "마감일이 공개되지 않은 상시·수시 프로그램 · 공식 페이지 응답 확인"
@@ -145,7 +145,7 @@
       "url": "https://thinkyou.co.kr/contest/66880/",
       "start": "2026-08-31",
       "deadline": "2026-11-08",
-      "checkedAt": "2026-12-04",
+      "checkedAt": "2026-12-05",
       "status": "마감됨",
       "deadlineConfirmed": true,
       "evidence": "공식 페이지에서 마감일 표기 확인"
@@ -155,7 +155,7 @@
       "url": "https://ihei.yonsei.ac.kr/ihei/index.do",
       "start": "2026-11-23",
       "deadline": "2026-12-13",
-      "checkedAt": "2026-12-04",
+      "checkedAt": "2026-12-05",
       "status": "신청 가능",
       "deadlineConfirmed": true,
       "evidence": "공식 페이지에서 마감일 표기 확인"
@@ -165,7 +165,7 @@
       "url": "https://ipet.re.kr/Notice/NoticeVP.asp?tbl_id=28209",
       "start": "2026-11-18",
       "deadline": "2026-12-07",
-      "checkedAt": "2026-12-04",
+      "checkedAt": "2026-12-05",
       "status": "마감 임박",
       "deadlineConfirmed": true,
       "evidence": "공식 페이지에서 마감일 표기 확인"
@@ -175,7 +175,7 @@
       "url": "https://www.khs.go.kr/multiBbz/selectMultiBbzView.do?bbzId=newpublic&id=21805&mn=NS_01_01&no=28465",
       "start": "2026-11-23",
       "deadline": "2026-12-28",
-      "checkedAt": "2026-12-04",
+      "checkedAt": "2026-12-05",
       "status": "신청 가능",
       "deadlineConfirmed": false,
       "evidence": "공식 페이지 응답 확인 · 본문에서 마감일 표기를 찾지 못함(공고 직접 확인)"
@@ -185,7 +185,7 @@
       "url": "https://www.yesulsan.kr/teenager/area.jsp",
       "start": "",
       "deadline": "",
-      "checkedAt": "2026-12-04",
+      "checkedAt": "2026-12-05",
       "status": "일정 확인 필요",
       "deadlineConfirmed": false,
       "evidence": "마감일이 공개되지 않은 상시·수시 프로그램 · 공식 페이지 응답 확인"

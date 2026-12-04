@@ -34,44 +34,70 @@ const readText = (p) => readFile(path.join(ROOT, p), "utf8");
 /* 1. 자료 파일 ------------------------------------------------------------ */
 const uniDepts = await readJSON("data/uni-depts.json");
 const deep = await readJSON("data/deep-programs.json");
-const adm = await readJSON("data/adm-rows.json");
+const entry = await readJSON("data/entry-results.json");
+const entryLinks = await readJSON("data/entry-links.json");
 const seo = await readJSON("data/seo-meta.json");
 const indexHtml = await readText("index.html");
 
-/* 2. 입결 ---------------------------------------------------------------- */
-const AUNI = [...adm.univ, ...adm.univ6];
-const ATRK = [...adm.track, ...adm.track6];
-const ADPT = [...adm.dept, ...adm.dept6];
-const rows = [
-  ...adm.row,
-  ...adm.row6.map((r) => [r[0] + adm.univ.length, r[1], r[2] + adm.track.length, r[3] + adm.dept.length, ...r.slice(4)]),
-];
-const meta = adm._meta || {};
-if (meta.row != null && meta.row !== adm.row.length) err(`adm-rows _meta.row=${meta.row} 이지만 실제 ${adm.row.length}행`);
-if (meta.row6 != null && meta.row6 !== adm.row6.length) err(`adm-rows _meta.row6=${meta.row6} 이지만 실제 ${adm.row6.length}행`);
-if (meta.univ != null && meta.univ !== adm.univ.length) err(`adm-rows _meta.univ=${meta.univ} 이지만 실제 ${adm.univ.length}곳`);
-
-const seen = new Set();
-let badRef = 0, badYear = 0, badGrade = 0, inverted = 0, dup = 0, sameCut = 0, pvRows = 0;
-for (const r of rows) {
-  const [ui, year, ti, di, quota, comp, fill, c50, c70] = r;
-  if (!AUNI[ui] || !ATRK[ti] || !ADPT[di]) { badRef++; continue; }
-  if (!(year >= 2024 && year <= 2028)) badYear++;
-  for (const v of [c50, c70]) if (v != null && v > 0 && (v < 1 || v > 9)) badGrade++;
-  if (c50 > 0 && c70 > 0 && c50 > c70) inverted++;
-  if (c50 > 0 && c70 > 0 && c50 === c70) sameCut++;
-  if (/전문대/.test(ATRK[ti] || "") || r[14] === "pc") pvRows++;
-  const k = [year, AUNI[ui], ADPT[di], ATRK[ti]].join("|");
-  if (seen.has(k)) dup++; else seen.add(k);
-  if (quota < 0 || comp < 0) badRef++;
+/* 2. 입시결과(각 대학 입학처 공식 자료) ---------------------------------- */
+const ENTRY_UNIS = Array.isArray(entry.universities) ? entry.universities : [];
+const entryRows = [];
+let badEntry = 0, badEntryGrade = 0, inverted2 = 0, dupEntry = 0, badEntryDate = 0, noSrc = 0, noMetric = 0;
+const entrySeen = new Set();
+for (const u of ENTRY_UNIS) {
+  if (!u.univ || !u.admsite || !u.result_page || !/^https:\/\//.test(u.result_page)) badEntry++;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(u.checked || ""))) badEntryDate++;
+  if (!Array.isArray(u.rows) || !u.rows.length) badEntry++;
+  for (const r of u.rows || []) {
+    entryRows.push({ ...r, univ: u.univ, year: r.year || u.year, checked: u.checked, src: u.result_page });
+    if (!r.dept || !r.track) badEntry++;
+    for (const k of ["c50", "c70", "c75", "avg"]) {
+      const v = r[k];
+      if (v != null && (typeof v !== "number" || v < 1 || v > 9)) badEntryGrade++;
+    }
+    if (r.c50 != null && r.c70 != null && r.c50 > r.c70) inverted2++;
+    if (r.c50 == null && r.c70 == null && r.c75 == null && r.avg == null) noMetric++;
+    const key = [r.year || u.year, u.univ, r.track, r.dept].join("|");
+    if (entrySeen.has(key)) dupEntry++; else entrySeen.add(key);
+  }
+  if (!/^https:\/\//.test(String(u.admsite))) noSrc++;
 }
-if (badRef) err(`입결 행의 대학·전형·모집단위 참조가 깨졌거나 음수 값: ${badRef}건`);
-if (badYear) err(`입결 학년도가 2024~2028 범위 밖: ${badYear}건`);
-if (badGrade) err(`입결 등급 값이 1~9 범위 밖: ${badGrade}건`);
-if (inverted) err(`50%컷이 70%컷보다 나쁜(숫자가 큰) 행: ${inverted}건 — 파싱 오류 가능성`);
-if (dup) err(`대학·모집단위·전형·학년도가 같은 중복 입결: ${dup}건`);
-say(`입결 ${rows.length.toLocaleString()}행 · 대학 ${AUNI.length} · 전형 ${ATRK.length} · 모집단위 ${ADPT.length}`);
-say(`50%컷 = 70%컷인 행 ${sameCut}건(오류 아님: 한 값만 공개됐거나 소수 선발로 두 지점이 같게 공개) · 백분위/전문대 표기 ${pvRows}건`);
+const em = entry._meta || {};
+if (em.rows != null && em.rows !== entryRows.length) err(`entry-results _meta.rows=${em.rows} 이지만 실제 ${entryRows.length}행`);
+if (em.universities != null && em.universities !== ENTRY_UNIS.length) err(`entry-results _meta.universities=${em.universities} 이지만 실제 ${ENTRY_UNIS.length}곳`);
+if (ENTRY_UNIS.length < 10) err(`입학처 공식 입시결과를 옮긴 대학이 ${ENTRY_UNIS.length}곳입니다(10곳 이상이어야 합니다)`);
+if (entryRows.length < 300) err(`입학처 공식 입시결과 행이 ${entryRows.length}건입니다(300건 이상이어야 합니다)`);
+if (badEntry) err(`입시결과 대학/행 구조 오류: ${badEntry}건`);
+if (badEntryGrade) err(`입시결과 등급 값이 1~9 범위 밖: ${badEntryGrade}건`);
+if (inverted2) err(`50%컷이 70%컷보다 큰 행: ${inverted2}건`);
+if (dupEntry) err(`대학·전형·모집단위·학년도가 같은 중복 입시결과: ${dupEntry}건`);
+if (badEntryDate) err(`입시결과 확인일이 YYYY-MM-DD가 아님: ${badEntryDate}건`);
+if (noSrc) err(`입시결과 대학의 입학처 주소가 https가 아님: ${noSrc}건`);
+if (noMetric) err(`입시결과 행에 컷·평균이 모두 없는 행: ${noMetric}건`);
+for (const u of ENTRY_UNIS) {
+  if (!new Set((seo.unis || []).map((x) => x.n)).has(u.univ)) err(`입시결과 대학 ${u.univ}가 seo-meta에 없습니다`);
+  if (/adiga\.kr|procollege\.kr|ipsi\.kcce\.or\.kr/.test(u.result_page || "")) err(`${u.univ} 입시결과 출처가 대입정보포털/전문대학포털입니다(직접 게시 중단 위반)`);
+}
+say(`입학처 공식 입시결과 ${entryRows.length.toLocaleString()}행 · 대학 ${ENTRY_UNIS.length}곳 · 확인일 ${[...new Set(ENTRY_UNIS.map((u) => u.checked))].join(",")}`);
+
+/* 2-2. 입시결과 표시 원칙 검사 ------------------------------------------- */
+{
+  if (!indexHtml.includes("data/entry-results.json")) err("index.html이 data/entry-results.json을 불러오지 않습니다");
+  if (indexHtml.includes("data/adm-rows.json")) err("index.html이 data/adm-rows.json을 아직 불러옵니다(직접 게시 중단 위반)");
+  const seoText = await readText("scripts/build-seo.mjs");
+  if (seoText.includes("data/adm-rows.json")) err("build-seo.mjs가 data/adm-rows.json을 아직 읽습니다(직접 게시 중단 위반)");
+  if (!indexHtml.includes("commercial_safe")) err("index.html에 commercial_safe 경계 코드가 없습니다");
+  if (!indexHtml.includes("ageFromBirth")) err("index.html에 만 14세 생년월일 검증 코드가 없습니다");
+  if (!indexHtml.includes('id="a_bd"')) err("회원가입 화면에 생년월일 입력이 없습니다");
+  if (!/birth.age<14/.test(indexHtml)) err("만 14세 미만 가입 차단 조건이 없습니다");
+  const priv = await readText("privacy.html");
+  for (const [re, name] of [[/생년월일/, "생년월일"], [/만 14세 미만/, "만 14세 미만"], [/본인인증/, "휴대폰 본인인증 미연동"]]) {
+    if (!re.test(priv)) err(`privacy.html에 ${name} 설명이 없습니다`);
+  }
+  const links = Object.keys(entryLinks.links || {});
+  if (links.length < ENTRY_UNIS.length) err("entry-links.json에 입시결과 대학 링크가 빠졌습니다");
+  say(`입시결과 링크 ${links.length}곳 · 만 14세 가입 차단·동의 검증 코드 확인`);
+}
 
 /* 3. 설치학과 ------------------------------------------------------------- */
 let deptTotal = 0, deptUni = 0, emptyVal = 0, dupInUni = 0;
@@ -105,45 +131,6 @@ for (const [u, list] of Object.entries(deep)) {
 if (badDeep) err(`전공심화 행 구조 오류: ${badDeep}건`);
 if (deepRows !== 282) warn(`전공심화 ${deepRows}행(기대 282행)`);
 say(`전공심화 ${Object.keys(deep).length}곳 · ${deepRows}행`);
-
-/* 4-2. 입결 표기 전수 검사(출처·학년도·지표·환산점수) --------------------- */
-{
-  const full = [
-    ...adm.row.map((r) => ({ u: adm.univ[r[0]], y: r[1], t: adm.track[r[2]], c50: r[7], c70: r[8], conv: r[9], date: r[10], avg: r[11], last: r[12], b: r[13], flag: r[14] })),
-    ...adm.row6.map((r) => ({ u: adm.univ6[r[0]], y: r[1], t: adm.track6[r[2]], c50: r[7], c70: r[8], conv: r[9], date: r[10], avg: r[11], last: r[12], b: r[13], flag: r[14] })),
-  ];
-  const colNames = new Set((seo.unis || []).filter((u) => u.it === "col").map((u) => u.n));
-  let badYear2 = 0, badPv = 0, badGrade2 = 0, badConv = 0, noDate = 0, badDate = 0, badSrc = 0, noMetric = 0, badQuota = 0;
-  const pvList = [];
-  for (const r of full) {
-    const pv = /^전문대/.test(r.t || "") || /^전문대/.test(r.u || "") || colNames.has(r.u) || r.flag === "pc";
-    if (![2025, 2026].includes(r.y)) badYear2++;
-    if (!(r.c50 > 0) && !(r.c70 > 0) && r.avg == null && r.last == null && !(r.conv > 0)) badQuota++;
-    if (!r.date) noDate++;
-    else if (!/^\d{4}-\d{2}-\d{2}$/.test(String(r.date))) badDate++;
-    if (pv && !(/^전문대/.test(r.t || "") || r.flag === "pc")) badSrc++;
-    if (/백분위/.test(r.b || "")) {
-      pvList.push(r);
-      for (const v of [r.avg, r.last]) if (v != null && (v < 0 || v > 100)) badPv++;
-    } else {
-      for (const v of [r.c50, r.c70]) if (v > 0 && (v < 1 || v > 9)) badGrade2++;
-      for (const v of [r.avg, r.last]) if (v != null && (v < 1 || v > 9)) badGrade2++;
-    }
-    if (r.conv > 0 && (r.conv < 9 || r.conv > 1100)) badConv++;
-    /* 화면에 나가는 지표 라벨(index.html buildAdm과 같은 규칙) */
-    const label = (r.b != null && r.b !== "") ? r.b : (pv ? "합격자 등급" : (r.conv ? "환산점수·등급" : ((r.avg != null || r.last != null) ? "최종등록자 등급" : "")));
-    if ((r.avg != null || r.last != null || r.conv > 0) && !label) noMetric++;
-  }
-  if (badYear2) err(`입결 학년도가 2025·2026이 아닌 행: ${badYear2}건`);
-  if (badPv) err(`백분위로 표시된 행의 값이 0~100 밖: ${badPv}건`);
-  if (badGrade2) err(`등급으로 표시된 행의 값이 1~9 밖: ${badGrade2}건`);
-  if (badConv) err(`환산점수가 9 미만이거나 1100 초과인 행: ${badConv}건(등급을 점수로 잘못 넣었을 가능성)`);
-  if (badDate) err(`확인일 형식이 YYYY-MM-DD가 아닌 행: ${badDate}건`);
-  if (badSrc) err(`전문대학인데 전문대학포털 표기가 없는 행: ${badSrc}건`);
-  if (noMetric) err(`평균·최저·환산점수는 있는데 지표(백분위·등급·환산점수) 표기가 없는 행: ${noMetric}건`);
-  const noDateWarn = noDate ? ` · 확인일 없는 행 ${noDate}건(화면에서 자료 기준일로 표시)` : "";
-  say(`입결 표기 검사: 학년도 2025·2026만 · 백분위 ${pvList.length}행(0~100) · 지표 라벨 누락 0 · 환산점수 2047행${noDateWarn}`);
-}
 
 /* 4-3. 출처 등록부(data/sources.json) ------------------------------------- */
 {
@@ -316,12 +303,24 @@ if (indexHtml.includes("nexora-v14")) err("index.html에 이전 서비스워커 
     if (badEnum) err(`권리 등록부의 이용 조건 값이 정해진 값이 아님: ${badEnum}건`);
     if (badDate) err(`권리 등록부 확인일이 YYYY-MM-DD가 아님: ${badDate}건`);
     if (noUse) err(`쓰고 있다고 표시했는데 쓰는 항목(used_for)이 빈 자료: ${noUse}건`);
+    const noSafe = D.filter((d) => typeof d.commercial_safe !== "boolean");
+    if (noSafe.length) err(`commercial_safe(광고·유료 참조 여부)가 없는 자료: ${noSafe.map((d) => d.id).join(", ")}`);
+    for (const id of ["adiga-result", "kcce-preresult"]) {
+      const d = D.find((x) => x.id === id);
+      if (d && d.used !== false) err(`${id}가 아직 used:true입니다(직접 게시 중단 위반)`);
+      if (d && d.commercial_safe !== false) err(`${id}의 commercial_safe가 false가 아닙니다`);
+    }
+    const oe = D.find((x) => x.id === "uni-entry-official");
+    if (!oe) err("권리 등록부에 uni-entry-official(대학 입학처 공식 입시결과) 항목이 없습니다");
+    else if (oe.commercial_safe !== false) err("대학 입학처 자료(uni-entry-official)가 commercial_safe:false로 잠겨 있지 않습니다");
+    const pub = D.find((x) => x.id === "moe-freshman-fill");
+    if (pub && pub.commercial_safe !== true) err("대학알리미 충원 현황(공공데이터)이 commercial_safe:true가 아닙니다");
     /* 상업적 이용이 안 되는 자료를 유료 기능에 쓰는지 — 화면 문구로 판별 */
     const paid = D.filter((d) => d.commercial_use === "not_allowed" && d.used === true);
     if (paid.length && /유료 기능/.test(indexHtml) && !/유료 기능에는 쓰지/.test(indexHtml)) warn(`상업적 이용이 안 되는 자료 ${paid.length}건이 쓰이고 있습니다(어디가·전문대학포털). 유료 기능에는 쓰지 않는다는 안내가 화면에 없습니다.`);
     const byStatus = {};
     for (const d of D) byStatus[d.permission_status] = (byStatus[d.permission_status] || 0) + 1;
-    say(`권리 등록부 ${D.length}개 자료 · ${Object.entries(byStatus).map(([k, v]) => `${k} ${v}`).join(" · ")}`);
+    say(`권리 등록부 ${D.length}개 자료 · ${Object.entries(byStatus).map(([k, v]) => `${k} ${v}`).join(" · ")} · 광고·유료 사용 가능 ${D.filter((d) => d.commercial_safe === true).length}개`);
     if (!indexHtml.includes("data/rights.json")) err("index.html이 data/rights.json을 불러오지 않습니다");
     const swR = await readText("sw.js");
     if (!swR.includes("data/rights.json")) err("sw.js 캐시 목록에 data/rights.json이 없습니다");

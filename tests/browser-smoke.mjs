@@ -187,6 +187,35 @@ udq4.chips === 0 && udq4.empty ? ok("학과 검색 결과 없음 안내") : bad(
 await page.fill("#udq", "");
 await page.waitForTimeout(200);
 
+/* 3-2b. 공시 데이터 중심·입학처 공식 입시결과 (2026-12-05) ---------------- */
+await go("#/d/경희대학교", 2600);
+const offEntry = await page.evaluate(() => {
+  const t = (document.querySelector("#app") || {}).textContent || "";
+  const rows = document.querySelectorAll("#app table tr").length;
+  const a = [...document.querySelectorAll("#app a")].map((x) => x.href).filter((h) => /iphak\.khu\.ac\.kr/.test(h));
+  const adigaText = /어디가 공개 입결|대교협 대입정보포털 어디가 「전형 평가기준/.test(t);
+  return { head: /입학처 공식 입시결과/.test(t), rows, src: a.length, adigaText, ps: /모집인원·지원자·경쟁률·충원율/.test(t) };
+});
+offEntry.head && offEntry.rows > 10 && offEntry.src > 0 && !offEntry.adigaText
+  ? ok(`대학 상세: 입학처 공식 입시결과 표 ${offEntry.rows}행 · 공식 출처 링크 ${offEntry.src}개 · 어디가 입결 표기 없음(공시 ${offEntry.ps ? "표시" : "확인 필요"})`)
+  : bad(`대학 상세 입시결과 표시 이상 ${JSON.stringify(offEntry)}`);
+await go("#/d/서울대학교", 2400);
+const noEntry = await page.evaluate(() => {
+  const t = (document.querySelector("#app") || {}).textContent || "";
+  return { notice: /아직 옮겨 싣지 않았습니다/.test(t), link: /입학처/.test(t), ps: /공시/.test(t) };
+});
+noEntry.notice && noEntry.link && noEntry.ps
+  ? ok("미수집 대학: 입결 수치 대신 공시 경쟁률·입학처 링크 안내")
+  : bad(`미수집 대학 안내 이상 ${JSON.stringify(noEntry)}`);
+await go("#/adm", 2600);
+const admPage = await page.evaluate(() => {
+  const t = (document.querySelector("#app") || {}).textContent || "";
+  return { off: /입학처 공식 자료로 확인한 대학/.test(t), cnt: (t.match(/공식 입시결과/g) || []).length, adiga: /어디가 공개 입결|전문대학포털 공개 입결/.test(t), card: document.querySelectorAll("[data-admcard]").length };
+});
+admPage.off && admPage.card > 0 && !admPage.adiga
+  ? ok(`전형·입시결과 상세: 공식 확인 대학 목록 · 카드 ${admPage.card}장 · 어디가 입결 표기 없음`)
+  : bad(`전형·입시결과 상세 이상 ${JSON.stringify(admPage)}`);
+
 /* 3-3. 대학알리미 공시 학과·자료 권리 상태 (2026-12-04) -------------------- */
 await go("#/d/경희대학교", 2600);
 const pd = await page.evaluate(() => {
@@ -585,6 +614,37 @@ const lgErr = await page.evaluate(() => ({ m: (document.querySelector("#authmsg"
 /비밀번호를 입력|이메일 또는/.test(lgErr.m) && lgErr.inv === "true" && lgErr.busy === false && lgErr.rem === null
   ? ok("로그인 오류 안내·로딩 해제·실패 시 이메일 미저장")
   : bad(`로그인 오류 처리 이상 ${JSON.stringify(lgErr)}`);
+/* 만 14세 미만 가입 차단·약관 동의 (2026-12-05) */
+await go("#/login", 900);
+await page.click('[data-at="signup"]');
+await page.waitForTimeout(400);
+const signupUI = await page.evaluate(() => ({ bd: !!document.querySelector("#a_bd"), age: !!document.querySelector("#a_age"), terms: !!document.querySelector("#a_terms"), priv: !!document.querySelector("#a_priv"), type: (document.querySelector("#a_bd") || {}).type }));
+signupUI.bd && signupUI.age && signupUI.terms && signupUI.priv && signupUI.type === "date"
+  ? ok("회원가입: 생년월일 입력·만 14세·약관·개인정보 동의 필드")
+  : bad(`회원가입 필드 이상 ${JSON.stringify(signupUI)}`);
+let signupReqs = 0;
+const countReq = (r) => { if (/\/auth\/v1\/signup/.test(r.url())) signupReqs++; };
+page.on("request", countReq);
+await page.fill("#a_email", "under14@example.com");
+await page.fill("#a_pw", "testpass1234");
+await page.fill("#a_bd", "2015-01-01");
+await page.check("#a_age"); await page.check("#a_terms"); await page.check("#a_priv");
+await page.click('[data-auth="signup"]');
+await page.waitForTimeout(700);
+const under = await page.evaluate(() => ({ msg: (document.querySelector("#authmsg") || {}).innerText || "", inv: (document.querySelector("#a_bd") || {}).getAttribute && document.querySelector("#a_bd").getAttribute("aria-invalid") }));
+under.msg.includes("만 14세 미만") && under.inv === "true" && signupReqs === 0
+  ? ok("만 14세 미만: 가입 요청 없이 차단·안내")
+  : bad(`만 14세 미만 차단 이상 ${JSON.stringify({ ...under, signupReqs })}`);
+await page.fill("#a_bd", "2008-01-01");
+await page.uncheck("#a_terms");
+await page.click('[data-auth="signup"]');
+await page.waitForTimeout(500);
+const noTerms = await page.evaluate(() => (document.querySelector("#authmsg") || {}).innerText || "");
+noTerms.includes("동의") && signupReqs === 0
+  ? ok("약관 미동의: 가입 요청 없이 차단")
+  : bad(`약관 미동의 차단 이상 ${JSON.stringify({ noTerms, signupReqs })}`);
+page.off("request", countReq);
+
 /* 로그인 중 로딩 표시(서버 응답을 잠시 지연시켜 확인) */
 const busyUI = await page.evaluate(() => {
   if (typeof SBC === "undefined" || !SBC) return { skip: true };

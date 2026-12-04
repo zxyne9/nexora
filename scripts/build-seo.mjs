@@ -10,8 +10,8 @@
  *   node scripts/build-seo.mjs --check    저장소의 페이지가 자료와 일치하는지 검사(다르면 종료 코드 1)
  *
  * 만드는 것
- *   university/{slug}/index.html   대학 169곳 — 설치학과 전체 목록 + 공개 입결 요약
- *   department/{slug}/index.html   학과 페이지 — 개설 대학 목록 + 학과 정보 + 대학별 입결
+ *   university/{slug}/index.html   대학 169곳 — 설치학과 전체 목록 + 공시 경쟁률·입학처 공식 입시결과
+ *   department/{slug}/index.html   학과 페이지 — 개설 대학 목록 + 학과 정보 + 대학별 입시결과
  *   university/index.html          대학 전체 목록(크롤 허브)
  *   department/index.html          학과 전체 목록(크롤 허브)
  *   sitemap.xml                    위 페이지 전체 + 홈·약관·개인정보
@@ -28,13 +28,14 @@ import path from "node:path";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const BASE = "https://nexora-blue-eight.vercel.app";
 const CHECK = process.argv.includes("--check");
-const TODAY = "2026-12-02";
+const TODAY = "2026-12-05";
 
 /* --------------------------------------------------------------- 자료 읽기 */
 
 const readJSON = async (p) => JSON.parse(await readFile(path.join(ROOT, p), "utf8"));
 const uniDepts = await readJSON("data/uni-depts.json");
-const admRaw = await readJSON("data/adm-rows.json");
+const entryRaw = await readJSON("data/entry-results.json");
+const entryLinks = (await readJSON("data/entry-links.json")).links || {};
 const meta = await readJSON("data/seo-meta.json");
 const rights = await readJSON("data/rights.json");
 const psIndex = await readJSON("data/pubstats/index.json");
@@ -117,51 +118,47 @@ const deptList = (name) => {
   return raw.split("|").filter(Boolean);
 };
 
-/* 입결 행: [univIdx, year, trackIdx, deptIdx, quota, comp, fill, c50, c70, conv, date, avg, last, base2, kind] */
-const AUNI = admRaw.univ.slice();
-const ATRK = admRaw.track.slice();
-const ADPT = admRaw.dept.slice();
-const AROW = admRaw.row.slice();
-const u0 = AUNI.length, t0 = ATRK.length, d0 = ADPT.length;
-AUNI.push(...admRaw.univ6);
-ATRK.push(...admRaw.track6);
-ADPT.push(...admRaw.dept6);
-for (const r of admRaw.row6) AROW.push([r[0] + u0, r[1], r[2] + t0, r[3] + d0, ...r.slice(4)]);
-
-const admRows = AROW.map((r) => ({
-  year: r[1],
-  univ: AUNI[r[0]],
-  track: ATRK[r[2]],
-  dept: ADPT[r[3]],
-  quota: r[4] || "",
-  comp: r[5] || "",
-  c50: r[7] > 0 ? r[7] : null,
-  c70: r[8] > 0 ? r[8] : null,
-  date: r[10] || TODAY,
-  base2: r[13] || "",
-  pv: /전문대/.test(ATRK[r[2]] || "") || r[14] === "pc",
-}));
-
-const admByUniv = new Map();
+/* 입시결과 행: 각 대학 입학처가 공개한 자료에서 확인한 값만 씁니다.
+   어디가·전문대학포털의 입결 표는 정적 페이지에도 옮겨 싣지 않습니다. */
+const entryUnis = entryRaw.universities || [];
+const entryByUniv = new Map();
+for (const u of entryUnis) {
+  const rows = (u.rows || []).map((r) => ({
+    year: r.year || u.year,
+    univ: u.univ,
+    track: r.track,
+    dept: r.dept,
+    quota: r.quota ?? "",
+    comp: r.comp ?? "",
+    c50: r.c50 ?? null,
+    c70: r.c70 ?? null,
+    c75: r.c75 ?? null,
+    avg: r.avg ?? null,
+    date: u.checked,
+    base2: r.unit || "등급",
+    src: u.result_page || u.admsite,
+    file: u.file_url || "",
+    note: r.note || "",
+    pv: false,
+  }));
+  entryByUniv.set(u.univ, { ...u, rows });
+}
+const admRows = [...entryByUniv.values()].flatMap((u) => u.rows);
+const admByUniv = new Map([...entryByUniv.entries()].map(([n, u]) => [n, u.rows]));
 const admByDept = new Map();
 for (const r of admRows) {
-  if (!admByUniv.has(r.univ)) admByUniv.set(r.univ, []);
-  admByUniv.get(r.univ).push(r);
   if (!admByDept.has(r.dept)) admByDept.set(r.dept, []);
   admByDept.get(r.dept).push(r);
 }
 for (const arr of [...admByUniv.values(), ...admByDept.values()]) {
-  arr.sort((a, b) => b.year - a.year || (a.c70 ?? 99) - (b.c70 ?? 99));
+  arr.sort((a, b) => b.year.localeCompare(a.year) || (a.c70 ?? a.avg ?? 99) - (b.c70 ?? b.avg ?? 99));
 }
-
-const cutText = (r) => {
-  if (r.pv) return r.c70 != null ? `백분위 ${r.c70}` : "확인 필요";
-  if (r.c70 == null) return "확인 필요";
-  // 50%컷과 70%컷이 같은 값으로 공개된 경우 한 값만 적고 표에 각주를 둡니다.
-  return `${r.c70.toFixed(2)}등급`;
-};
-
+const cutOf = (r) => (r.c70 != null ? r.c70 : r.c75 != null ? r.c75 : r.avg);
 const fmtCut = (v) => (v == null ? "–" : Number(v).toFixed(2));
+const entryLinkOf = (name, admsite) => {
+  const l = entryLinks[name];
+  return l ? l.url : admsite || "";
+};
 
 /* 학과 페이지 대상: 학과 상세 정보가 있는 61개 + 10개 이상 대학에 설치된 학과 */
 const uniHasDept = new Map();
@@ -273,8 +270,8 @@ ${extra}
 <main id="main">`;
 
 const foot = () => `<footer><div class="in">
-<div><b>NEXORA</b> · 더 넓게, 더 깊게.<br>대학·학과·입결 정보를 공식 출처로 연결합니다.</div>
-<div>자료 출처 · 대교협 대입정보포털 어디가, 한국전문대학교육협의회 전문대학포털, 각 대학 입학처<br>
+<div><b>NEXORA</b> · 더 넓게, 더 깊게.<br>대학·학과·공시 정보를 공식 출처로 연결합니다.</div>
+<div>자료 출처 · 각 대학 입학처 공식 입시결과, 교육부·대학정보공시센터 대학알리미 공시, 커리어넷<br>
 정보 기준일 ${TODAY} · <a href="/privacy.html">개인정보 처리방침</a> · <a href="/terms.html">이용약관</a> · <a href="/data-rights/">자료 출처·이용 조건</a> · <a href="/#/about">서비스 안내</a><br>
 대학 이름과 상표는 각 대학 소유이며 제휴 관계가 없습니다.</div>
 </div></footer>
@@ -288,22 +285,22 @@ function uniFacts(u) {
   const it = ITG[u.it] || (u.it ? "확인 필요" : "확인 필요");
   const sub = SUB_OF[u.n] ? SUBS[SUB_OF[u.n]] : "";
   const deps = deptList(u.n);
-  const adm = admByUniv.get(u.n) || [];
-  return { it: sub || it, deps, adm };
+  const e = entryByUniv.get(u.n) || null;
+  const adm = e ? e.rows : [];
+  return { it: sub || it, deps, adm, entry: e };
 }
 
 function uniPage(u) {
-  const { it, deps, adm } = uniFacts(u);
+  const { it, deps, adm, entry } = uniFacts(u);
   const canonical = `${BASE}/university/${u.slug}/`;
-  const cutRows = adm.filter((r) => !r.pv && r.c70 != null).slice(0, 30);
-  const pvRows = adm.filter((r) => r.pv).slice(0, 10);
+  const cutRows = adm.slice(0, 30);
   const years = [...new Set(adm.map((r) => r.year))].sort();
-  const title = `${u.n} 설치학과 ${deps.length ? deps.length + "개" : ""}${adm.length ? ` · 입결 ${adm.length}건` : ""} | NEXORA`;
+  const title = `${u.n} 설치학과 ${deps.length ? deps.length + "개" : ""}${adm.length ? ` · 입학처 공시 입시결과 ${adm.length}건` : ""} | NEXORA`;
   const ps = psByUniv.get(u.n) || null;
   const psSum = (ps && ps.sum && ps.sum["2026"]) || null;
   const psRows = ps ? ps.rows.filter((r) => r[2] === 2026).sort((a, b) => b[4] - a[4]).slice(0, 40) : [];
   const psBlock = psSum && psSum.depts
-    ? `<h2>2026학년도 모집·지원·경쟁률</h2>
+    ? `<h2>2026학년도 모집·지원·경쟁률·충원율 <i>공식 공시</i></h2>
 <div class="facts">
 <div class="fact"><small>2026 모집인원</small><b>${psSum.quota.toLocaleString()}명</b></div>
 <div class="fact"><small>2026 지원자</small><b>${psSum.apps.toLocaleString()}명</b></div>
@@ -315,7 +312,7 @@ function uniPage(u) {
 <tbody>${psRows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1] || "–")}</td><td class="num">${Number(r[3]).toLocaleString()}</td><td class="num">${Number(r[4]).toLocaleString()}</td><td class="num">${r[5] == null ? "–" : r[5]}</td><td class="num">${r[6] == null ? "–" : Math.round(r[6] * 10) / 10 + "%"}</td></tr>`).join("")}</tbody></table></div>
 <p class="note">출처 · 교육부·한국대학교육협의회 대학정보공시센터 「신입생 충원 현황(학과별)」(공공데이터포털 15163924, 공공누리 제1유형·출처 표시). 정원내 모집인원·지원자 기준.</p>`
     : "";
-  const desc = `${u.n}(${u.rg} · ${it})의 설치학과 ${deps.length}개와 공개 입결 ${adm.length}건${psSum && psSum.rate != null ? `, 2026학년도 경쟁률 ${psSum.rate}대 1` : ""}을 정리했습니다. 학과 목록, 전형별 70%컷, 입학처 링크를 한 화면에서 확인하세요.`;
+  const desc = `${u.n}(${u.rg} · ${it})의 설치학과 ${deps.length}개와 2026학년도 공시 경쟁률${psSum && psSum.rate != null ? ` ${psSum.rate}대 1` : ""}${adm.length ? `, 각 대학 입학처가 공개한 입시결과 ${adm.length}건` : ""}을 정리했습니다. 확인한 수치만 표시하고, 나머지는 입학처 공식 페이지로 연결합니다.`;
   const ld = [
     {
       "@type": "CollegeOrUniversity",
@@ -343,28 +340,24 @@ function uniPage(u) {
     })
     .join("");
 
+  const link = entryLinkOf(u.n, u.admsite);
   const cutTable = cutRows.length
     ? `<div style="overflow-x:auto"><table>
-<caption class="note" style="text-align:left;padding:0 0 8px">최근 공개된 전형부터 최대 30건. 학년도·전형·모집단위가 다르면 값을 직접 비교할 수 없습니다.</caption>
-<thead><tr><th scope="col">학년도</th><th scope="col">모집단위</th><th scope="col">전형</th><th scope="col">모집</th><th scope="col">경쟁률</th><th scope="col" style="text-align:right">70%컷</th><th scope="col" style="text-align:right">50%컷</th></tr></thead>
+<caption class="note" style="text-align:left;padding:0 0 8px">${esc(entry.note)}</caption>
+<thead><tr><th scope="col">학년도</th><th scope="col">모집단위</th><th scope="col">전형</th><th scope="col" style="text-align:right">모집</th><th scope="col" style="text-align:right">경쟁률</th><th scope="col" style="text-align:right">최종등록자 평균</th><th scope="col" style="text-align:right">50%컷</th><th scope="col" style="text-align:right">70%컷</th></tr></thead>
 <tbody>${cutRows
         .map(
-          (r) => `<tr><td>${r.year}</td><td>${esc(r.dept)}</td><td>${esc(r.track)}</td><td class="num">${esc(r.quota || "–")}</td><td class="num">${esc(r.comp || "–")}</td><td class="num">${fmtCut(r.c70)}</td><td class="num">${fmtCut(r.c50)}</td></tr>`
+          (r) => `<tr><td>${esc(r.year)}</td><td>${esc(r.dept)}</td><td>${esc(r.track)}</td><td class="num">${esc(r.quota || "–")}</td><td class="num">${r.comp !== "" ? esc(String(r.comp)) + " : 1" : "–"}</td><td class="num">${fmtCut(r.avg)}</td><td class="num">${fmtCut(r.c50)}</td><td class="num">${r.c70 != null ? fmtCut(r.c70) : r.c75 != null ? fmtCut(r.c75) + " (75%)" : "–"}</td></tr>`
         )
         .join("")}</tbody></table></div>
-<p class="note">– 는 공개되지 않은 값입니다. 50%컷과 70%컷이 같은 값으로 표시되는 경우는 출처가 한 값만 공개했거나 소수 인원 선발로 두 지점 값이 같게 공개된 경우입니다. 수능 백분위로 공개한 자료는 별도 표기합니다.</p>`
-    : `<p class="note">이 대학의 공개 입결 자료는 아직 확인하지 못했습니다. 확인된 자료만 넣으며, 없는 값을 만들지 않습니다.</p>`;
-
-  const pvBlock = pvRows.length
-    ? `<h2>전문대학 전공심화 · 수능 백분위 자료</h2><div style="overflow-x:auto"><table><thead><tr><th scope="col">학년도</th><th scope="col">모집단위</th><th scope="col">전형</th><th scope="col" style="text-align:right">공개값(백분위)</th></tr></thead><tbody>${pvRows
-        .map((r) => `<tr><td>${r.year}</td><td>${esc(r.dept)}</td><td>${esc(r.track)}</td><td class="num">${fmtCut(r.c70)}</td></tr>`)
-        .join("")}</tbody></table></div>`
-    : "";
+<p class="note">출처 · <a href="${esc(entry.result_page || entry.admsite)}" target="_blank" rel="noopener noreferrer nofollow">${esc(u.n)} 입학처</a>${entry.file_url ? ` · <a href="${esc(entry.file_url)}" target="_blank" rel="noopener noreferrer nofollow">원문 파일</a>` : ""} · 확인일 ${esc(entry.checked)}. 대학이 공개한 기준 학년도와 산출 방식이 달라 다른 대학·학년도와 단순 비교하지 마세요. – 는 대학이 공개하지 않았거나 이번에 옮기지 않은 값입니다.</p>`
+    : `<div class="notice"><b>이 대학의 입결 수치는 아직 옮겨 싣지 않았습니다.</b><br>NEXORA는 각 대학 입학처가 공개한 자료에서 확인한 수치만 표시합니다. 그전까지는 위 공시 경쟁률·모집인원·충원율을 중심으로 보고, 아래 입학처 공식 페이지에서 직접 확인하세요.</div>
+${link ? `<p><a class="btn" href="${esc(link)}" target="_blank" rel="noopener noreferrer nofollow">${esc(u.n)} 입학처 입시결과 페이지</a></p>` : `<p class="note">입학처 주소를 확인하지 못했습니다. 검색으로 대학 입학처의 ‘입시결과’를 찾아 주세요.</p>`}`;
 
   return `${head({ title, desc, canonical, extra: jsonld({ "@context": "https://schema.org", "@graph": ld }) })}
 <nav class="crumb" aria-label="위치"><a href="/">홈</a> › <a href="/university/">대학 찾기</a> › <span>${esc(u.n)}</span></nav>
 <h1>${esc(u.n)} 설치학과${deps.length ? ` ${deps.length}개` : ""}</h1>
-<p class="lead">${esc(u.rg)} · ${esc(it)}${u.kd ? ` · ${esc(u.kd)}` : ""}${adm.length ? ` · 공개 입결 ${adm.length}건(${years.map((y) => y + "학년도").join("·")})` : ""}</p>
+<p class="lead">${esc(u.rg)} · ${esc(it)}${u.kd ? ` · ${esc(u.kd)}` : ""}${adm.length ? ` · 입학처 공시 입시결과 ${adm.length}건(${years.map((y) => esc(y)).join("·")})` : ""}</p>
 <div class="facts">
 <div class="fact"><small>지역</small><b>${esc(u.rg)}</b></div>
 <div class="fact"><small>대학 유형</small><b>${esc(it)}</b></div>
@@ -373,14 +366,12 @@ function uniPage(u) {
 ${u.home ? `<div class="fact"><small>대학 홈페이지</small><b><a href="${esc(u.home)}" target="_blank" rel="noopener noreferrer nofollow">${esc(u.home.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a></b></div>` : ""}
 ${u.admsite ? `<div class="fact"><small>입학처</small><b><a href="${esc(u.admsite)}" target="_blank" rel="noopener noreferrer nofollow">입학처 바로가기</a></b></div>` : ""}
 </div>
-<div class="cta"><span>성적을 넣으면 이 대학의 공개 입결과 비교해 볼 수 있습니다.</span><a class="btn" href="/#/d/${encodeURIComponent(u.n)}">NEXORA에서 ${esc(u.n)} 분석하기</a></div>
+<div class="cta"><span>성적을 넣으면 확인된 입시결과와 공시 경쟁률을 함께 볼 수 있습니다.</span><a class="btn" href="/#/d/${encodeURIComponent(u.n)}">NEXORA에서 ${esc(u.n)} 분석하기</a></div>
 <h2>설치학과 ${deps.length}개</h2>
 ${deps.length ? `<ul class="depts">${deptItems}</ul>` : `<p class="note">설치학과 목록은 공식 자료 확인 후 추가합니다.</p>`}
 ${psBlock}
-<h2>공개 입결</h2>
+<h2>입학처 공식 입시결과</h2>
 ${cutTable}
-${pvBlock}
-<p class="note">출처 · 대교협 대입정보포털 어디가 「전형 평가기준 및 전년도 결과공개」, 한국전문대학교육협의회 전문대학포털 「전년도 입시결과」. 확인일 ${TODAY}. 전형·모집단위·학년도에 따라 기준이 달라 단순 비교는 피해야 합니다.</p>
 </main>
 ${foot()}`;
 }
@@ -389,10 +380,10 @@ function deptPage(d) {
   const name = d.n;
   const us = (uniHasDept.get(name) || []).slice().sort((a, b) => a.localeCompare(b, "ko"));
   const info = (meta.deptDetails || {})[name] || null;
-  const adm = (admByDept.get(name) || []).filter((r) => !r.pv && r.c70 != null).slice(0, 40);
+  const adm = (admByDept.get(name) || []).slice(0, 40);
   const canonical = `${BASE}/department/${d.slug}/`;
-  const title = `${name} 설치 대학 ${us.length}곳 · 진로·과목·입결 | NEXORA`;
-  const desc = `${name}이(가) 설치된 대학 ${us.length}곳과 대학별 공개 입결${info ? ", 주요 과목·관련 직업" : ""}을 정리했습니다. ${info ? info.g.slice(0, 60) : "학과 선택 전에 대학별 차이를 확인하세요."}`;
+  const title = `${name} 설치 대학 ${us.length}곳 · 진로·과목·입시결과 | NEXORA`;
+  const desc = `${name}이(가) 설치된 대학 ${us.length}곳과 대학 입학처가 공개한 입시결과${info ? ", 주요 과목·관련 직업" : ""}을 정리했습니다. ${info ? info.g.slice(0, 60) : "학과 선택 전에 대학별 차이를 확인하세요."}`;
   const ld = [
     {
       "@type": "WebPage",
@@ -432,28 +423,28 @@ ${(meta.highSchoolSubjects || {})[name] ? `<h2>고교에서 준비할 과목</h2
     : `<h2>학과 정보</h2><p class="note">이 학과의 소개·교육과정 요약은 아직 정리하지 않았습니다. 확인된 자료만 넣습니다.</p>`;
 
   const admTable = adm.length
-    ? `<div style="overflow-x:auto"><table><caption class="note" style="text-align:left;padding:0 0 8px">대학별 최근 공개 입결(최대 40건). 학년도·전형이 다르면 직접 비교할 수 없습니다.</caption>
-<thead><tr><th scope="col">대학</th><th scope="col">학년도</th><th scope="col">모집단위</th><th scope="col">전형</th><th scope="col" style="text-align:right">70%컷</th><th scope="col" style="text-align:right">50%컷</th></tr></thead>
+    ? `<div style="overflow-x:auto"><table><caption class="note" style="text-align:left;padding:0 0 8px">대학 입학처가 공개한 최근 입시결과(최대 40건). 학년도·전형이 다르면 직접 비교할 수 없습니다.</caption>
+<thead><tr><th scope="col">대학</th><th scope="col">학년도</th><th scope="col">모집단위</th><th scope="col">전형</th><th scope="col" style="text-align:right">최종등록자 평균</th><th scope="col" style="text-align:right">50%컷</th><th scope="col" style="text-align:right">70%컷</th></tr></thead>
 <tbody>${adm
         .map((r) => {
           const s = uniSlugOf.get(r.univ);
           const nm = s ? `<a href="/university/${s}/">${esc(r.univ)}</a>` : esc(r.univ);
-          return `<tr><td>${nm}</td><td>${r.year}</td><td>${esc(r.dept)}</td><td>${esc(r.track)}</td><td class="num">${fmtCut(r.c70)}</td><td class="num">${fmtCut(r.c50)}</td></tr>`;
+          return `<tr><td>${nm}</td><td>${esc(r.year)}</td><td>${esc(r.dept)}</td><td>${esc(r.track)}</td><td class="num">${fmtCut(r.avg)}</td><td class="num">${fmtCut(r.c50)}</td><td class="num">${r.c70 != null ? fmtCut(r.c70) : r.c75 != null ? fmtCut(r.c75) + " (75%)" : "–"}</td></tr>`;
         })
         .join("")}</tbody></table></div>`
-    : `<p class="note">이 학과 이름으로 공개된 입결을 아직 확인하지 못했습니다. 대학별 모집단위 이름이 다르면 같은 학과라도 목록에 없을 수 있습니다.</p>`;
+    : `<p class="note">이 학과 이름으로 확인된 입학처 공식 입시결과가 아직 없습니다. 대학별 모집단위 이름이 다르면 같은 학과라도 목록에 없을 수 있습니다.</p>`;
 
   return `${head({ title, desc, canonical, extra: jsonld({ "@context": "https://schema.org", "@graph": ld }) })}
 <nav class="crumb" aria-label="위치"><a href="/">홈</a> › <a href="/department/">학과 탐색</a> › <span>${esc(name)}</span></nav>
 <h1>${esc(name)} 설치 대학 ${us.length}곳</h1>
-<p class="lead">${esc(name)}이(가) 설치된 대학과 대학별 공개 입결을 모았습니다. 같은 학과라도 대학마다 교육과정과 전형이 다릅니다.</p>
-<div class="cta"><span>내 성적과 이 학과의 공개 입결을 비교해 볼 수 있습니다.</span><a class="btn" href="/#/d/${encodeURIComponent(name)}">NEXORA에서 ${esc(name)} 분석하기</a></div>
+<p class="lead">${esc(name)}이(가) 설치된 대학과 대학 입학처가 공개한 입시결과를 모았습니다. 같은 학과라도 대학마다 교육과정과 전형이 다릅니다.</p>
+<div class="cta"><span>내 성적과 이 학과의 공식 입시결과를 비교해 볼 수 있습니다.</span><a class="btn" href="/#/d/${encodeURIComponent(name)}">NEXORA에서 ${esc(name)} 분석하기</a></div>
 <h2>설치 대학 ${us.length}곳</h2>
 ${us.length ? `<ul class="depts">${uniItems}</ul>` : `<p class="note">설치 대학 목록은 공식 자료 확인 후 추가합니다.</p>`}
 ${infoBlock}
-<h2>대학별 공개 입결</h2>
+<h2>대학별 입학처 공식 입시결과</h2>
 ${admTable}
-<p class="note">출처 · 대교협 대입정보포털 어디가, 한국전문대학교육협의회 전문대학포털, 커리어넷. 확인일 ${TODAY}. 학교별 모집단위 명칭이 달라 일부 대학이 빠질 수 있습니다.</p>
+<p class="note">출처 · 각 대학 입학처 공식 입시결과 자료, 대학알리미 공시, 커리어넷. 확인일 ${TODAY}. 학교별 모집단위 명칭이 달라 일부 대학이 빠질 수 있으며, 확인된 수치만 표시합니다.</p>
 </main>
 ${foot()}`;
 }
@@ -506,7 +497,7 @@ function rightsPage() {
   const M = rights._meta || {};
   const by = (k, v) => D.filter((d) => d[k] === v).length;
   const usedNow = D.filter((d) => d.used === true);
-  const blocked = D.filter((d) => d.commercial_use === "not_allowed");
+  const blocked = D.filter((d) => d.commercial_safe !== true);
   const canonical = `${BASE}/data-rights/`;
   const title = "자료 출처와 이용 조건 | NEXORA";
   const desc = `NEXORA가 쓰는 외부 자료 ${D.length}개의 출처·이용허락범위·상업적 이용 가능 여부·확인일을 공개합니다. 자료별 권리 상태와 정정·게재 중단 요청 절차를 안내합니다.`;
@@ -519,6 +510,7 @@ function rightsPage() {
 <td>${esc([d.academic_year, d.reference_year, d.reference_date].filter(Boolean).join(" · ")) || "–"}</td>
 <td>${esc(d.verification_date)}</td>
 <td>${esc(ST_LABEL[d.permission_status] || d.permission_status)}</td>
+<td>${d.commercial_safe === true ? "사용 가능" : "사용 안 함"}</td>
 </tr>`
   ).join("");
   return `${head({ title, desc, canonical, extra: jsonld({
@@ -535,14 +527,14 @@ function rightsPage() {
 <p class="lead">NEXORA가 쓰는 외부 자료 ${D.length}개의 출처·이용허락범위·상업적 이용 가능 여부·확인일을 적었습니다. 확인하지 못한 조건은 추측해 적지 않고 ‘추가 확인 필요’로 둡니다. 이 페이지는 법률 자문이 아닙니다.</p>
 <div class="facts">
 <div class="fact"><small>등록된 자료</small><b>${D.length}개</b></div>
-<div class="fact"><small>상업적 이용 가능</small><b>${by("commercial_use", "allowed")}개</b></div>
+<div class="fact"><small>광고·유료 사용 가능</small><b>${D.filter((d) => d.commercial_safe === true).length}개</b></div>
 <div class="fact"><small>조건부·확인 필요</small><b>${by("permission_status", "CONDITIONAL") + by("permission_status", "REVIEW_REQUIRED")}개</b></div>
 <div class="fact"><small>현재 이용 불가</small><b>${by("permission_status", "NOT_ALLOWED")}개</b></div>
 <div class="fact"><small>마지막 확인일</small><b>${esc(M.checkedAt || TODAY)}</b></div>
 </div>
 
 <h2>자료별 출처와 권리 상태</h2>
-<div style="overflow-x:auto"><table><thead><tr><th scope="col">자료</th><th scope="col">이용허락범위</th><th scope="col">상업적 이용</th><th scope="col">출처 표시</th><th scope="col">기준</th><th scope="col">확인일</th><th scope="col">권리 상태</th></tr></thead><tbody>
+<div style="overflow-x:auto"><table><thead><tr><th scope="col">자료</th><th scope="col">이용허락범위</th><th scope="col">상업적 이용</th><th scope="col">출처 표시</th><th scope="col">기준</th><th scope="col">확인일</th><th scope="col">권리 상태</th><th scope="col">광고·유료</th></tr></thead><tbody>
 ${rows}
 </tbody></table></div>
 <p class="note">권리 상태는 APPROVED(확인 완료) · CONDITIONAL(조건 준수) · REVIEW_REQUIRED(추가 확인) · NOT_ALLOWED(이용 불가) · EXPIRED(만료) 다섯 가지로 관리합니다.</p>
@@ -552,8 +544,8 @@ ${rows}
 ${usedNow.map((d) => `<li><b>${esc(d.name)}</b> — ${esc(d.used_for)}${d.where ? ` <span class="tag">${esc(d.where)}</span>` : ""}</li>`).join("\n")}
 </ul>
 
-<h2>유료 기능·광고 전에 확인해야 하는 자료</h2>
-<p>아래 ${blocked.length}개 자료는 권리자가 수익을 얻는 이용에 사전 협의를 받도록 안내하고 있습니다. NEXORA는 유료 기능과 광고를 붙인 상태로 이 자료를 쓰지 않고, 대체 자료를 확보하거나 협의가 끝난 뒤에만 씁니다.</p>
+<h2>유료 기능·광고에서 잠근 자료</h2>
+<p>아래 ${blocked.length}개 자료는 <code>commercial_safe: false</code>로 잠가 두었습니다. 공공데이터(공시 학과·충원율·경쟁률)·커리어넷·NEXORA 자체 제작 자료만 광고·유료 기능에서 참조하고, 대학 입학처 개별 자료와 이용 조건 미확인 자료는 화면 표시·공식 링크까지만 씁니다.</p>
 <ul>
 ${blocked.map((d) => `<li><b>${esc(d.name)}</b> — ${esc(d.license_type)}${d.contact ? ` (${esc(d.contact)})` : ""}</li>`).join("\n")}
 </ul>
@@ -595,8 +587,8 @@ outputs.set(
   hubPage({
     kind: "university",
     title: "전국 대학 목록",
-    desc: `NEXORA가 정리한 전국 대학 ${uniPages.length}곳 목록입니다. 지역별로 대학을 찾고 설치학과와 공개 입결을 확인하세요.`,
-    lead: `전국 대학 ${uniPages.length}곳을 지역별로 모았습니다. 대학 이름을 누르면 설치학과 전체 목록과 공개 입결을 볼 수 있습니다.`,
+    desc: `NEXORA가 정리한 전국 대학 ${uniPages.length}곳 목록입니다. 지역별로 대학을 찾고 설치학과와 2026학년도 공시 경쟁률, 입학처 공식 입시결과를 확인하세요.`,
+    lead: `전국 대학 ${uniPages.length}곳을 지역별로 모았습니다. 대학 이름을 누르면 설치학과 전체 목록과 공시 경쟁률·입학처 공식 입시결과를 볼 수 있습니다.`,
     items: uniPages
       .slice()
       .sort((a, b) => regionRank(a.rg) - regionRank(b.rg) || a.n.localeCompare(b.n, "ko"))
@@ -608,8 +600,8 @@ outputs.set(
   hubPage({
     kind: "department",
     title: "학과 목록",
-    desc: `학과별로 어느 대학에 설치되어 있는지, 대학별 공개 입결은 어떤지 모아 봅니다. NEXORA 학과 ${deptPages.length}개.`,
-    lead: `학과를 고르면 설치된 대학과 대학별 공개 입결을 볼 수 있습니다. 학과 상세 정보가 있거나 10개 이상 대학에 설치된 학과를 정리했습니다.`,
+    desc: `학과별로 어느 대학에 설치되어 있는지, 대학별 입학처 공식 입시결과는 어떤지 모아 봅니다. NEXORA 학과 ${deptPages.length}개.`,
+    lead: `학과를 고르면 설치된 대학과 대학별 입학처 공식 입시결과를 볼 수 있습니다. 학과 상세 정보가 있거나 10개 이상 대학에 설치된 학과를 정리했습니다.`,
     items: deptPages.map((d) => ({ n: d.n, slug: d.slug, group: "학과" })),
   })
 );
