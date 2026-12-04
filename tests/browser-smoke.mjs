@@ -843,14 +843,19 @@ const nHome = await page.evaluate(() => {
   const paths = [...document.querySelectorAll(".path-card")];
   return {
     h1: ((document.querySelector("#app h1") || {}).textContent || "").replace(/\s+/g, " ").trim(),
+    kicker: ((document.querySelector("#app .hero-kicker") || {}).textContent || "").trim(),
     sub: ((document.querySelector("#app .hero-sub") || {}).textContent || "").trim(),
+    t: (document.querySelector("#app") || {}).innerText || "",
     paths: paths.map((x) => ({ h: (x.querySelector("h2") || {}).textContent || "", href: x.getAttribute("href"), w: Math.round(x.getBoundingClientRect().width), y: Math.round(x.getBoundingClientRect().top) })),
     quick: document.querySelectorAll(".quick-card").length,
     search: !!document.querySelector("#hsf #hq"),
   };
 });
-nHome.h1 === "나에게 맞는 대학과 진로, NEXORA에서 시작하세요." ? ok("첫 화면 메인 카피") : bad(`첫 화면 메인 카피 다름: ${nHome.h1}`);
-nHome.sub === "성적 분석부터 대학 탐색, 학과 비교, 진로 활동까지. 진학에 필요한 모든 정보를 한곳에서 확인하세요." ? ok("첫 화면 서브 카피") : bad(`첫 화면 서브 카피 다름: ${nHome.sub}`);
+nHome.h1 === "NEXORA" ? ok("첫 화면 메인 카피") : bad(`첫 화면 메인 카피 다름: ${nHome.h1}`);
+nHome.sub === "더 넓게, 더 깊게." ? ok("첫 화면 서브 카피") : bad(`첫 화면 서브 카피 다름: ${nHome.sub}`);
+nHome.kicker === "직업 · 학과 · 대학 · 활동" && !nHome.t.includes("NEXORA에서 시작하세요")
+  ? ok("첫 화면 카피 간결(상단 라벨·긴 문장 제거)")
+  : bad(`첫 화면 카피 이상 ${nHome.kicker} / 긴 문장 잔존 ${nHome.t.includes("NEXORA에서 시작하세요")}`);
 nHome.paths.length === 2 && nHome.paths[0].h === "내 성적으로 대학 찾기" && nHome.paths[1].h === "관심 학과·진로 탐색"
   ? ok("첫 화면 두 경로 노출")
   : bad(`두 경로 이상 ${JSON.stringify(nHome.paths)}`);
