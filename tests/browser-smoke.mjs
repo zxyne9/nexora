@@ -23,6 +23,8 @@ import path from "node:path";
 import { chromium } from "playwright";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
+const FRESH = JSON.parse(await readFile(path.join(ROOT, "data/freshness.json"), "utf8"));
+const CHECKED = (FRESH._meta || {}).checkedAt || "";
 const args = process.argv.slice(2);
 const argBase = args.includes("--base") ? args[args.indexOf("--base") + 1] : null;
 
@@ -1295,8 +1297,8 @@ await page.evaluate(() => { ls.set("prof", null); ls.set("pf", null); ls.set("cp
     stats: (document.querySelector(".home-stats") || {}).innerText || "",
     foot: (document.querySelector("#ft") || {}).innerText || "",
   }));
-  /최근 점검일\s*2026-12-04/.test(fresh.stats) && /최근 점검일 2026-12-04/.test(fresh.foot)
-    ? ok("첫 화면·푸터에 원자료 기준일과 함께 최근 점검일(2026-12-04) 표시")
+  fresh.stats.replace(/\s+/g, " ").includes(`최근 점검일 ${CHECKED}`) && fresh.foot.includes(`최근 점검일 ${CHECKED}`)
+    ? ok(`첫 화면·푸터에 원자료 기준일과 함께 최근 점검일(${CHECKED}) 표시`)
     : bad(`최근 점검일 표시 이상: ${fresh.stats.replace(/\n/g, " ")} / ${/최근 점검일/.test(fresh.foot)}`);
 
   await go("#/d/" + encodeURIComponent("미디어커뮤니케이션학과"), 2400);
@@ -1321,9 +1323,9 @@ await page.evaluate(() => { ls.set("prof", null); ls.set("pf", null); ls.set("cp
     head: (document.querySelector("#app .meta") || {}).textContent || "",
     chips: [...document.querySelectorAll(".card .chips")].map((x) => x.innerText).join(" "),
   }));
-  /최근 점검일 2026-12-04/.test(act.head) && /점검 2026-12-04/.test(act.chips)
+  act.head.includes(`최근 점검일 ${CHECKED}`) && act.chips.includes(`점검 ${CHECKED}`)
     ? ok("공모전 화면: 최근 점검일과 카드별 점검일 표시")
-    : bad(`공모전 점검일 표시 이상(${act.head.slice(0, 40)} / ${/점검 2026-12-04/.test(act.chips)})`);
+    : bad(`공모전 점검일 표시 이상(${act.head.slice(0, 40)} / ${act.chips.includes(`점검 ${CHECKED}`)})`);
 
   await go("#/admission", 2000);
   const chk = await page.evaluate(() => ({
