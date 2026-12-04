@@ -610,6 +610,7 @@ svg{flex:none}
 /* ---------- 맨 위로 / 토스트 ---------- */
 #up{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border:1px solid var(--line);
   background:var(--surface);border-radius:var(--r-sm);color:var(--navy-800);z-index:40;display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--shadow-1)}
+#up[hidden]{display:none!important}
 #up svg{width:20px;height:20px}
 #tst{border-radius:var(--r-md);box-shadow:var(--shadow-1);font-size:14px}
 .sk{background:var(--bg)}
@@ -1136,6 +1137,11 @@ html[data-theme="dark"] .path-cta span{background:var(--nbg)}
  .path-card h2{font-size:20px}
  .quick-card{min-height:92px}
  .adm-field{grid-template-columns:92px minmax(0,1fr);font-size:15px}
+ /* 대학군 타일: 긴 대학 이름이 잘리지 않도록 두 줄 배치 */
+ .pyr .lv{overflow:visible}
+ .pyr .lt{gap:8px}
+ .pyr .pt{width:calc(50% - 4px);min-width:0}
+ .pyr .pt b{font-size:12.5px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
 }
 </style>
 </head>
