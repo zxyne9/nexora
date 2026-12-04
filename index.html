@@ -2340,7 +2340,7 @@ function rightsRows(){
  const D=(RIGHTS&&RIGHTS.datasets)||[];
  const now=Date.now();
  return D.map(d=>{
-  const ref=d.reference_date||(/^\d{4}-\d{2}-\d{2}$/.test(d.updated_at||"")?d.updated_at:"");
+  const ref=/^\d{4}-\d{2}-\d{2}$/.test(d.reference_date||"")?d.reference_date:"";
   const age=/^\d{4}-\d{2}-\d{2}$/.test(ref)?Math.floor((now-Date.parse(ref+"T00:00:00+09:00"))/864e5):null;
   return {d,age};
  });
@@ -2358,7 +2358,7 @@ function rightsAdminHTML(){
  <p class="meta">자료마다 출처·이용허락범위·상업적 이용 가능 여부·기준 연도·확인일·권리 검토 상태를 적었습니다. 확인하지 못한 조건은 '추가 확인 필요'로 두고 유료 기능에는 쓰지 않습니다. 같은 표를 <a href="/data-rights/" target="_blank" rel="noopener">자료 출처·이용 조건</a> 페이지에도 공개합니다.</p>
  <div class="kwrow">${st.map(k=>`<span>${esc(STATUS_LABEL[k]||k)} <b>${cnt[k]||0}</b></span>`).join("")}</div>
  ${blocked.length?`<div class="warn"><b>상업적 이용이 안 되는 자료 ${blocked.length}개</b><br>${blocked.map(x=>esc(x.d.name)).join(" · ")}<br>유료 기능·광고를 붙이기 전에 권리자와 협의하거나 대체 자료로 바꿔야 합니다.</div>`:""}
- ${old.length?`<div class="warn"><b>기준일이 1년 넘은 자료 ${old.length}개</b><br>${old.map(x=>`${esc(x.d.name)}(${esc(x.d.reference_date||x.d.updated_at||"기준일 없음")})`).join(" · ")}<br>공시·공개 일정에 맞춰 다시 받아 갱신해야 합니다.</div>`:`<p class="meta">기준일이 1년을 넘은 자료는 없습니다.</p>`}
+ ${old.length?`<div class="warn"><b>기준일이 1년 넘은 자료 ${old.length}개</b><br>${old.map(x=>`${esc(x.d.name)}(${esc(x.d.reference_date)})`).join(" · ")}<br>공시·공개 일정에 맞춰 다시 받아 갱신해야 합니다.</div>`:`<p class="meta">기준일이 1년을 넘은 자료는 없습니다.</p>`}
  ${dups.size?`<div class="warn"><b>중복 의심 자료 ${dups.size}건</b> · ${[...dups].map(esc).join(", ")}<br>같은 데이터셋 식별자나 원문 주소를 가리키면 한쪽을 정리하세요.</div>`:`<p class="meta">같은 데이터셋 식별자·원문 주소가 겹치는 자료는 없습니다.</p>`}
  <div class="cmpw"><table class="cmp narrow"><thead><tr><th scope="col">자료</th><th scope="col">이용허락범위</th><th scope="col">상업적 이용</th><th scope="col">기준</th><th scope="col">확인일</th><th scope="col">권리 상태</th></tr></thead><tbody>
  ${R.map(({d,age})=>`<tr><td><b>${esc(d.name)}</b><br><span class="meta">${esc(d.provider_name)}${d.dataset_id?` · 식별자 ${esc(d.dataset_id)}`:""}</span><br><a href="${esc(d.source_url)}" target="_blank" rel="noopener noreferrer nofollow">원문</a></td><td>${esc(d.license_type)}</td><td>${esc(CU_LABEL[d.commercial_use]||d.commercial_use)}</td><td>${esc((()=>{const y=(d.reference_date||"").slice(0,4);const p=[d.academic_year,d.reference_year,d.reference_date].filter(Boolean);return [...new Set(p)].filter((v,i,arr)=>!(v===y&&i<arr.length-1)).join(" · ")||"–"})())}${age!=null&&age>365?`<br><span class="bd w">${age}일 지남</span>`:""}</td><td>${esc(d.verification_date)}</td><td><span class="bd ${d.permission_status==="APPROVED"?"":d.permission_status==="CONDITIONAL"?"o":"w"}">${esc(STATUS_LABEL[d.permission_status]||d.permission_status)}</span></td></tr>`).join("")}
