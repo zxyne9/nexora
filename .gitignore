@@ -10,3 +10,6 @@ tests/package-lock.json
 node_modules
 tests/node_modules
 .nexora-state.json
+
+# 원본 대용량 파일(내려받아 두는 자료, 저장소에는 넣지 않음)
+data/raw/*.csv

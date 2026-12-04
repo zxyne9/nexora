@@ -285,6 +285,126 @@ if (indexHtml.includes("nexora-v14")) err("index.html에 이전 서비스워커 
   if (!/data-motion/.test(seo) || !/data-contrast/.test(seo)) warn("정적 SEO 페이지가 고대비·동작 줄이기 설정을 따르지 않습니다");
 }
 
+/* 7-3. 자료 권리 등록부(data/rights.json) --------------------------------- */
+{
+  let R = null;
+  try { R = await readJSON("data/rights.json"); } catch (e) { err(`data/rights.json을 읽지 못했습니다: ${e.message}`); }
+  if (R) {
+    const D = Array.isArray(R.datasets) ? R.datasets : [];
+    const ST = new Set(Object.keys(R._meta?.statusLegend || {}));
+    const CU = new Set(["allowed", "conditional", "not_allowed", "unknown"]);
+    const AR = new Set(["required", "recommended", "not_required", "unknown"]);
+    const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ""));
+    const NEED = ["id", "source_name", "source_url", "provider_name", "dataset_id", "collected_at", "updated_at", "academic_year", "reference_year", "license_type", "commercial_use", "modification_allowed", "attribution_required", "redistribution_allowed", "third_party_rights", "permission_status", "verification_date"];
+    if (!D.length) err("rights.json에 자료 항목이 없습니다");
+    if (!ST.size) err("rights.json에 권리 상태 정의(statusLegend)가 없습니다");
+    const ids = new Set();
+    let badField = 0, badStatus = 0, badEnum = 0, badDate = 0, dup = 0, noUse = 0;
+    for (const d of D) {
+      for (const k of NEED) if (!(k in d)) { badField++; err(`권리 등록부 ${d.id || "(id 없음)"}에 ${k} 항목이 없습니다`); }
+      if (d.id) { if (ids.has(d.id)) dup++; else ids.add(d.id); } else badField++;
+      if (!ST.has(d.permission_status)) badStatus++;
+      for (const k of ["commercial_use", "modification_allowed", "redistribution_allowed"]) if (!CU.has(d[k])) badEnum++;
+      if (!AR.has(d.attribution_required)) badEnum++;
+      if (!isDate(d.verification_date)) badDate++;
+      if (d.used === true && !d.used_for) noUse++;
+      if (d.source_url && !/^https?:\/\//.test(d.source_url)) badEnum++;
+    }
+    if (badField) err(`권리 등록부 필수 항목 누락: ${badField}건`);
+    if (dup) err(`권리 등록부 id 중복: ${dup}건`);
+    if (badStatus) err(`권리 등록부의 권리 상태가 정해진 값이 아님: ${badStatus}건`);
+    if (badEnum) err(`권리 등록부의 이용 조건 값이 정해진 값이 아님: ${badEnum}건`);
+    if (badDate) err(`권리 등록부 확인일이 YYYY-MM-DD가 아님: ${badDate}건`);
+    if (noUse) err(`쓰고 있다고 표시했는데 쓰는 항목(used_for)이 빈 자료: ${noUse}건`);
+    /* 상업적 이용이 안 되는 자료를 유료 기능에 쓰는지 — 화면 문구로 판별 */
+    const paid = D.filter((d) => d.commercial_use === "not_allowed" && d.used === true);
+    if (paid.length && /유료 기능/.test(indexHtml) && !/유료 기능에는 쓰지/.test(indexHtml)) warn(`상업적 이용이 안 되는 자료 ${paid.length}건이 쓰이고 있습니다(어디가·전문대학포털). 유료 기능에는 쓰지 않는다는 안내가 화면에 없습니다.`);
+    const byStatus = {};
+    for (const d of D) byStatus[d.permission_status] = (byStatus[d.permission_status] || 0) + 1;
+    say(`권리 등록부 ${D.length}개 자료 · ${Object.entries(byStatus).map(([k, v]) => `${k} ${v}`).join(" · ")}`);
+    if (!indexHtml.includes("data/rights.json")) err("index.html이 data/rights.json을 불러오지 않습니다");
+    const swR = await readText("sw.js");
+    if (!swR.includes("data/rights.json")) err("sw.js 캐시 목록에 data/rights.json이 없습니다");
+  }
+}
+
+/* 7-4. 대학알리미 공시 학과(data/pubdept) ---------------------------------- */
+{
+  const P = path.join(ROOT, "data/pubdept");
+  if (!existsSync(path.join(P, "index.json"))) err("data/pubdept/index.json이 없습니다(node scripts/import-public-depts.mjs 실행 필요)");
+  else {
+    const idx = await readJSON("data/pubdept/index.json");
+    const m = idx._meta || {};
+    const S = Array.isArray(idx.schools) ? idx.schools : [];
+    if (!m.referenceDate || !/^\d{4}-\d{2}-\d{2}$/.test(m.referenceDate)) err("공시 학과 _meta.referenceDate가 없습니다");
+    if (!m.datasetId) err("공시 학과 _meta.datasetId가 없습니다");
+    if (S.length < 200) err(`공시 학과 대학이 ${S.length}곳입니다(200곳 이상이어야 합니다)`);
+    let sum = 0, bad = 0, dead = 0, missingFile = 0;
+    const names = new Set();
+    for (const s of S) {
+      if (!s.n || !s.code || !s.file) { bad++; continue; }
+      if (names.has(s.n)) bad++; else names.add(s.n);
+      sum += s.depts || 0;
+      const fp = path.join(P, s.file);
+      if (!existsSync(fp)) { missingFile++; continue; }
+      const d = JSON.parse(await readFile(fp, "utf8"));
+      if (!Array.isArray(d.depts) || d.depts.length !== s.depts) bad++;
+      for (const r of d.depts || []) {
+        if (!Array.isArray(r) || !r[0]) bad++;
+        if (/폐지/.test(r[9] || "")) dead++;
+        if (!/^(학사|전문학사)$/.test(r[5] || "")) bad++;
+      }
+    }
+    if (bad) err(`공시 학과 자료 구조 오류: ${bad}건`);
+    if (missingFile) err(`공시 학과 파일 누락: ${missingFile}건`);
+    if (dead) err(`공시 학과에 폐지 학과가 들어 있음: ${dead}건`);
+    if (m.departments != null && m.departments !== sum) err(`공시 학과 _meta.departments=${m.departments} 이지만 파일 합계 ${sum}개`);
+    const files = (await readdir(P)).filter((f) => f.endsWith(".json"));
+    if (files.length < S.length + 2) warn(`data/pubdept 파일 ${files.length}개(대학 ${S.length}곳 + index + aliases)`);
+    say(`공시 학과 ${S.length}곳 · ${sum.toLocaleString()}개 · 기준일 ${m.referenceDate} · 제공기관 ${m.provider || ""}`);
+    if (!indexHtml.includes("data/pubdept/index.json")) err("index.html이 data/pubdept/index.json을 불러오지 않습니다");
+  }
+}
+
+/* 7-5. 공시 경쟁률(data/pubstats) ------------------------------------------ */
+{
+  const P2 = path.join(ROOT, "data/pubstats");
+  if (!existsSync(path.join(P2, "index.json"))) err("data/pubstats/index.json이 없습니다(node scripts/import-public-stats.mjs 실행 필요)");
+  else {
+    const ps = await readJSON("data/pubstats/index.json");
+    const m = ps._meta || {};
+    const S = Array.isArray(ps.schools) ? ps.schools : [];
+    if (!m.datasetId) err("공시 경쟁률 _meta.datasetId가 없습니다");
+    if (!/공공누리/.test(m.license || "")) err("공시 경쟁률 _meta.license에 공공누리 표기가 없습니다");
+    if (S.length < 150) err(`공시 경쟁률 대학이 ${S.length}곳입니다(150곳 이상이어야 합니다)`);
+    let sum = 0, bad = 0, noFile = 0, badYear = 0, badRate = 0, badNum = 0;
+    for (const s of S) {
+      if (!s.n || !s.code || !s.file) { bad++; continue; }
+      const fp = path.join(P2, s.file);
+      if (!existsSync(fp)) { noFile++; continue; }
+      const d = JSON.parse(await readFile(fp, "utf8"));
+      if (!Array.isArray(d.rows) || d.rows.length !== s.rows) bad++;
+      sum += d.rows.length;
+      for (const r of d.rows) {
+        if (!Array.isArray(r) || r.length !== 7) { bad++; continue; }
+        if (![2025, 2026].includes(r[2])) badYear++;
+        if (typeof r[3] !== "number" || typeof r[4] !== "number") badNum++;
+        if (r[5] != null && (r[5] < 0 || r[5] > 1000)) badRate++;
+        if (r[6] != null && (r[6] < 0 || r[6] > 500)) badRate++;
+        if (r[3] === 0 && r[4] === 0) badNum++;
+      }
+    }
+    if (bad) err(`공시 경쟁률 자료 구조 오류: ${bad}건`);
+    if (noFile) err(`공시 경쟁률 파일 누락: ${noFile}건`);
+    if (badYear) err(`공시 경쟁률 학년도가 2025·2026이 아님: ${badYear}건`);
+    if (badNum) err(`공시 경쟁률 모집인원·지원자 값 오류(또는 둘 다 0): ${badNum}건`);
+    if (badRate) err(`공시 경쟁률·충원율 값 범위 오류: ${badRate}건`);
+    if (m.rows != null && m.rows !== sum) err(`공시 경쟁률 _meta.rows=${m.rows} 이지만 파일 합계 ${sum}행`);
+    say(`공시 경쟁률 ${S.length}곳 · ${sum.toLocaleString()}행(2025·2026) · 출처 ${m.datasetId} · ${m.license}`);
+    if (!indexHtml.includes("data/pubstats/index.json")) err("index.html이 data/pubstats/index.json을 불러오지 않습니다");
+  }
+}
+
 /* 8. 사업자 정보 표시(BIZ_INFO) -------------------------------------------- */
 {
   let biz = "";

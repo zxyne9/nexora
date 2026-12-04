@@ -187,6 +187,40 @@ udq4.chips === 0 && udq4.empty ? ok("학과 검색 결과 없음 안내") : bad(
 await page.fill("#udq", "");
 await page.waitForTimeout(200);
 
+/* 3-3. 대학알리미 공시 학과·자료 권리 상태 (2026-12-04) -------------------- */
+await go("#/d/경희대학교", 2600);
+const pd = await page.evaluate(() => {
+  const rows = document.querySelectorAll("[data-pd] tbody tr").length;
+  const msg = (document.querySelector("#pdmsg") || {}).textContent || "";
+  const head = [...document.querySelectorAll("#app h2")].map((h) => h.textContent).find((t) => /대학알리미 공시 학과/.test(t)) || "";
+  const src = [...document.querySelectorAll("[data-pd] .meta")].map((x) => x.textContent).join(" ");
+  return { rows, msg, head, src };
+});
+pd.rows > 0 && /공시 학과 .*개/.test(pd.msg) && /공시 학과/.test(pd.head) && /자료기준일 2024-10-07/.test(pd.src)
+  ? ok(`공시 학과 표 ${pd.rows}행 · ${pd.msg.trim()}`)
+  : bad(`공시 학과 구간 이상 ${JSON.stringify(pd).slice(0, 300)}`);
+await page.fill("#pdq", "경영");
+await page.waitForTimeout(400);
+const pd2 = await page.evaluate(() => ({
+  rows: document.querySelectorAll("[data-pd] tbody tr").length,
+  msg: (document.querySelector("#pdmsg") || {}).textContent || "",
+}));
+pd2.rows > 0 && pd2.rows <= pd.rows && /공시 학과/.test(pd2.msg)
+  ? ok(`공시 학과 검색 "경영" → ${pd2.rows}행`)
+  : bad(`공시 학과 검색 이상 ${JSON.stringify(pd2)}`);
+
+await go("#/data", 2200);
+const rights = await page.evaluate(() => {
+  const heads = [...document.querySelectorAll("#app h2")].map((h) => h.textContent);
+  const rows = document.querySelectorAll("#app table.cmp tbody tr").length;
+  const warn = [...document.querySelectorAll("#app .warn")].map((w) => w.textContent).join(" ");
+  return { head: heads.find((t) => /자료 출처·권리 상태/.test(t)) || "", rows, warn };
+});
+/자료 출처·권리 상태/.test(rights.head) && rights.rows >= 10 && /상업적 이용이 안 되는 자료/.test(rights.warn)
+  ? ok(`자료 권리 상태 표 ${rights.rows}행 · 이용 불가 경고 표시`)
+  : bad(`자료 권리 상태 구간 이상 ${JSON.stringify(rights).slice(0, 300)}`);
+
+
 /* 4. 비교 ---------------------------------------------------------------- */
 await page.goto(base + "/#/compare", { waitUntil: "load" });
 await page.evaluate(() => {
