@@ -1248,7 +1248,7 @@ html[data-theme="dark"] .actdue.is-soon{color:#F2C879}
 <footer class="ft" id="ft"></footer>
 <nav class="tabbar" id="tb" aria-label="하단 메뉴"></nav>
 <script>
-const UPD="2026-12-02",$=s=>document.querySelector(s),enc=encodeURIComponent;
+const UPD="2026-12-05",$=s=>document.querySelector(s),enc=encodeURIComponent;
 /* 2026-12-04: 최근 점검일(data/freshness.json) — 매일 아침 실제로 확인한 날짜. 원자료 기준일(UPD)과 따로 표시합니다. */
 let FRESH={};
 const FRESHD=()=>((FRESH&&FRESH._meta&&FRESH._meta.checkedAt)||UPD),freshOf=n=>((FRESH.activities||[]).find(x=>x.name===n)||null);
@@ -3732,7 +3732,7 @@ function utrend(rows,dm,sc,isK,e){
  <div class="bar"><label>정렬 <select data-trs><option value="cut"${TRS==="cut"?" selected":""}>최근 입결 좋은 순</option><option value="chg"${TRS==="chg"?" selected":""}>변화 큰 순</option><option value="name"${TRS==="name"?" selected":""}>이름순</option></select></label><span class="meta">최근 학년도 ${sc}등급제 ${rng}등급 범위</span></div>
  <div class="tlist" id="trlist">${sorted.map(item).join("")}</div>
  ${items.length>TRSHOW?`<button class="btn s trmore" data-trmore>나머지 ${items.length-TRSHOW}개 모집단위 보기</button>`:""}
- <p class="meta">값은 대교협 어디가 「전년도 결과공개」의 70%컷이며 없으면 입력된 평균입니다. 전형이 여러 개인 모집단위는 가장 높은 컷(가장 작은 값)을 대표값으로 쓰고 범위를 함께 적었습니다. <b>▼·▲</b>는 두 학년도의 대표값을 뺀 차이로, ▼는 등급이 좋아진 쪽입니다. <b>–</b>는 공개되지 않은 값이고, 학년도마다 모집단위 개편·모집 규모가 달라 단순 비교는 어긋날 수 있습니다. · <a href="#/sources">자료 출처·이용 조건</a></p>`;
+ <p class="meta">값은 각 대학 입학처가 공개한 70%컷이며 없으면 최종등록자 평균입니다. 전형이 여러 개인 모집단위는 가장 높은 컷(가장 작은 값)을 대표값으로 쓰고 범위를 함께 적었습니다. <b>▼·▲</b>는 두 학년도의 대표값을 뺀 차이로, ▼는 등급이 좋아진 쪽입니다. <b>–</b>는 공개되지 않은 값이고, 학년도마다 모집단위 개편·모집 규모가 달라 단순 비교는 어긋날 수 있습니다. · <a href="#/sources">자료 출처·이용 조건</a></p>`;
 }
 function utabs(e){const A=adm().filter(r=>r.univ===e.n),sc=US||prof().sc||"9",ud=udAll()[e.n]||{};const hasK0=A.some(r=>r.type==="교과"&&r.scale===sc),hasJ0=A.some(r=>r.type==="종합"&&r.scale===sc);if(UT==="교과"&&!hasK0&&hasJ0)UT="종합";else if(UT==="종합"&&!hasJ0&&hasK0)UT="교과";const tr=(ud.tr||{})[UT]||{},isK=UT==="교과",fl=isK?TFC:TFJ;
  const allRows=A.filter(r=>r.type===UT&&r.scale===sc).sort((a,b)=>yrNum(b.year)-yrNum(a.year)||a.dept.localeCompare(b.dept,"ko")),other=A.filter(r=>r.type===UT&&r.scale!==sc).length;
@@ -3802,7 +3802,7 @@ document.addEventListener("change",e=>{const t=e.target;
 
 function dataPage(){return dataPage2()}
 /* ===== 회원·서버 연동 (Supabase) · Developer Console ===== */
-const VERS={terms:"2026-12-02",privacy:"2026-12-03"};
+const VERS={terms:"2026-12-02",privacy:"2026-12-05"};
 const LS_ALL=["prof","pf","sv","cp","rm","tg","mg","rv","adm","ud","fb","tw","rec","recsave","rc","fi","gsub","dn","nxs","nexora_uid","nexora_rem_email","rf"];
 const CFG=(typeof window!=="undefined"&&window.NEXORA_CONFIG)||{},SYNCK=["prof","pf","sv","cp","rm","tg","mg","rv","susi","dn"];
 const SYNCG={grades:["prof","mg","tg"],favorites:["pf","sv","cp","rm","rv","susi","dn"]};
