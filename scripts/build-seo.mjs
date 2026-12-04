@@ -36,6 +36,13 @@ const readJSON = async (p) => JSON.parse(await readFile(path.join(ROOT, p), "utf
 const uniDepts = await readJSON("data/uni-depts.json");
 const admRaw = await readJSON("data/adm-rows.json");
 const meta = await readJSON("data/seo-meta.json");
+const rights = await readJSON("data/rights.json");
+const psIndex = await readJSON("data/pubstats/index.json");
+const psByUniv = new Map();
+for (const s of psIndex.schools || []) {
+  try { psByUniv.set(s.n, JSON.parse(await readFile(path.join(ROOT, "data/pubstats", s.file), "utf8"))); }
+  catch (e) { psByUniv.set(s.n, null); }
+}
 
 const ITG = { gn: "4년제 일반대학", edu: "교육대학", col: "전문대학", sp: "특성화·사이버·방통대학" };
 const SUBS = { sci: "과학기술원", spc: "특수목적대학", cyb: "사이버대학", bct: "방송통신대학", ind: "산업대학" };
@@ -268,7 +275,7 @@ ${extra}
 const foot = () => `<footer><div class="in">
 <div><b>NEXORA</b> · 더 넓게, 더 깊게.<br>대학·학과·입결 정보를 공식 출처로 연결합니다.</div>
 <div>자료 출처 · 대교협 대입정보포털 어디가, 한국전문대학교육협의회 전문대학포털, 각 대학 입학처<br>
-정보 기준일 ${TODAY} · <a href="/privacy.html">개인정보 처리방침</a> · <a href="/terms.html">이용약관</a> · <a href="/#/about">서비스 안내</a><br>
+정보 기준일 ${TODAY} · <a href="/privacy.html">개인정보 처리방침</a> · <a href="/terms.html">이용약관</a> · <a href="/data-rights/">자료 출처·이용 조건</a> · <a href="/#/about">서비스 안내</a><br>
 대학 이름과 상표는 각 대학 소유이며 제휴 관계가 없습니다.</div>
 </div></footer>
 </body>
@@ -292,7 +299,23 @@ function uniPage(u) {
   const pvRows = adm.filter((r) => r.pv).slice(0, 10);
   const years = [...new Set(adm.map((r) => r.year))].sort();
   const title = `${u.n} 설치학과 ${deps.length ? deps.length + "개" : ""}${adm.length ? ` · 입결 ${adm.length}건` : ""} | NEXORA`;
-  const desc = `${u.n}(${u.rg} · ${it})의 설치학과 ${deps.length}개와 공개 입결 ${adm.length}건을 정리했습니다. 학과 목록, 전형별 70%컷, 입학처 링크를 한 화면에서 확인하세요.`;
+  const ps = psByUniv.get(u.n) || null;
+  const psSum = (ps && ps.sum && ps.sum["2026"]) || null;
+  const psRows = ps ? ps.rows.filter((r) => r[2] === 2026).sort((a, b) => b[4] - a[4]).slice(0, 40) : [];
+  const psBlock = psSum && psSum.depts
+    ? `<h2>2026학년도 모집·지원·경쟁률</h2>
+<div class="facts">
+<div class="fact"><small>2026 모집인원</small><b>${psSum.quota.toLocaleString()}명</b></div>
+<div class="fact"><small>2026 지원자</small><b>${psSum.apps.toLocaleString()}명</b></div>
+<div class="fact"><small>2026 경쟁률(지원자 합 ÷ 모집인원 합)</small><b>${psSum.rate == null ? "–" : psSum.rate + " : 1"}</b></div>
+</div>
+<div style="overflow-x:auto"><table>
+<caption class="note" style="text-align:left;padding:0 0 8px">지원자 순으로 최대 40개 학과. 경쟁률·충원율은 원자료 값입니다.</caption>
+<thead><tr><th scope="col">학과</th><th scope="col">단과대학</th><th scope="col" style="text-align:right">모집인원</th><th scope="col" style="text-align:right">지원자</th><th scope="col" style="text-align:right">경쟁률</th><th scope="col" style="text-align:right">충원율</th></tr></thead>
+<tbody>${psRows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1] || "–")}</td><td class="num">${Number(r[3]).toLocaleString()}</td><td class="num">${Number(r[4]).toLocaleString()}</td><td class="num">${r[5] == null ? "–" : r[5]}</td><td class="num">${r[6] == null ? "–" : r[6] + "%"}</td></tr>`).join("")}</tbody></table></div>
+<p class="note">출처 · 교육부·한국대학교육협의회 대학정보공시센터 「신입생 충원 현황(학과별)」(공공데이터포털 15163924, 공공누리 제1유형·출처 표시). 정원내 모집인원·지원자 기준.</p>`
+    : "";
+  const desc = `${u.n}(${u.rg} · ${it})의 설치학과 ${deps.length}개와 공개 입결 ${adm.length}건${psSum && psSum.rate != null ? `, 2026학년도 경쟁률 ${psSum.rate}대 1` : ""}을 정리했습니다. 학과 목록, 전형별 70%컷, 입학처 링크를 한 화면에서 확인하세요.`;
   const ld = [
     {
       "@type": "CollegeOrUniversity",
@@ -353,6 +376,7 @@ ${u.admsite ? `<div class="fact"><small>입학처</small><b><a href="${esc(u.adm
 <div class="cta"><span>성적을 넣으면 이 대학의 공개 입결과 비교해 볼 수 있습니다.</span><a class="btn" href="/#/d/${encodeURIComponent(u.n)}">NEXORA에서 ${esc(u.n)} 분석하기</a></div>
 <h2>설치학과 ${deps.length}개</h2>
 ${deps.length ? `<ul class="depts">${deptItems}</ul>` : `<p class="note">설치학과 목록은 공식 자료 확인 후 추가합니다.</p>`}
+${psBlock}
 <h2>공개 입결</h2>
 ${cutTable}
 ${pvBlock}
@@ -465,6 +489,96 @@ ${body}
 ${foot()}`;
 }
 
+/* ------------------------------------------------- 자료 출처·이용 조건 페이지 */
+
+const ST_LABEL = {
+  APPROVED: "이용 조건 확인 완료",
+  CONDITIONAL: "출처 표시 등 조건 준수",
+  REVIEW_REQUIRED: "추가 확인 필요",
+  NOT_ALLOWED: "현재 이용 불가",
+  EXPIRED: "이용허락 만료",
+};
+const USE_LABEL = { allowed: "가능", conditional: "조건부", not_allowed: "불가", unknown: "확인 중" };
+const AT_LABEL = { required: "필요", recommended: "권장", not_required: "불필요", unknown: "확인 중" };
+
+function rightsPage() {
+  const D = rights.datasets || [];
+  const M = rights._meta || {};
+  const by = (k, v) => D.filter((d) => d[k] === v).length;
+  const usedNow = D.filter((d) => d.used === true);
+  const blocked = D.filter((d) => d.commercial_use === "not_allowed");
+  const canonical = `${BASE}/data-rights/`;
+  const title = "자료 출처와 이용 조건 | NEXORA";
+  const desc = `NEXORA가 쓰는 외부 자료 ${D.length}개의 출처·이용허락범위·상업적 이용 가능 여부·확인일을 공개합니다. 자료별 권리 상태와 정정·게재 중단 요청 절차를 안내합니다.`;
+  const rows = D.map(
+    (d) => `<tr>
+<td><b>${esc(d.name)}</b><br><span class="tag">${esc(d.provider_name)}</span>${d.source_url ? `<br><a href="${esc(d.source_url)}" rel="noopener noreferrer nofollow" target="_blank">원문</a>` : ""}</td>
+<td>${esc(d.license_type)}</td>
+<td>${esc(USE_LABEL[d.commercial_use] || d.commercial_use)}</td>
+<td>${esc(AT_LABEL[d.attribution_required] || d.attribution_required)}</td>
+<td>${esc([d.academic_year, d.reference_year, d.reference_date].filter(Boolean).join(" · ")) || "–"}</td>
+<td>${esc(d.verification_date)}</td>
+<td>${esc(ST_LABEL[d.permission_status] || d.permission_status)}</td>
+</tr>`
+  ).join("");
+  return `${head({ title, desc, canonical, extra: jsonld({
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: "자료 출처와 이용 조건",
+    url: canonical,
+    inLanguage: "ko",
+    dateModified: M.updated,
+    isPartOf: { "@type": "WebSite", name: "NEXORA", url: `${BASE}/` },
+  }) })}
+<nav class="crumb" aria-label="위치"><a href="/">홈</a> › <span>자료 출처·이용 조건</span></nav>
+<h1>자료 출처와 이용 조건</h1>
+<p class="lead">NEXORA가 쓰는 외부 자료 ${D.length}개의 출처·이용허락범위·상업적 이용 가능 여부·확인일을 적었습니다. 확인하지 못한 조건은 추측해 적지 않고 ‘추가 확인 필요’로 둡니다. 이 페이지는 법률 자문이 아닙니다.</p>
+<div class="facts">
+<div class="fact"><small>등록된 자료</small><b>${D.length}개</b></div>
+<div class="fact"><small>상업적 이용 가능</small><b>${by("commercial_use", "allowed")}개</b></div>
+<div class="fact"><small>조건부·확인 필요</small><b>${by("permission_status", "CONDITIONAL") + by("permission_status", "REVIEW_REQUIRED")}개</b></div>
+<div class="fact"><small>현재 이용 불가</small><b>${by("permission_status", "NOT_ALLOWED")}개</b></div>
+<div class="fact"><small>마지막 확인일</small><b>${esc(M.checkedAt || TODAY)}</b></div>
+</div>
+
+<h2>자료별 출처와 권리 상태</h2>
+<div style="overflow-x:auto"><table><thead><tr><th scope="col">자료</th><th scope="col">이용허락범위</th><th scope="col">상업적 이용</th><th scope="col">출처 표시</th><th scope="col">기준</th><th scope="col">확인일</th><th scope="col">권리 상태</th></tr></thead><tbody>
+${rows}
+</tbody></table></div>
+<p class="note">권리 상태는 APPROVED(확인 완료) · CONDITIONAL(조건 준수) · REVIEW_REQUIRED(추가 확인) · NOT_ALLOWED(이용 불가) · EXPIRED(만료) 다섯 가지로 관리합니다.</p>
+
+<h2>지금 화면에 쓰는 자료</h2>
+<ul>
+${usedNow.map((d) => `<li><b>${esc(d.name)}</b> — ${esc(d.used_for)}${d.where ? ` <span class="tag">${esc(d.where)}</span>` : ""}</li>`).join("\n")}
+</ul>
+
+<h2>유료 기능·광고 전에 확인해야 하는 자료</h2>
+<p>아래 ${blocked.length}개 자료는 권리자가 수익을 얻는 이용에 사전 협의를 받도록 안내하고 있습니다. NEXORA는 유료 기능과 광고를 붙인 상태로 이 자료를 쓰지 않고, 대체 자료를 확보하거나 협의가 끝난 뒤에만 씁니다.</p>
+<ul>
+${blocked.map((d) => `<li><b>${esc(d.name)}</b> — ${esc(d.license_type)}${d.contact ? ` (${esc(d.contact)})` : ""}</li>`).join("\n")}
+</ul>
+
+<h2>공공누리 유형과 출처 표시</h2>
+<div style="overflow-x:auto"><table><thead><tr><th scope="col">유형</th><th scope="col">조건</th><th scope="col">NEXORA 이용</th></tr></thead><tbody>
+<tr><td>제1유형</td><td>출처 표시 · 상업적 이용·변경 가능</td><td>출처를 표시하고 이용</td></tr>
+<tr><td>제2유형</td><td>출처 표시 · 상업적 이용 금지</td><td>상업적 이용에 쓰지 않음</td></tr>
+<tr><td>제3유형</td><td>출처 표시 · 변경 금지</td><td>원문 그대로 인용</td></tr>
+<tr><td>제4유형</td><td>출처 표시 · 상업적 이용·변경 금지</td><td>쓰지 않음</td></tr>
+</tbody></table></div>
+<p class="note">공공누리 유형은 <a href="https://www.kogl.or.kr" rel="noopener noreferrer nofollow" target="_blank">공공누리(kogl.or.kr)</a> 안내를 기준으로 적었습니다. 출처 표시에는 기관명·자료명·자료 기준일을 함께 적습니다.</p>
+
+<h2>대학 이름·상표·로고</h2>
+<p>NEXORA는 대학 로고 이미지를 쓰지 않고 대학 이름으로 만든 자체 배지로 표시합니다. 대학 이름과 상표는 각 대학의 소유이며, NEXORA는 어느 대학과도 제휴·후원·보증 관계가 없습니다. 대학이 게재 중단을 요청하면 해당 표시를 바로 내립니다.</p>
+
+<h2>자료 정정 · 권리침해 신고 · 게재 중단 요청</h2>
+<p>수치가 원자료와 다르거나, 권리를 침해한다고 판단되는 자료가 있으면 자료명·화면 주소·근거를 적어 <a href="mailto:nexora.help.kr@gmail.com?subject=NEXORA%20%EC%9E%90%EB%A3%8C%20%EC%A0%95%EC%A0%95%20%C2%B7%20%EA%B2%8C%EC%9E%AC%20%EC%A4%91%EB%8B%A8%20%EC%9A%94%EC%B2%AD">nexora.help.kr@gmail.com</a>으로 알려 주세요. 접수 후 10일 이내에 사실을 확인해 고치거나 내리고, 처리 결과를 회신합니다. 권리자가 요청하면 확인 절차를 기다리지 않고 먼저 내릴 수 있습니다.</p>
+
+<h2>정보의 한계와 면책</h2>
+<p>NEXORA의 표와 요약은 공개 자료를 정리한 것으로, 원자료의 기준일 이후 바뀐 내용을 반영하지 못할 수 있습니다. 입시 결과·모집단위·전형은 해마다 달라지므로 지원 전에 대학 입학처 모집요강과 대학알리미 공시를 확인해야 합니다. NEXORA는 정리 과정의 오류로 생긴 결과에 대해 법률이 허용하는 범위에서 책임을 지지 않으며, 자료의 최종 기준은 제공 기관의 원문입니다.</p>
+</main>
+${foot()}`;
+}
+
 /* ------------------------------------------------------------------ 출력 */
 
 const outputs = new Map(); // 상대경로 → 내용
@@ -508,7 +622,9 @@ const urls = [
   ...deptPages.map((d) => ({ loc: `${BASE}/department/${d.slug}/`, pr: "0.7", cf: "weekly" })),
   { loc: `${BASE}/privacy.html`, pr: "0.3", cf: "monthly" },
   { loc: `${BASE}/terms.html`, pr: "0.3", cf: "monthly" },
+  { loc: `${BASE}/data-rights/`, pr: "0.4", cf: "monthly" },
 ];
+outputs.set("data-rights/index.html", rightsPage());
 outputs.set(
   "sitemap.xml",
   `<?xml version="1.0" encoding="UTF-8"?>
