@@ -2486,7 +2486,7 @@ document.addEventListener("click",e=>{const t=e.target;
   return}
  if(t.closest("[data-resetscore]")){if(confirm("이 기기에 저장된 성적과 관심 정보를 지웁니다.\n\n지워지는 것: 학기별·교과별 내신, 모의고사·수능 등급과 백분위, 진로선택 성취도, 희망 학과·지역·계열, 저장한 대학·학과, 비교 목록, 추천 기록\n남는 것: 대학·학과 데이터, 검색 기록\n\n지울까요?")){["prof","pf","tg","rec","recsave"].forEach(k=>ls.set(k,null));ls.set("fi",[]);ls.set("sv",[]);ls.set("cp",{});SPERT=false;KEEP=true;route();toast("성적과 관심 정보를 초기화했습니다")}return}
  if(t.closest("[data-itype]")){F.it=t.closest("[data-itype]").dataset.itype;location.hash="#/t/"+enc("대학");KEEP=false;route();return}
- if(t.closest("[data-wipe]")){if(confirm("저장 정보와 검색 기록을 모두 삭제합니다.")){ls.set("sv",[]);ls.set("fi",[]);ls.set("rc",[]);ls.set("pf",{});ls.set("cp",{});ls.set("rv",[]);["prof","adm","ud","rm","tg","rec","recsave","mg"].forEach(k=>ls.set(k,null));route()}return}
+ if(t.closest("[data-wipe]")){if(confirm("저장 정보와 검색 기록을 모두 삭제합니다.")){ls.set("sv",[]);ls.set("fi",[]);ls.set("rc",[]);ls.set("pf",{});ls.set("cp",{});ls.set("rv",[]);ls.set("rf",[]);["prof","adm","ud","rm","tg","rec","recsave","mg"].forEach(k=>ls.set(k,null));route()}return}
  const del=t.closest("[data-del]");if(del){e.stopPropagation();ls.set("rc",ls.get("rc",[]).filter(x=>x!==del.dataset.del));$("#sq").dispatchEvent(new Event("focus"));return}
  if(t.closest("[data-clr]")){ls.set("rc",[]);$("#sq").dispatchEvent(new Event("focus"));return}
  const q=t.closest("[data-q]");if(q){go(q.dataset.q);return}
