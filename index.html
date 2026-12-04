@@ -3287,10 +3287,10 @@ const sbOn=()=>!!(CFG.supabaseUrl&&CFG.supabaseKey);
    돌아갈 곳은 아래 목록에 있는 앱 내부 경로만 받습니다. 주소창에 넣은 외부 주소·토큰이 붙은 주소는 버립니다. */
 const PROTECTED=new Set(["account","dev","admin"]);
 const SAFE_NEXT=new Set(["#/account","#/saved","#/grades","#/teacher","#/dev"]);
-const NEXTK="nexora_next";
-const safeNextPeek=()=>{try{const n=sessionStorage.getItem(NEXTK)||"";return SAFE_NEXT.has(n)?n:""}catch(e){return""}};
-const takeNext=()=>{const n=safeNextPeek();try{sessionStorage.removeItem(NEXTK)}catch(e){}return n};
-function rememberNext(){const h=location.hash;if(SAFE_NEXT.has(h)){try{sessionStorage.setItem(NEXTK,h)}catch(e){}}}
+const NEXTK="nexora_next",NEXTT="nexora_next_at",NEXT_MS=10*60*1000;
+const safeNextPeek=()=>{try{const n=sessionStorage.getItem(NEXTK)||"",t=+sessionStorage.getItem(NEXTT)||0;if(!SAFE_NEXT.has(n)||!t||Date.now()-t>NEXT_MS){sessionStorage.removeItem(NEXTK);sessionStorage.removeItem(NEXTT);return""}return n}catch(e){return""}};
+const takeNext=()=>{const n=safeNextPeek();try{sessionStorage.removeItem(NEXTK);sessionStorage.removeItem(NEXTT)}catch(e){}return n};
+function rememberNext(){const h=location.hash;if(SAFE_NEXT.has(h)){try{sessionStorage.setItem(NEXTK,h);sessionStorage.setItem(NEXTT,String(Date.now()))}catch(e){}}}
 const authGate=(title)=>`<h1 style="margin-top:36px">${esc(title)}</h1><div class="notice" role="status" aria-live="polite" aria-busy="true"><b>로그인 상태를 확인하는 중입니다.</b><br>이 화면은 로그인한 사람에게만 보입니다. 잠시만 기다려 주세요.</div><div aria-hidden="true"><div class="sk" style="width:38%;margin-top:24px"></div><div class="sk"></div><div class="sk" style="width:72%"></div></div>`;
 const isAdm=()=>!!(ME&&ME.role==="admin");
 const _lsset=ls.set;

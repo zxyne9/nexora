@@ -672,16 +672,18 @@ gateUI.pending && !gateUI.form && gateUI.busy
   ? ok("로그인 확인 전 계정 화면: 개인 화면·로그인 폼 대신 확인 중 표시(깜빡임 방지)")
   : bad(`로그인 확인 전 표시 이상 ${JSON.stringify(gateUI)}`);
 const nextTest = await ap.evaluate(() => {
-  sessionStorage.setItem("nexora_next", "#/dev");
+  const now = () => sessionStorage.setItem("nexora_next_at", String(Date.now()));
+  sessionStorage.setItem("nexora_next", "#/dev"); now();
   const a = safeNextPeek(); const b = takeNext(); const after = sessionStorage.getItem("nexora_next");
-  sessionStorage.setItem("nexora_next", "https://evil.example/x"); const c = safeNextPeek();
-  sessionStorage.setItem("nexora_next", "#/account#access_token=abc"); const d = safeNextPeek();
-  sessionStorage.setItem("nexora_next", "javascript:alert(1)"); const e = safeNextPeek();
-  sessionStorage.removeItem("nexora_next");
-  return { a, b, after, c, d, e };
+  sessionStorage.setItem("nexora_next", "https://evil.example/x"); now(); const c = safeNextPeek();
+  sessionStorage.setItem("nexora_next", "#/account#access_token=abc"); now(); const d = safeNextPeek();
+  sessionStorage.setItem("nexora_next", "javascript:alert(1)"); now(); const e = safeNextPeek();
+  sessionStorage.setItem("nexora_next", "#/dev"); sessionStorage.setItem("nexora_next_at", String(Date.now() - 11 * 60 * 1000)); const f = safeNextPeek();
+  sessionStorage.removeItem("nexora_next"); sessionStorage.removeItem("nexora_next_at");
+  return { a, b, after, c, d, e, f };
 });
-nextTest.a === "#/dev" && nextTest.b === "#/dev" && nextTest.after === null && nextTest.c === "" && nextTest.d === "" && nextTest.e === ""
-  ? ok("로그인 후 복귀: 허용된 앱 경로만 기억(외부 주소·토큰 주소 차단)")
+nextTest.a === "#/dev" && nextTest.b === "#/dev" && nextTest.after === null && nextTest.c === "" && nextTest.d === "" && nextTest.e === "" && nextTest.f === ""
+  ? ok("로그인 후 복귀: 허용된 앱 경로만 10분 안에서 기억(외부 주소·토큰 주소·만료 차단)")
   : bad(`복귀 경로 검사 이상 ${JSON.stringify(nextTest)}`);
 const prot = await ap.evaluate(async () => {
   const s = SESS; SESS = null; location.hash = "#/dev"; KEEP = true; route();
