@@ -40,7 +40,9 @@ d.dataset.themePref=pref;d.dataset.theme=(pref==="system"?os:pref);d.dataset.fs=
 if(p.contrast)d.dataset.contrast="high";
 var rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 d.dataset.motion=(p.motion==="reduce"||(p.motion!=="full"&&rm))?"reduce":"full";
-if(p.compact)d.dataset.compact="1";var m=document.querySelector('meta[name="theme-color"]');if(m&&d.dataset.theme==="dark")m.content="#0D1524";}catch(e){}})();</script>
+if(p.compact)d.dataset.compact="1";var m=document.querySelector('meta[name="theme-color"]');if(m&&d.dataset.theme==="dark")m.content="#0D1524";
+/* 첫 화면에서는 헤더 검색을 숨기고 메인 검색창을 중심으로 씁니다(깜박임 방지용 초기값). */
+var _r=(location.hash||"").replace(/^#\/?/,"").split("/")[0];d.dataset.route=_r||"home";}catch(e){}})();</script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 
 <style>
@@ -1040,35 +1042,41 @@ html[data-contrast="high"] .acct-tile,html[data-contrast="high"] .guide li,html[
    ④ 모바일 보조(구간 바로가기·표 넘김 안내) ⑤ 접기/펼치기
    ============================================================ */
 /* ---------- 첫 화면 ---------- */
-.home-lead{padding:24px 0 0;max-width:none}
-.home-lead .hero-kicker{margin:0 0 10px;font-size:14px;font-weight:700;color:var(--navy-800);letter-spacing:.02em}
-.home-lead .hero-title{font-size:clamp(27px,4.6vw,40px);font-weight:700;color:var(--ink-900);margin:0;line-height:1.28;letter-spacing:-.03em}
-.home-lead .hero-sub{margin:12px 0 0;font-size:clamp(15px,1.7vw,17px);color:var(--ink-700);max-width:62ch;line-height:1.7}
-.home-search{display:flex;gap:8px;margin:20px 0 0;max-width:640px}
-.home-search input{flex:1 1 auto;min-width:0;height:52px;padding:0 14px;border:1.5px solid var(--line);border-radius:var(--r-md);background:var(--surface);color:var(--ink-900);font-size:16px}
+.home-lead{padding:36px 0 0;max-width:none}
+.home-lead .hero-title{font-size:clamp(32px,5vw,46px);font-weight:700;color:var(--ink-900);margin:0;line-height:1.15;letter-spacing:-.035em}
+.home-search{position:relative;display:flex;gap:8px;margin:22px 0 0;max-width:680px}
+.home-search input{flex:1 1 auto;min-width:0;height:56px;padding:0 16px;border:1.5px solid var(--line);border-radius:var(--r-md);background:var(--surface);color:var(--ink-900);font-size:16px}
 .home-search input:focus{outline:2px solid var(--navy-600);outline-offset:1px;border-color:var(--navy-600)}
-.home-search .btn{margin:0;height:52px;min-width:84px;flex:none}
-.home-hints{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:10px 0 0;font-size:14px;color:var(--ink-500)}
-.home-hints b{color:var(--ink-700);font-weight:600}
-.home-hints a{display:inline-flex;align-items:center;min-height:44px;color:var(--navy-800)}
-.paths{display:grid;grid-template-columns:1fr;gap:14px;margin-top:22px}
-@media (min-width:768px){.paths{grid-template-columns:1fr 1fr;gap:18px}}
-.path-card{display:flex;flex-direction:column;gap:8px;min-height:100%;padding:20px;border:1.5px solid var(--line);border-radius:var(--r-lg);background:var(--surface);color:var(--ink-900)!important;text-decoration:none!important;box-shadow:var(--shadow-1);transition:border-color .15s,background .15s}
-.path-card:hover,.path-card:focus-visible{border-color:var(--navy-600);background:var(--navy-50)}
-.path-kicker{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--navy-800);background:var(--navy-50);border:1px solid var(--line);border-radius:999px;padding:4px 10px;line-height:1.4}
-.path-kicker .ico{width:16px;height:16px}
-.path-card h2{margin:6px 0 0;font-size:22px;color:var(--ink-900);letter-spacing:-.02em}
-.path-card>p{margin:0;font-size:15px;color:var(--ink-700);line-height:1.65}
-.path-list{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px}
-.path-list li{position:relative;padding-left:18px;font-size:14px;color:var(--ink-700);line-height:1.6}
-.path-list li::before{content:"";position:absolute;left:4px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--navy-600)}
-.path-cta{margin-top:auto;padding-top:12px}
-.path-cta span{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:46px;padding:10px 14px;border-radius:var(--r-sm);background:var(--nbg);color:#fff;font-weight:700;font-size:16px}
-.quicksec{margin-top:34px;scroll-margin-top:120px}
+.home-search .btn{margin:0;height:56px;min-width:88px;flex:none;font-size:16px}
+.home-search .dd{top:calc(100% + 6px)}
+.home-terms{margin:14px 0 0;display:grid;gap:10px;max-width:680px}
+.home-term{display:flex;align-items:center;gap:10px;min-width:0}
+.home-term>b{flex:none;font-size:13px;font-weight:600;color:var(--ink-500);letter-spacing:.01em}
+.kwchips{display:flex;gap:8px;min-width:0;overflow-x:auto;padding:2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.kwchips::-webkit-scrollbar{display:none;height:0}
+.kwchip{flex:0 0 auto;display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-700);font-size:14px;text-decoration:none!important;white-space:nowrap;scroll-snap-align:start}
+.kwchip:hover,.kwchip:focus-visible{border-color:var(--navy-600);background:var(--navy-50);color:var(--navy-800)}
+.kwclear{flex:none;min-height:40px;padding:0 8px;border:0;background:none;color:var(--ink-500);font-size:13px;text-decoration:underline;text-underline-offset:2px}
+.kwclear:hover{color:var(--navy-800)}
+@media (min-width:768px){.kwchips{flex-wrap:wrap;overflow:visible}}
+@media (max-width:479.98px){.home-search .btn{min-width:64px;padding:0 12px;font-size:15px}}
+.paths{display:grid;grid-template-columns:1fr;gap:12px;margin-top:28px}
+@media (min-width:768px){.paths{grid-template-columns:1fr 1fr;gap:16px}}
+.path-card{display:flex;flex-direction:column;gap:10px;min-height:100%;padding:20px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);color:var(--ink-900)!important;text-decoration:none!important;box-shadow:var(--shadow-1);transition:border-color .15s,box-shadow .15s,transform .15s}
+.path-card:hover,.path-card:focus-visible{border-color:var(--navy-600);box-shadow:0 2px 10px rgba(15,23,42,.1);transform:translateY(-2px)}
+.path-icon{width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:var(--navy-50);color:var(--navy-800);border:1px solid #DCE7FB;flex:none}
+.path-icon .ico{width:20px;height:20px}
+.path-card h2{margin:2px 0 0;font-size:19px;font-weight:700;color:var(--ink-900);letter-spacing:-.02em;line-height:1.4}
+.path-card>p{margin:0;font-size:15px;color:var(--ink-700);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.path-cta{margin-top:auto;padding-top:14px}
+.path-cta span{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:1px solid var(--navy-800);border-radius:var(--r-sm);background:var(--surface);color:var(--navy-800);font-weight:700;font-size:15px}
+.path-card:hover .path-cta span,.path-card:focus-visible .path-cta span{background:var(--nbg);border-color:var(--nbg);color:#fff}
+.path-cta .ico{width:16px;height:16px}
+.quicksec{margin-top:40px;scroll-margin-top:120px}
 .quickgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
-@media (min-width:640px){.quickgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (min-width:1024px){.quickgrid{grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}}
-.quick-card{display:flex;flex-direction:column;gap:6px;min-height:96px;padding:14px 13px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);color:var(--ink-900)!important;text-decoration:none!important}
+@media (min-width:1024px){.quickgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
+.quick-card{display:flex;flex-direction:column;gap:6px;min-height:100px;padding:16px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);color:var(--ink-900)!important;text-decoration:none!important;transition:border-color .15s,background .15s}
+.quick-card:active{background:var(--navy-50)}
 .quick-card:hover,.quick-card:focus-visible{border-color:var(--navy-600);background:var(--navy-50)}
 .quick-card .ico{width:22px;height:22px;color:var(--navy-800)}
 .quick-card b{font-size:15px;line-height:1.35}
@@ -1141,7 +1149,6 @@ html[data-theme="dark"] .adm-card,html[data-theme="dark"] .home-more,html[data-t
 html[data-theme="dark"] .steprail li,html[data-theme="dark"] .home-search input,html[data-theme="dark"] .secnav button,
 html[data-theme="dark"] .adm-tools select,html[data-theme="dark"] .adm-tools input{background:var(--surface)}
 html[data-theme="dark"] .path-card:hover,html[data-theme="dark"] .quick-card:hover,html[data-theme="dark"] .deptcard:hover{background:var(--navy-50)}
-html[data-theme="dark"] .path-cta span{background:var(--nbg)}
 @media (max-width:760px){
  .home-lead{padding-top:18px}
  .home-search{flex-wrap:nowrap}
@@ -1156,13 +1163,87 @@ html[data-theme="dark"] .path-cta span{background:var(--nbg)}
  .pyr .pt{width:calc(50% - 4px);min-width:0}
  .pyr .pt b{font-size:12.5px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
 }
+
+/* ============================================================
+   2026-12-04 메인 화면 UX/UI 개선
+   · 헤더 검색버튼(모바일 펼침) · 활동 요약 카드 · 더 둘러보기
+   ============================================================ */
+/* 헤더: 검색은 한 곳에서만. 홈은 메인 검색창이 중심이므로 헤더 검색을 숨깁니다. */
+.hd-sbtn{display:none;flex:none;width:44px;height:44px;margin-left:auto;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink-700)}
+.hd-sbtn svg{width:20px;height:20px;display:block}
+.hd-sbtn[aria-expanded="true"]{background:var(--navy-50);border-color:var(--navy-600);color:var(--navy-800)}
+@media (max-width:767.98px){
+  .hd-sbtn{display:inline-flex}
+  .hd-menu{margin-left:0}
+  .hd-searchwrap{display:none;padding:0 16px 10px}
+  .hd-searchwrap.on{display:block}
+}
+html[data-route="home"] .hd-searchwrap,html[data-route="home"] .hd-sbtn{display:none!important}
+@media (min-width:768px){
+  .top{column-gap:24px}
+  .hd-search{height:40px;border-radius:999px;background:var(--bg)}
+  .hd-search input{height:38px;font-size:15px}
+  .hd-search .go{width:40px;height:38px;border-radius:0 999px 999px 0}
+}
+/* 태블릿(768~1023): 상단 메뉴와 검색창을 아이콘으로 접어 좁은 폭에서도 글자가 잘리지 않게 합니다. */
+@media (min-width:768px) and (max-width:1023.98px){
+  .top{grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:12px;height:auto;min-height:60px;padding-top:8px;padding-bottom:8px}
+  .nav{display:none}
+  .hd-logo{grid-column:1;grid-row:1}
+  .hd-sbtn{display:inline-flex;grid-column:3;grid-row:1;justify-self:end;margin-left:0}
+  .hd-menu{grid-column:4;grid-row:1}
+  .hd-searchwrap{display:none;grid-column:1/-1;grid-row:2;padding:0}
+  .hd-searchwrap.on{display:block}
+}
+
+/* 활동 정보(메인): 이름·마감일·대상·한 줄 설명·버튼만 */
+.actsum{display:inline-flex;align-items:baseline;gap:6px;font-size:14px;color:var(--ink-700);flex-wrap:wrap}
+.actsum b{font-variant-numeric:tabular-nums;color:var(--ink-900);font-weight:700}
+.actsum a{color:var(--navy-600);font-weight:700}
+.acts{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.actrow{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:16px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);transition:border-color .15s}
+@media (min-width:768px){.actrow{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px}}
+.actrow:hover{border-color:var(--navy-600)}
+.actrow-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.actrow-title{font-size:17px;font-weight:700;color:var(--ink-900);text-decoration:none!important;line-height:1.4}
+.actrow-title:hover,.actrow-title:focus-visible{color:var(--navy-600);text-decoration:underline!important;text-underline-offset:3px}
+.actstate{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink-700);white-space:nowrap;line-height:1.2}
+.actstate.soon{color:#8A4B00;background:#FEF8EF;border-color:#F3D9B6}
+.actstate.open{color:var(--navy-800);background:var(--navy-50);border-color:#C7D5F5}
+.actstate.plan{color:var(--ink-700);background:var(--bg);border-color:var(--line)}
+.actdue{font-size:13px;font-weight:700;color:var(--ink-500);font-variant-numeric:tabular-nums;white-space:nowrap}
+.actdue.is-soon{color:#8A4B00}
+.actrow-desc{margin:6px 0 0;font-size:14.5px;color:var(--ink-700);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.actrow-meta{margin:8px 0 0;font-size:13.5px;color:var(--ink-500);display:flex;flex-wrap:wrap;gap:4px 14px}
+.actrow-meta b{font-weight:600;color:var(--ink-700)}
+.actrow-meta span{min-width:0;overflow-wrap:anywhere}
+.actrow-act{display:flex;flex-wrap:wrap;gap:8px}
+.actrow-act .btn{margin:0;min-height:44px;padding:0 14px;font-size:14px;white-space:nowrap}
+.actempty{display:flex;flex-direction:column;gap:6px;padding:22px 18px;border:1px dashed var(--line);border-radius:var(--r-md);background:var(--bg);color:var(--ink-700)}
+.actempty b{font-size:15px;color:var(--ink-900)}
+.actempty .btn{margin-top:6px;align-self:flex-start}
+
+/* 더 둘러보기 */
+.mmgrid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+@media (min-width:768px){.mmgrid{grid-template-columns:1fr 1fr}}
+.mmitem{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink-900)!important;text-decoration:none!important;min-height:44px}
+.mmitem:hover,.mmitem:focus-visible{border-color:var(--navy-600);background:var(--navy-50)}
+.mmitem b{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;color:var(--ink-900)}
+.mmitem b .ico{width:16px;height:16px;color:var(--navy-800);flex:none}
+.mmitem small{font-size:13px;color:var(--ink-500);line-height:1.5}
+html[data-theme="dark"] .path-card,html[data-theme="dark"] .quick-card,html[data-theme="dark"] .actrow,
+html[data-theme="dark"] .mmitem,html[data-theme="dark"] .kwchip,html[data-theme="dark"] .actempty,
+html[data-theme="dark"] .hd-sbtn{background:var(--surface)}
+html[data-theme="dark"] .path-icon{background:var(--navy-50);border-color:var(--line)}
+html[data-theme="dark"] .actstate.soon{color:#F2C879;background:#241E0F;border-color:#5C4A1E}
+html[data-theme="dark"] .actdue.is-soon{color:#F2C879}
 </style>
 </head>
 <body>
 <a class="skip-link" href="#main">본문 바로가기</a>
 <noscript><p style="padding:24px">NEXORA는 JavaScript가 필요합니다.</p></noscript>
-<header class="top"><div class="hd"><a class="hd-logo" href="#/" aria-label="NEXORA 홈"><svg class="mark" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="20" fill="#1E3A8A"/><path d="M12 27V13h3.4l7.2 9.6V13H26v14h-3.4l-7.2-9.6V27H12z" fill="#FFFFFF"/><path d="M20 8.5l6 2.2-6 2.2-6-2.2 6-2.2z" fill="#FFFFFF" opacity="0.9"/><circle cx="30.5" cy="10.5" r="1.6" fill="#B45309"/></svg><span class="wm">NEXORA</span></a><nav class="nav" id="nav" aria-label="주 메뉴"></nav><button class="hd-menu" id="mnavb" type="button" aria-expanded="false" aria-controls="mp" aria-label="전체 메뉴 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div><div class="hd-searchwrap sb"><form class="hd-search" id="sf" role="search"><label class="sr-only" for="sq">대학·학과·초성·줄임말 검색</label><input id="sq" name="q" value="" placeholder="학과·대학·전형 검색" autocomplete="off" enterkeyhint="search"><button type="button" class="sqclear" id="sqx" aria-label="검색어 지우기" hidden>✕</button><button class="go" type="submit" aria-label="검색"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button><div class="dd" id="dd" hidden></div></form></div><div class="mpanel" id="mp" role="dialog" aria-modal="true" aria-label="전체 메뉴"></div></header>
-<main class="wrap" id="main" tabindex="-1"><div id="app"><section class="hero" id="ssrhero" aria-label="NEXORA 소개"><p class="hero-kicker">직업 · 학과 · 대학 · 활동</p><h1 class="hero-title">NEXORA</h1><p class="hero-sub">더 넓게, 더 깊게.</p><dl class="hstats"><div class="hstat"><dt>학과 상세</dt><dd>61</dd></div><div class="hstat"><dt>대학</dt><dd>214</dd></div><div class="hstat"><dt>직업</dt><dd>25</dd></div><div class="hstat"><dt>공식 출처</dt><dd>24</dd></div></dl><p class="meta" style="margin:8px 0 0">예: <b>고대</b> · <b>ㄱㄹㄷ</b> · <b>컴퓨터공학과</b> · <b>행정학과</b></p></section><script>if(location.hash&&location.hash!=="#/"&&location.hash!=="#"){var _h=document.getElementById("ssrhero");if(_h)_h.remove()}</script></div></main><aside id="aux" aria-label="화면 보조"><p id="srlive" class="sr-only" role="status" aria-live="polite"></p><button id="up" hidden aria-label="맨 위로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></aside>
+<header class="top"><div class="hd"><a class="hd-logo" href="#/" aria-label="NEXORA 홈"><svg class="mark" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="20" fill="#1E3A8A"/><path d="M12 27V13h3.4l7.2 9.6V13H26v14h-3.4l-7.2-9.6V27H12z" fill="#FFFFFF"/><path d="M20 8.5l6 2.2-6 2.2-6-2.2 6-2.2z" fill="#FFFFFF" opacity="0.9"/><circle cx="30.5" cy="10.5" r="1.6" fill="#B45309"/></svg><span class="wm">NEXORA</span></a><nav class="nav" id="nav" aria-label="주 메뉴"></nav><button class="hd-sbtn" id="hsb" type="button" aria-expanded="false" aria-controls="srow" aria-label="검색 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button><button class="hd-menu" id="mnavb" type="button" aria-expanded="false" aria-controls="mp" aria-label="전체 메뉴 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div><div class="hd-searchwrap sb" id="srow"><form class="hd-search" id="sf" role="search"><label class="sr-only" for="sq">대학·학과·초성·줄임말 검색</label><input id="sq" name="q" value="" placeholder="대학 · 학과 · 입시 정보를 검색하세요" autocomplete="off" enterkeyhint="search"><button type="button" class="sqclear" id="sqx" aria-label="검색어 지우기" hidden>✕</button><button class="go" type="submit" aria-label="검색"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button><div class="dd" id="dd" hidden></div></form></div><div class="mpanel" id="mp" role="dialog" aria-modal="true" aria-label="전체 메뉴"></div></header>
+<main class="wrap" id="main" tabindex="-1"><div id="app"><section class="home-lead" id="ssrhero" aria-label="NEXORA"><h1 class="hero-title">NEXORA</h1><form class="home-search" role="search" onsubmit="event.preventDefault();var q=(this.querySelector('input[type=search]')||{}).value||'';q=q.trim();if(q)location.hash='#/s/'+encodeURIComponent(q)+'/';"><label class="sr-only" for="ssrhq">대학·학과·입시 정보 검색</label><input id="ssrhq" name="q" type="search" placeholder="대학 · 학과 · 입시 정보를 검색하세요" autocomplete="off" enterkeyhint="search"><button class="btn" type="submit">검색</button></form></section><script>if(location.hash&&location.hash!=="#/"&&location.hash!=="#"){var _h=document.getElementById("ssrhero");if(_h)_h.remove()}</script></div></main><aside id="aux" aria-label="화면 보조"><p id="srlive" class="sr-only" role="status" aria-live="polite"></p><button id="up" hidden aria-label="맨 위로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></aside>
 <footer class="ft" id="ft"></footer>
 <nav class="tabbar" id="tb" aria-label="하단 메뉴"></nav>
 <script>
@@ -1885,7 +1966,7 @@ const actPhase=e=>{
  const s0=e.ds,d0=e.de||e.ds;
  if(s0<=TODAY&&TODAY<=d0)return{k:1,lab:"접수 중",c:"s",d:fm(s0).slice(5)+" ~ "+fm(d0).slice(5)};
  if(s0>TODAY)return{k:2,lab:"접수 예정",c:"p",d:fm(s0)};
- return{k:4,lab:"마감",c:"x",d:""};
+ return{k:4,lab:"모집 종료",c:"x",d:""};
 };
 /* 지금 화면에 보여 줄 활동인지: 상시(0) · 접수 중(1) · 접수 예정(2)만 노출. 접수 기간이 지난 회차는 데이터에 남아 있어도 화면에는 나오지 않음 */
 const actLive=e=>{const k=actPhase(e).k;return k===0||k===1||k===2};
@@ -1964,49 +2045,83 @@ function actPage(fld){
  </section>
  <p class="note">주최·대상·일정은 각 기관의 공식 공고를 요약한 것입니다(공고 확인일 ${UPD} · 최근 점검일 ${FRESHD()}). 접수 기간이 지나면 이 목록에서 자동으로 빠지며, 다음 회차 일정은 각 기관 공고에서 확인하세요.</p>`}
 
+/* 메인 화면 활동 카드: 활동명·마감일·모집 대상·한 줄 설명·버튼만 보여 줍니다.
+   상세 소개·참가 방법·장소·팁·해시태그·출처는 상세 화면(#/d/)에서 확인합니다. */
+const actState=e=>{const ph=actPhase(e);if(ph.k===1){const b=dueB(e);return b&&b.c==="is-soon"?{l:"마감 임박",c:"soon"}:{l:"모집 중",c:"open"}}if(ph.k===2)return{l:"모집 예정",c:"plan"};return{l:"일정 확인 필요",c:"unknown"}};
+const actMini=e=>{const src=e.u2&&/^https:\/\//.test(e.u2)?e.u2:e.u;const st=actState(e),b=dueB(e);
+ const cta=st.c==="soon"||st.c==="open"?"신청 페이지":"공고 확인";
+ return `<li class="actrow">
+ <div>
+  <div class="actrow-top"><a class="actrow-title" href="#/d/${id(e)}">${esc(e.n)}</a><span class="actstate ${st.c}">${st.l}</span>${b?`<span class="actdue ${b.c}" aria-label="${esc(b.a)}">${esc(b.t.replace(" 마감 임박",""))}</span>`:""}</div>
+  <p class="actrow-desc">${esc(e.d)}</p>
+  <p class="actrow-meta"><span>대상 <b>${e.tg?esc(e.tg):"공고 확인"}</b></span><span>마감 <b>${e.de?fm(e.de):"일정 확인 필요"}</b></span></p>
+ </div>
+ <div class="actrow-act"><a class="btn" href="${esc(src)}" target="_blank" rel="noopener noreferrer">${cta}</a><a class="btn s" href="#/d/${id(e)}">상세 보기</a></div>
+ </li>`};
+
 function home(){
  const T=t=>D.filter(e=>e.t===t),live=e=>stat(e)&&stat(e).c!=="x";
  const sc=T("일정").filter(live).sort((a,b)=>a.ds.localeCompare(b.ds));
- const dated=ACT().filter(e=>e.de).sort(actOrder),ops=(dated.length?dated:ACT().slice().sort(actOrder)).slice(0,3),allAct=ACT().length;
- const rv=ls.get("rv",[]).map(byN).filter(Boolean).slice(0,5),p=pf();
+ /* 활동: 지금 참여 가능한 것만. 신청 시작일보다 마감일이 빠른 잘못된 값과 같은 이름의 중복은 걸러 냅니다. */
+ const allAct=ACT(),seenAct=new Set();
+ const datedActs=allAct.filter(e=>{if(!e.de||(e.ds&&e.de<e.ds)||seenAct.has(e.n))return false;seenAct.add(e.n);return true});
+ const ops=datedActs.slice().sort((a,b)=>a.de.localeCompare(b.de)).slice(0,3);
+ const soonN=allAct.filter(e=>{const b=dueB(e);return !!b&&b.c==="is-soon"}).length;
+ const rv=ls.get("rv",[]).map(byN).filter(Boolean).slice(0,5);
+ const rc=rcOn()?ls.get("rc",[]).slice(0,6):[];
  const deptN=T("학과").length,uniN=T("대학").length,jobN=T("직업").length,srcN=cntS();
- const QUICK=[
-  ["#/t/"+enc("대학"),"university","대학·학과 검색","지역·유형·학과로 찾기"],
-  ["#/pyramid","layoutGrid","대학군 비교","대학군별 입결 비교"],
-  ["#/admission","info","입시 정보","전형·일정·모집요강"],
-  ["#/act","star","공모전·대외활동","공식 공고와 마감일"],
-  ["#/act/"+enc("진로·체험"),"compass","진로체험","지역·분야별 체험"],
-  ["#/g/"+enc("생활 지원")+"/"+enc("지원"),"bookmark","장학금·지원","장학·학자금 정보"],
-  ["#/roadmap","graduationCap","진학 가이드","준비 순서와 할 일"]
+ const CORE=[
+  ["#/analysis","chart","내 성적으로 대학 찾기","내신과 모의고사 성적을 넣으면 공개된 입결과 비교해 상향·적정·안정을 나눠 보여 드립니다.","성적 입력하고 찾기"],
+  ["#/explore","compass","관심 학과 및 진로 탐색","관심 학과의 교육과정과 개설 대학, 졸업 후 진출 분야를 한 흐름으로 볼 수 있습니다.","학과 탐색하기"],
+  ["#/compare","layoutGrid","대학 및 학과 비교","담아 둔 대학과 학과를 같은 기준으로 나란히 놓고 비교합니다.","비교하기"],
+  ["#/admission","info","입시 정보 확인","전형별 모집 인원과 수능 최저, 전년도 입결을 공식 자료 기준으로 확인하세요.","입시 정보 보기"]
  ];
- const pathCard=(kicker,icon,title,desc,list,href,cta)=>`<a class="path-card" href="${href}"><span class="path-kicker">${ico(icon)}${kicker}</span><h2>${title}</h2><p>${desc}</p><ul class="path-list">${list.map(x=>`<li>${x}</li>`).join("")}</ul><span class="path-cta"><span>${cta}</span></span></a>`;
+ const QUICK=[
+  ["#/t/"+enc("대학"),"university","대학 탐색","지역·유형별 대학과 입결"],
+  ["#/explore","graduationCap","학과 및 계열 탐색","계열·학과·진출 분야"],
+  ["#/analysis","chart","입시 분석","내 성적과 입결 비교"],
+  ["#/act","star","진로 및 활동","공모전·진로체험·장학"]
+ ];
+ const MORE=[
+  ["#/pyramid","university","대학 피라미드","대학군별 입결을 층으로 나눠 비교합니다."],
+  ["#/analysis","chart","진학 분석","내 성적과 희망 조건으로 지원 가능한 대학을 봅니다."],
+  ["#/susi","clipboard","수시 6장","수시 지원 6장을 조합해 봅니다."],
+  ["#/record","fileText","학생부 분석","생활기록부 기록을 항목별로 정리해 봅니다."],
+  ["#/grades","chart","내신 분석","교과 성적을 넣어 평균과 학기별 추이를 계산합니다."],
+  ["#/compare","layoutGrid","대학 비교","담아 둔 대학과 학과를 표로 비교합니다."],
+  ["#/roadmap","map","진학 로드맵","무엇부터 준비할지 순서를 안내합니다."],
+  ["#/adm","info","전형·입결 상세","전형별 입결과 모집요강을 항목별로 확인합니다."]
+ ];
  return `<section class="home-lead">
-  <p class="hero-kicker">직업 · 학과 · 대학 · 활동</p>
   <h1 class="hero-title">NEXORA</h1>
-  <p class="hero-sub">더 넓게, 더 깊게.</p>
   <form class="home-search" id="hsf" role="search">
-   <label class="sr-only" for="hq">대학·학과·계열·전형·공모전·진로체험·장학금 통합 검색</label>
-   <input id="hq" name="q" type="search" placeholder="대학·학과·전형 검색 (예: 행정학과, ㄱㄹㄷ)" autocomplete="off" enterkeyhint="search">
+   <label class="sr-only" for="hq">대학·학과·입시 정보 통합 검색</label>
+   <input id="hq" name="q" type="search" placeholder="대학 · 학과 · 입시 정보를 검색하세요" autocomplete="off" enterkeyhint="search" aria-describedby="hqhelp">
    <button class="btn" type="submit">검색</button>
+   <div class="dd" id="hdd" hidden></div>
   </form>
-  <p class="home-hints"><b>예:</b><a href="#/s/${enc("고대")}/">고대</a><a href="#/s/${enc("ㄱㄹㄷ")}/">ㄱㄹㄷ</a><a href="#/s/${enc("간호학과")}/">간호학과</a><a href="#/s/${enc("행정학과")}/">행정학과</a></p>
+  <p class="sr-only" id="hqhelp">대학 이름이나 학과명, 초성(예: ㄱㄹㄷ), 전형 이름으로 찾을 수 있습니다.</p>
+  <div class="home-terms">
+   ${rc.length?`<div class="home-term"><b>최근 검색어</b><div class="kwchips">${rc.map(x=>`<a class="kwchip" href="#/s/${enc(x)}/">${esc(x)}</a>`).join("")}</div><button type="button" class="kwclear" data-rchome-clr>전체 삭제</button></div>`:""}
+   <div class="home-term"><b>인기 검색어</b><div class="kwchips">${POP_Q.map(x=>`<a class="kwchip" href="#/s/${enc(x)}/">${esc(x)}</a>`).join("")}</div></div>
+  </div>
  </section>
- <div class="paths" aria-label="진로 탐색 시작 경로">
- ${pathCard("성적 · 입결","clipboard","내 성적으로 대학 찾기","내신과 희망 조건을 넣으면 공개된 입결과 비교해 상향·적정·안정을 나눠 보여드립니다.",["진학 프로필 등록·수정","내신 등급제 선택(5등급제·9등급제)","학년·학기별 성적과 모의고사 입력","관심 지역·계열·희망 대학·학과 설정","입력한 조건으로 대학 탐색"],"#/analysis","성적 입력하고 대학 찾기 →")}
- ${pathCard("관심 분야 · 계열","compass","관심 학과·진로 탐색","관심 학과를 검색하거나 계열별로 둘러보고, 교육과정과 개설 대학, 졸업 후 진출 분야까지 이어서 확인하세요.",["관심 학과 검색·계열별 탐색","학과별 교육과정·주요 과목 확인","관심 학과 개설 대학 확인","졸업 후 진출 분야·관련 직업","관련 진로체험·공모전 연결"],"#/explore","관심 학과 찾기 →")}
+ <div class="paths" aria-label="핵심 기능">
+ ${CORE.map(c=>`<a class="path-card" href="${c[0]}"><span class="path-icon">${ico(c[1])}</span><h2>${c[2]}</h2><p>${c[3]}</p><span class="path-cta"><span>${c[4]}${ico("chevronRight")}</span></span></a>`).join("")}
  </div>
- <details class="home-more" style="margin-top:10px"><summary>최근 검색어 · 인기 검색어</summary><div class="hm-body">${sbox("",true)}</div></details>
  <section class="quicksec" id="quick" aria-labelledby="quick-h">
-  <div class="sh2"><h2 id="quick-h">필요할 때 바로 찾기</h2><small>관심 있는 항목부터</small></div>
+  <div class="sh2"><h2 id="quick-h">빠른 메뉴</h2><small>자주 찾는 화면</small></div>
   <div class="quickgrid">${QUICK.map(x=>`<a class="quick-card" href="${x[0]}">${ico(x[1])}<b>${x[2]}</b><small>${x[3]}</small></a>`).join("")}</div>
  </section>
- ${dash()}
- <section class="home-feed sec"><div class="sh2"><h2>마감이 가까운 활동</h2><small><a href="#/act">전체 ${allAct}건</a></small></div>
-  ${ops.length?`<ul class="cards">${ops.map(actCard).join("")}</ul>`:`<div class="notice">지금 신청할 수 있는 활동이 없습니다. <a href="#/act">전체 목록</a>에서 분야를 골라 보세요.</div>`}
-  <p class="meta">마감일과 신청 가능 여부는 각 기관의 공식 공고를 기준으로 표시했습니다. 신청 전 공고를 다시 확인하세요.</p>
+ <section class="home-feed sec" aria-labelledby="feed-h">
+  <div class="sh2"><h2 id="feed-h">공모전 · 대외활동</h2><span class="actsum">마감 임박 <b>${soonN}</b>건 · <a href="#/act">전체 ${allAct.length}건 보기</a></span></div>
+  <p class="meta" style="margin-top:0">지금 신청할 수 있는 활동을 마감이 가까운 순으로 보여 드립니다. 상세 소개와 참가 방법은 상세 화면에서 확인하세요.</p>
+  ${ops.length?`<ul class="acts">${ops.map(actMini).join("")}</ul>`:`<div class="actempty"><b>지금 신청할 수 있는 활동이 없습니다</b><span>모집 기간이 끝난 활동은 이 목록에서 자동으로 빠집니다. 전체 목록에서 분야별로 찾아보세요.</span><a class="btn s" href="#/act">전체 활동 보기</a></div>`}
+  <p class="meta">마감일과 신청 가능 여부는 각 기관의 공식 공고를 기준으로 표시했습니다. 신청 전 공고를 다시 확인하세요. · 최근 점검일 ${FRESHD()}</p>
  </section>
- ${rv.length?`<section class="sec"><div class="sh2"><h2>최근 본 정보</h2><small><a href="#/saved">관심 목록</a></small></div><div class="kwrow" style="margin-top:0">${rv.map(e=>`<a href="#/d/${id(e)}">${esc(e.n)}</a>`).join("")}</div></section>`:""}
- <details class="home-more"><summary>계열 · 지역 · 대학 유형으로 더 둘러보기</summary><div class="hm-body">
+ ${dash()}
+ <details class="home-more"><summary>더 둘러보기</summary><div class="hm-body">
+  <p class="lab">전문 메뉴</p><div class="mmgrid">${MORE.map(m=>`<a class="mmitem" href="${m[0]}"><b>${ico(m[1])}${m[2]}</b><small>${m[3]}</small></a>`).join("")}</div>
   <p class="lab">관심 계열</p><div class="kwrow" style="margin-top:0">${FI.map(f=>`<a href="#/f/${enc(f)}/">${f} ${D.filter(e=>e.t==="학과"&&e.f===f).length}</a>`).join("")}</div>
   <p class="lab">지역별 대학</p><div class="kwrow" style="margin-top:0">${RG.map(r=>`<a href="#/s/${enc(r+" 대학")}/">${r} ${D.filter(e=>e.t==="대학"&&e.rg===r).length}</a>`).join("")}</div>
   <p class="lab">대학 유형</p><div class="kwrow" style="margin-top:0">${[["gn","4년제 일반대"],["edu","교육대"],["col","전문대학"],["sp","특성화·사이버·방통대"]].map(([k,l])=>`<button class="chip" type="button" data-itype="${k}">${l} ${D.filter(e=>e.t==="대학"&&e.it===k).length}</button>`).join("")}</div>
@@ -2014,6 +2129,7 @@ function home(){
   <p class="lab">안내</p><div class="kwrow" style="margin-top:0"><a href="#/grade">5등급제·9등급제 안내</a><a href="#/glossary">입시 용어</a><a href="#/roadmap">진학 로드맵</a></div>
   <p class="lab">다음 일정</p>${sc.length?`<ol class="tline">${sc.slice(0,3).map(tlItem).join("")}</ol>`:`<p class="meta">예정된 일정이 없습니다.</p>`}
  </div></details>
+ ${rv.length?`<section class="sec"><div class="sh2"><h2>최근 본 정보</h2><small><a href="#/saved">관심 목록</a></small></div><div class="kwrow" style="margin-top:0">${rv.map(e=>`<a href="#/d/${id(e)}">${esc(e.n)}</a>`).join("")}</div></section>`:""}
  <div class="home-stats" aria-label="데이터 현황"><span>학과 상세 <b>${deptN}</b></span><span>대학 <b>${uniN}</b></span><span>직업 <b>${jobN}</b></span><span>공식 출처 <b>${srcN}</b></span><span>원자료 기준일 <b>${UPD}</b></span><span>최근 점검일 <b>${FRESHD()}</b></span></div>
  ${noticeStrip()}
  ${glossBlock()}`;
@@ -2126,7 +2242,6 @@ function admPage(u0){
  </section>`;
 }
 function initHome(){
- const f=$("#hsf");if(f&&!f.dataset.b){f.dataset.b="1";f.addEventListener("submit",e=>{e.preventDefault();const i=$("#hq");if(i)go(i.value)})}
  const x=$("#exf");if(x&&!x.dataset.b){x.dataset.b="1";x.addEventListener("submit",e=>{e.preventDefault();const i=$("#exq");if(i)go(i.value)})}
 }
 /* 표가 화면보다 넓으면 넘겨 보라는 안내를 붙이고, 맨 위로 버튼 상태를 맞춥니다. */
@@ -2671,6 +2786,9 @@ function trackRecent(p){const v=p[1]||"";const map={analysis:"나의 진학 분�
  try{const a=(ls.get("rf",[])||[]).filter(x=>x&&x.h!==h);a.unshift({h:h,t:String(label).slice(0,40),at:new Date().toISOString()});ls.set("rf",a.slice(0,RFMAX))}catch(e){}}
 function route(){
  const app=$("#app"),p=parts(),v=p[1]||"";
+ /* 화면마다 헤더 검색 노출을 다르게 합니다. 첫 화면은 메인 검색창만 쓰고, 모바일에서는 검색 아이콘으로 펼칩니다. */
+ document.documentElement.dataset.route=v||"home";
+ const _sw=$("#srow");if(_sw)_sw.classList.remove("on");const _sbtn=$("#hsb");if(_sbtn)_sbtn.setAttribute("aria-expanded","false");
  $("#nav").innerHTML=NAV.map((m,_i)=>`<a class="m m${_i+1} ${(m[2]===""&&!v)||v===m[2]||(v==="t"&&p[2]===m[2])||((v==="profile"||v==="sim")&&m[2]==="analysis")||((v==="data"||v==="glossary")&&m[2]==="admission")||((v==="grp"||v==="dr")&&m[2]==="pyramid")||(v==="act"&&m[2]==="act")?"on":""}" href="${m[1]}">${m[2]==="compare"&&cn()?`비교 (${cn()})`:m[0]}</a>`).join("")+authLink();
  $("#tb").innerHTML=[["홈","#/",!v,"house"],["내 분석","#/analysis",["analysis","profile","sim"].includes(v),"chart"],["대학","#/pyramid",["pyramid","grp","dr"].includes(v)||(v==="t"&&p[2]==="대학"),"university"],["학과","#/t/"+enc("학과"),(v==="t"&&p[2]==="학과"),"graduationCap"],["관심","#/saved",v==="saved","bookmark"]].map(x=>`<a href="${x[1]}" class="${x[2]?"on":""}">${ico(x[3])}<span>${x[0]}</span></a>`).join("");
  [...document.querySelectorAll("#nav a.m")].forEach(a=>{if(a.classList.contains("on"))a.setAttribute("aria-current","page")});
@@ -2688,17 +2806,21 @@ const csvUnq=s=>String(s==null?"":s).trim().replace(/^"(.*)"$/,"$1").replace(/^'
 const dl=(name,text)=>{try{const b=new Blob(["\ufeff"+text],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){alert("파일을 만들지 못했습니다: "+e.message)}};
 function go(q){q=q.trim();if(!q)return;if(prefs().rc)ls.set("rc",[q,...ls.get("rc",[]).filter(x=>x!==q)].slice(0,8));location.hash="#/s/"+enc(q)+"/"}
 const rcOn=()=>!!prefs().rc;
-function initSearch(){
- const i=$("#sq"),dd=$("#dd");if(!i||i.dataset.bound)return;i.dataset.bound="1";let idx=-1;
- const show=()=>{const v=i.value.trim();let h="";const sx=$("#sqx");if(sx)sx.hidden=!i.value;
-  if(!v){const rc=rcOn()?ls.get("rc",[]):[];if(!rcOn())h+=`<div class="sh">최근 검색어 저장이 꺼져 있습니다<button type="button" data-set="rc:1">저장 켜기</button></div>`;else if(rc.length)h+=`<div class="sh">최근 검색어<button data-clr type="button">전체 삭제</button></div>`+rc.map(x=>`<div class="si" data-q="${esc(x)}"><span class="si-txt"><span class="si-ico">${ICO.clock}</span>${esc(x)}</span><b data-del="${esc(x)}" aria-label="${esc(x)} 삭제">✕</b></div>`).join("");h+=`<div class="sh">인기 검색어<i>예시</i></div>`+POP.map(x=>`<div class="si" data-q="${esc(x)}"><span class="si-txt"><span class="si-ico">${ICO.search}</span>${x}</span></div>`).join("")}
+/* 검색 자동완성: 헤더 검색창과 메인 검색창이 같은 규칙을 씁니다. */
+function bindSuggest(i,dd,opts){
+ if(!i||!dd||i.dataset.bound)return;i.dataset.bound="1";opts=opts||{};let idx=-1;
+ const form=i.closest("form");
+ const show=()=>{const v=i.value.trim();let h="";const sx=i.id==="sq"?$("#sqx"):null;if(sx)sx.hidden=!i.value;
+  if(!v){if(opts.inlineEmpty){dd.innerHTML="";dd.hidden=true;return}const rc=rcOn()?ls.get("rc",[]):[];if(!rcOn())h+=`<div class="sh">최근 검색어 저장이 꺼져 있습니다<button type="button" data-set="rc:1">저장 켜기</button></div>`;else if(rc.length)h+=`<div class="sh">최근 검색어<button data-clr type="button">전체 삭제</button></div>`+rc.map(x=>`<div class="si" data-q="${esc(x)}"><span class="si-txt"><span class="si-ico">${ICO.clock}</span>${esc(x)}</span><b data-del="${esc(x)}" aria-label="${esc(x)} 삭제">✕</b></div>`).join("");h+=`<div class="sh">인기 검색어<i>예시</i></div>`+POP.map(x=>`<div class="si" data-q="${esc(x)}"><span class="si-txt"><span class="si-ico">${ICO.search}</span>${x}</span></div>`).join("")}
   else{const res=search(v)||[],m=res.slice(0,6).map(x=>x.e),cnt={};res.forEach(x=>cnt[x.e.t]=(cnt[x.e.t]||0)+1);   const cats=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,6);
    h=m.map(e=>`<div class="si" data-q="${esc(e.n)}"><span class="si-txt"><span class="si-ico">${ICO.search}</span>${esc(e.n)}</span><small>${e.t}</small></div>`).join("")+`<div class="si" data-q="${esc(v)}"><span class="si-txt"><span class="si-ico">${ICO.search}</span>‘${esc(v)}’ 전체 결과 ${res.length}건 보기</span><small>통합 검색</small></div>`+(cats.length?`<div class="sh">분야별 결과${cats.map(k=>`<i>${k} ${cnt[k]}</i>`).join("")}</div>`:"")+`<div class="sh">관련 검색어</div>`+[" 관련 직업"," 관련 대학"," 진로 체험"].map(x=>`<div class="si" data-q="${esc(v+x)}"><span class="si-txt"><span class="si-ico">${ICO.ext}</span>${esc(v+x)}</span></div>`).join("")}
-  dd.innerHTML=h;dd.hidden=false;idx=-1};
+  dd.innerHTML=h;dd.hidden=!h;idx=-1};
  i.addEventListener("focus",show);i.addEventListener("input",show);
- i.addEventListener("keydown",e=>{const it=[...dd.querySelectorAll(".si")];if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();idx=(idx+(e.key==="ArrowDown"?1:-1)+it.length)%it.length;it.forEach((x,k)=>x.classList.toggle("sel",k===idx));if(it[idx])i.value=it[idx].dataset.q}else if(e.key==="Escape")dd.hidden=true});
- $("#sf").addEventListener("submit",e=>{e.preventDefault();go(i.value)});
+ i.addEventListener("keydown",e=>{const it=[...dd.querySelectorAll(".si")];if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(!it.length)return;e.preventDefault();idx=(idx+(e.key==="ArrowDown"?1:-1)+it.length)%it.length;it.forEach((x,k)=>x.classList.toggle("sel",k===idx));if(it[idx])i.value=it[idx].dataset.q}else if(e.key==="Escape")dd.hidden=true});
+ if(form&&!form.dataset.bsub){form.dataset.bsub="1";form.addEventListener("submit",e=>{e.preventDefault();if(i.value.trim())go(i.value)})}
 }
+function initSearch(){bindSuggest($("#sq"),$("#dd"));bindSuggest($("#hq"),$("#hdd"),{inlineEmpty:1})}
+
 document.addEventListener("click",e=>{const t=e.target;
  if(t.closest("details.fold>summary"))setTimeout(enhancePage,80);
  if(!t.closest(".mm"))document.querySelectorAll(".mm-b:not([hidden])").forEach(d=>{d.hidden=true;const b=d.parentElement.querySelector("[data-mm]");if(b)b.setAttribute("aria-expanded","false")});
@@ -2710,6 +2832,8 @@ document.addEventListener("click",e=>{const t=e.target;
  const _ci=t.closest("[data-cmpi]");if(_ci){CMPI=+_ci.dataset.cmpi||0;KEEP=true;route();return}
  if(t.closest(".skip-link")){e.preventDefault();const _m=document.getElementById("main");if(_m){_m.focus();if(!location.hash.startsWith("#/"))history.replaceState(null,"",location.pathname+location.search+(location.hash||"#/"))}return}
  if(t.closest("#mnavb")){MOPEN?closeMenu(true):openMenu();return}
+ if(t.closest("#hsb")){const sw=$("#srow"),sb=$("#hsb");if(!sw)return;const on=sw.classList.toggle("on");sb.setAttribute("aria-expanded",on?"true":"false");if(on)setTimeout(()=>{const i=$("#sq");if(i)i.focus()},40);return}
+ if(t.closest("[data-rchome-clr]")){ls.set("rc",[]);KEEP=true;route();toast("최근 검색어를 지웠습니다");return}
  if(t.closest("[data-mpclose]")){closeMenu(true);return}
  const cm2=t.closest("[data-chipmore]");if(cm2){const ex=cm2.closest(".ex"),open=ex.classList.toggle("open");cm2.textContent=open?"접기":"+"+cm2.dataset.chipmore+"개 더";return}
  if(t.closest("[data-susiadd]")){susiAdd();return}
@@ -2756,6 +2880,7 @@ document.addEventListener("click",e=>{const t=e.target;
  if(t.closest("[data-cmpclr]")){ls.set("cp",{});route();return}
  const f=t.closest("[data-f]");if(f){const n=f.dataset.f,a=fi();ls.set("fi",a.includes(n)?a.filter(x=>x!==n):[...a,n]);route();return}
  const dd=$("#dd");if(dd&&!t.closest(".sb"))dd.hidden=true;
+ const hd=$("#hdd");if(hd&&!t.closest("#hsf"))hd.hidden=true;
 });
 document.addEventListener("change",e=>{const t=e.target;
  if(t.matches&&t.matches("[data-settoggle]")){const k=t.dataset.settoggle;setPref(k,k==="motion"?(t.checked?"reduce":"full"):(t.checked?1:0));return}
@@ -2767,6 +2892,8 @@ window.addEventListener("keydown",e=>{
     if(MOPEN){e.preventDefault();closeMenu(true);return}
     const mp=$("#mp");if(mp&&mp.classList.contains("on")){closeMenu(true);return}
     const dd=$("#dd");if(dd)dd.hidden=true;
+    const hd=$("#hdd");if(hd)hd.hidden=true;
+    const sw=$("#srow");if(sw&&sw.classList.contains("on")){sw.classList.remove("on");const sb=$("#hsb");if(sb)sb.setAttribute("aria-expanded","false")}
     const sq=$("#sq");if(sq&&document.activeElement===sq)sq.blur();
     return;
   }
