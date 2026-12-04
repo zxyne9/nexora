@@ -754,7 +754,7 @@ try {
   const axeSrc2 = await (await ap.request.get("https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js")).text();
   await dash("user");
   await ap.addScriptTag({ content: axeSrc2 });
-  const av = await ap.evaluate(async () => { const r = await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }); return r.violations.map((x) => `${x.id}(${x.nodes.length})`); });
+  const av = await ap.evaluate(async () => { const r = await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }); return r.violations.map((x) => `${x.id}(${x.nodes.length}: ${x.nodes.map((n) => { const el = document.querySelector(n.target[0]); const cs = el ? getComputedStyle(el) : {}; return (n.target || []).join(" ") + " :: " + String(n.html).slice(0, 70) + " [c=" + cs.color + " bg=" + cs.backgroundColor + " fs=" + cs.fontSize + " w=" + cs.fontWeight + " theme=" + document.documentElement.dataset.theme + "]"; }).slice(0, 2).join(" / ")})`); });
   av.length ? bad(`접근성 마이페이지: ${av.join(", ")}`) : ok("접근성 마이페이지 위반 0");
 } catch (e) { warn("마이페이지 접근성을 건너뜁니다: " + String(e).slice(0, 60)); }
 /* 경로 안내: 다른 화면에서도 현재 위치가 보입니다. */
@@ -1061,6 +1061,70 @@ const nNoDept = await page.evaluate(() => document.querySelector("#app").innerTe
 await page.evaluate(() => { ls.set("prof", null); ls.set("pf", null); ls.set("cp", {}); resetPrefs(); });
 
 
+/* (11) 2026-12-04: 미디어커뮤니케이션 특수 표시 제거 · 최근 점검일 · 학과 개설 여부 */
+{
+  await go("#/", 1400);
+  const menu = await page.evaluate(() => ({
+    nav: [...document.querySelectorAll("#nav a.m")].map((a) => a.textContent.trim()),
+    foot: (document.querySelector("#ft") || {}).innerText || "",
+    body: (document.querySelector("#app") || {}).innerText || "",
+  }));
+  !menu.nav.includes("미커 학과") && !menu.nav.some((x) => /미커/.test(x))
+    ? ok(`메뉴에서 미디어커뮤니케이션 전용 항목 제거(상단 ${menu.nav.length}개)`)
+    : bad(`메뉴에 미디어커뮤니케이션 전용 항목이 남아 있음: ${menu.nav.filter((x) => /미커/.test(x)).join(",")}`);
+  !/미커 개설|미커 학과/.test(menu.foot + menu.body)
+    ? ok("푸터·첫 화면에서 미디어커뮤니케이션 전용 링크 제거")
+    : bad("첫 화면·푸터에 미디어커뮤니케이션 전용 링크가 남아 있습니다");
+
+  const srch = await page.evaluate(() => ({ a: (search("미컴") || []).length, b: (search("미디어커뮤니케이션") || []).length }));
+  srch.a > 0 && srch.b > 0
+    ? ok(`검색은 다른 학과와 동일하게 동작('미컴' ${srch.a}건 · '미디어커뮤니케이션' ${srch.b}건)`)
+    : bad(`미디어커뮤니케이션 검색 이상 ${JSON.stringify(srch)}`);
+
+  const fresh = await page.evaluate(() => ({
+    stats: (document.querySelector(".home-stats") || {}).innerText || "",
+    foot: (document.querySelector("#ft") || {}).innerText || "",
+  }));
+  /최근 점검일\s*2026-12-04/.test(fresh.stats) && /최근 점검일 2026-12-04/.test(fresh.foot)
+    ? ok("첫 화면·푸터에 원자료 기준일과 함께 최근 점검일(2026-12-04) 표시")
+    : bad(`최근 점검일 표시 이상: ${fresh.stats.replace(/\n/g, " ")} / ${/최근 점검일/.test(fresh.foot)}`);
+
+  await go("#/d/" + encodeURIComponent("미디어커뮤니케이션학과"), 2400);
+  await page.waitForSelector(".opbox", { timeout: 12000 }).catch(() => {});
+  const opened = await page.evaluate(() => {
+    const b = document.querySelector(".opbox");
+    return { t: b ? b.innerText : "", rows: document.querySelectorAll(".opbox tbody tr").length, links: document.querySelectorAll('.opbox tbody tr a[href^="#/d/"]').length };
+  });
+  /개설됨/.test(opened.t) && opened.rows >= 10 && opened.links >= 10
+    ? ok(`학과 상세 개설 여부: 개설됨 · 개설 대학 ${opened.rows}곳(모집단위 이름 표시)`)
+    : bad(`학과 개설 여부 표시 이상(행 ${opened.rows}, 링크 ${opened.links})`);
+
+  await go("#/d/" + encodeURIComponent("뷰티디자인과"), 2200);
+  await page.waitForSelector(".opbox", { timeout: 12000 }).catch(() => {});
+  const noneOpen = await page.evaluate(() => (document.querySelector(".opbox") || {}).innerText || "");
+  /원자료 기준 미수록/.test(noneOpen) && /개설되지 않았다는 뜻은 아니며/.test(noneOpen)
+    ? ok("학과 상세 개설 여부: 원자료 미수록과 그 이유를 함께 표시")
+    : bad(`개설 여부 미수록 안내가 없습니다: ${noneOpen.slice(0, 90).replace(/\s+/g, " ")}`);
+
+  await go("#/act", 2000);
+  const act = await page.evaluate(() => ({
+    head: (document.querySelector("#app .meta") || {}).textContent || "",
+    chips: [...document.querySelectorAll(".card .chips")].map((x) => x.innerText).join(" "),
+  }));
+  /최근 점검일 2026-12-04/.test(act.head) && /점검 2026-12-04/.test(act.chips)
+    ? ok("공모전 화면: 최근 점검일과 카드별 점검일 표시")
+    : bad(`공모전 점검일 표시 이상(${act.head.slice(0, 40)} / ${/점검 2026-12-04/.test(act.chips)})`);
+
+  await go("#/admission", 2000);
+  const chk = await page.evaluate(() => ({
+    sec: (document.querySelector("#adm-check") || {}).innerText || "",
+    rows: document.querySelectorAll("#adm-check tbody tr").length,
+  }));
+  /자료 점검 현황/.test(chk.sec) && chk.rows >= 5
+    ? ok(`입시 정보: 자료 점검 현황 표 ${chk.rows}행`)
+    : bad(`자료 점검 현황 표 이상(${chk.rows}행)`);
+}
+
 /* 9. 접근성(axe) --------------------------------------------------------- */
 try {
   const axeSrc = await (await page.request.get("https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js")).text();
@@ -1070,7 +1134,7 @@ try {
     await page.addScriptTag({ content: axeSrc });
     const v = await page.evaluate(async () => {
       const r = await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } });
-      return r.violations.map((x) => `${x.id}(${x.nodes.length})`);
+      return r.violations.map((x) => `${x.id}(${x.nodes.length}: ${x.nodes.map((n) => { const el = document.querySelector(n.target[0]); const cs = el ? getComputedStyle(el) : {}; return (n.target || []).join(" ") + " :: " + String(n.html).slice(0, 70) + " [c=" + cs.color + " bg=" + cs.backgroundColor + " fs=" + cs.fontSize + " w=" + cs.fontWeight + " theme=" + document.documentElement.dataset.theme + "]"; }).slice(0, 2).join(" / ")})`);
     });
     v.length ? bad(`접근성 ${h}: ${v.join(", ")}`) : ok(`접근성 ${h} 위반 0`);
   }
@@ -1078,7 +1142,7 @@ try {
   await page.addScriptTag({ content: axeSrc });
   const sv = await page.evaluate(async () => {
     const r = await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } });
-    return r.violations.map((x) => `${x.id}(${x.nodes.length})`);
+    return r.violations.map((x) => `${x.id}(${x.nodes.length}: ${x.nodes.map((n) => { const el = document.querySelector(n.target[0]); const cs = el ? getComputedStyle(el) : {}; return (n.target || []).join(" ") + " :: " + String(n.html).slice(0, 70) + " [c=" + cs.color + " bg=" + cs.backgroundColor + " fs=" + cs.fontSize + " w=" + cs.fontWeight + " theme=" + document.documentElement.dataset.theme + "]"; }).slice(0, 2).join(" / ")})`);
   });
   sv.length ? bad(`접근성 정적 페이지: ${sv.join(", ")}`) : ok("접근성 정적 페이지 위반 0");
   // 다크 모드에서도 대비·이름·역할 위반이 없는지 확인합니다.
@@ -1090,7 +1154,7 @@ try {
     await page.addScriptTag({ content: axeSrc });
     const dv = await page.evaluate(async () => {
       const r = await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } });
-      return r.violations.map((x) => `${x.id}(${x.nodes.length})`);
+      return r.violations.map((x) => `${x.id}(${x.nodes.length}: ${x.nodes.map((n) => { const el = document.querySelector(n.target[0]); const cs = el ? getComputedStyle(el) : {}; return (n.target || []).join(" ") + " :: " + String(n.html).slice(0, 70) + " [c=" + cs.color + " bg=" + cs.backgroundColor + " fs=" + cs.fontSize + " w=" + cs.fontWeight + " theme=" + document.documentElement.dataset.theme + "]"; }).slice(0, 2).join(" / ")})`);
     });
     dv.length ? bad(`다크 접근성 ${h}: ${dv.join(", ")}`) : ok(`다크 접근성 ${h} 위반 0`);
   }

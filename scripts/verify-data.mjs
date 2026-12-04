@@ -176,6 +176,52 @@ say(`전공심화 ${Object.keys(deep).length}곳 · ${deepRows}행`);
   }
 }
 
+/* 4-4. 최근 점검일(data/freshness.json) ---------------------------------- */
+{
+  let fr = null;
+  try { fr = await readJSON("data/freshness.json"); } catch (e) { err(`data/freshness.json을 읽지 못했습니다: ${e.message}`); }
+  if (fr) {
+    const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ""));
+    const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
+    const meta = fr._meta || {};
+    const T = Array.isArray(fr.targets) ? fr.targets : [];
+    const A2 = Array.isArray(fr.activities) ? fr.activities : [];
+    if (!isDate(meta.checkedAt)) err(`최근 점검일(_meta.checkedAt)이 YYYY-MM-DD가 아닙니다: ${meta.checkedAt}`);
+    if (isDate(meta.checkedAt) && meta.checkedAt > today) err(`최근 점검일(${meta.checkedAt})이 오늘(${today})보다 뒤입니다`);
+    if (!isDate(meta.updated)) err(`_meta.updated가 YYYY-MM-DD가 아닙니다: ${meta.updated}`);
+    if (T.length < 5) err(`점검 대상이 ${T.length}곳입니다(실서버·입학처 4곳 이상이어야 합니다)`);
+    let badT = 0, badD = 0, futureT = 0;
+    for (const t of T) {
+      if (!t.id || !t.name || !t.status) badT++;
+      if (!/^https?:\/\//.test(String(t.url || ""))) badT++;
+      if (t.checkedAt && !isDate(t.checkedAt)) badD++;
+      if (isDate(t.checkedAt) && t.checkedAt > today) futureT++;
+    }
+    if (badT) err(`점검 대상에 id·이름·주소·결과가 빠진 항목: ${badT}건`);
+    if (badD) err(`점검 대상 확인일 형식 오류: ${badD}건`);
+    if (futureT) err(`점검 대상 확인일이 미래인 항목: ${futureT}건`);
+    const OK = new Set(["신청 가능", "마감 임박", "마감됨", "일정 확인 필요", "신청 예정"]);
+    let badA = 0, badStatus = 0, badLink = 0;
+    for (const a of A2) {
+      if (!a.name) badA++;
+      if (!OK.has(a.status)) badStatus++;
+      if (!/^https?:\/\//.test(String(a.url || ""))) badLink++;
+      if (a.deadline && !isDate(a.deadline)) badA++;
+    }
+    if (badA) err(`공모전 점검 기록의 이름·마감일 형식 오류: ${badA}건`);
+    if (badStatus) err(`공모전 마감 상태가 정해진 값이 아님: ${badStatus}건`);
+    if (badLink) err(`공모전 공식 주소가 https가 아닌 항목: ${badLink}건`);
+    /* 원자료 기준일은 별도(_meta.checkedAt)로 두고, 이 파일에서 원자료 날짜를 바꾸지 않는지 확인합니다. */
+    if (fr.sourceDates) warn("freshness.json에 sourceDates가 있으면 _meta.sourceDates 로 옮겨 주세요");
+    if (!indexHtml.includes("data/freshness.json")) err("index.html이 data/freshness.json을 불러오지 않습니다");
+    const swText = await readText("sw.js");
+    if (!swText.includes("data/freshness.json")) err("sw.js 캐시 목록에 data/freshness.json이 없습니다");
+    if (!/최근 점검일/.test(indexHtml)) err("index.html에 '최근 점검일' 표시가 없습니다");
+    const unconfirmed = A2.filter((a) => a.deadline && !a.deadlineConfirmed).length;
+    say(`최근 점검일 ${meta.checkedAt} · 점검 대상 ${T.length}곳(${T.filter((t) => t.status === "정상").length}곳 정상) · 공모전 ${A2.length}건(마감일 문구 미확인 ${unconfirmed}건)`);
+  }
+}
+
 /* 5. 대학 목록 일치 ------------------------------------------------------- */
 const seoUnis = seo.unis || [];
 if (seoUnis.length < 169) err(`seo-meta 대학이 ${seoUnis.length}곳(169곳 이상이어야 합니다)`);
