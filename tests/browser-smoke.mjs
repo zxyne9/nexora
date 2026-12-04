@@ -833,6 +833,229 @@ await page.waitForTimeout(500);
 const saved2 = await page.evaluate(() => (ls.get("sv", []) || []).includes("행정학과"));
 saved1 && !saved2 ? ok("상세 화면에서 관심 저장·해제") : bad(`관심 저장 토글 이상 ${saved1}/${saved2}`);
 
+/* 8-5. 2026-12-04 서비스 개선 — 지시서 10가지 시나리오 ------------------ */
+await page.goto(base + "/#/", { waitUntil: "load" });
+await page.evaluate(() => { try { localStorage.clear(); localStorage.setItem("nxs", "{}"); } catch (e) {} });
+await go("#/", 1400);
+
+/* (1) 첫 화면: 메인·서브 카피, 동일 비중의 두 경로, 보조 카드 */
+const nHome = await page.evaluate(() => {
+  const paths = [...document.querySelectorAll(".path-card")];
+  return {
+    h1: ((document.querySelector("#app h1") || {}).textContent || "").replace(/\s+/g, " ").trim(),
+    sub: ((document.querySelector("#app .hero-sub") || {}).textContent || "").trim(),
+    paths: paths.map((x) => ({ h: (x.querySelector("h2") || {}).textContent || "", href: x.getAttribute("href"), w: Math.round(x.getBoundingClientRect().width), y: Math.round(x.getBoundingClientRect().top) })),
+    quick: document.querySelectorAll(".quick-card").length,
+    search: !!document.querySelector("#hsf #hq"),
+  };
+});
+nHome.h1 === "나에게 맞는 대학과 진로, NEXORA에서 시작하세요." ? ok("첫 화면 메인 카피") : bad(`첫 화면 메인 카피 다름: ${nHome.h1}`);
+nHome.sub === "성적 분석부터 대학 탐색, 학과 비교, 진로 활동까지. 진학에 필요한 모든 정보를 한곳에서 확인하세요." ? ok("첫 화면 서브 카피") : bad(`첫 화면 서브 카피 다름: ${nHome.sub}`);
+nHome.paths.length === 2 && nHome.paths[0].h === "내 성적으로 대학 찾기" && nHome.paths[1].h === "관심 학과·진로 탐색"
+  ? ok("첫 화면 두 경로 노출")
+  : bad(`두 경로 이상 ${JSON.stringify(nHome.paths)}`);
+nHome.paths.length === 2 && nHome.paths[0].w === nHome.paths[1].w && nHome.paths[0].y === nHome.paths[1].y
+  ? ok(`두 경로 동일 비중(각 ${nHome.paths[0].w}px, 같은 줄)`)
+  : bad(`두 경로 중요도 다름 ${JSON.stringify(nHome.paths)}`);
+nHome.quick >= 7 && nHome.search ? ok(`보조 카드 ${nHome.quick}개 · 첫 화면 검색`) : bad(`보조 카드/검색 이상 ${nHome.quick}/${nHome.search}`);
+
+/* (2) 성적 기반 경로: 프로필 → 분석 → 대학·전형 상세 */
+await page.evaluate(() => {
+  const p = { yr: "2", cur: "2022", sc: "5", sem: { "1-1": "1.8", "1-2": "1.7", "2-1": "1.6" }, sub: {}, mo: {}, pv: {}, cs: [], su: {}, pref: "any", mn: "any", iv: "any" };
+  ls.set("prof", p);
+  ls.set("pf", { dp: ["행정학과"], fi: ["사회"], rg: [], jb: [], ac: [], in: [] });
+});
+await go("#/analysis", 1800);
+const nAnalysis = await page.evaluate(() => {
+  const t = document.querySelector("#app").innerText;
+  return {
+    t,
+    summary: t.includes("5등급제"),
+    result: t.includes("내 성적으로 갈 수 있는 대학") || t.includes("판단 보류") || t.includes("상향"),
+    next: t.includes("다음 단계") && t.includes("대학 상세에서 전형 확인"),
+    noMix: t.includes("5등급제 성적과 바로 비교할 수 있는 공개 입결이 없습니다") || t.includes("판단 보류") || t.includes("상향"),
+  };
+});
+nAnalysis.summary && nAnalysis.result ? ok("성적 경로: 프로필 반영·분석 결과") : bad("성적 경로: 프로필·분석 결과 누락");
+nAnalysis.next ? ok("성적 경로: 다음 단계 안내") : bad("성적 경로: 다음 단계 안내 없음");
+nAnalysis.noMix ? ok("성적 경로: 5등급제·9등급제 비환산 처리") : bad("성적 경로: 등급제 혼합 처리 안내 없음");
+await go("#/d/경희대학교", 1900);
+const nUniv = await page.evaluate(() => ({ admLink: [...document.querySelectorAll("#app a")].some((a) => { try { return decodeURIComponent(a.getAttribute("href") || "").indexOf("/adm/경희대학교") >= 0; } catch (e) { return false; } }), depts: document.querySelectorAll("#udlist [data-ud]").length }));
+nUniv.admLink && nUniv.depts > 30 ? ok(`성적 경로: 대학 상세 → 전형 상세 링크(학과 ${nUniv.depts}개)`) : bad(`대학 상세 전형 링크 이상 ${JSON.stringify(nUniv)}`);
+
+/* (3) 관심 분야 기반 진로 경로: 계열 → 학과 → 상세 → 개설 대학·직업 → 활동 */
+await go("#/explore", 1500);
+const nExplore = await page.evaluate(() => ({
+  steps: document.querySelectorAll(".steprail li").length,
+  depts: document.querySelectorAll(".deptcard").length,
+  fields: document.querySelectorAll('#app a[href^="#/f/"]').length,
+  mine: document.querySelector("#ex-mine") ? document.querySelector("#ex-mine").innerText : "",
+  relUni: document.querySelectorAll('#ex-mine a[href^="#/d/"]').length,
+}));
+nExplore.steps === 6 && nExplore.depts >= 10 && nExplore.fields >= 6
+  ? ok(`진로 경로: 6단계·학과 ${nExplore.depts}개·계열 ${nExplore.fields}개`)
+  : bad(`진로 경로 허브 이상 ${JSON.stringify(nExplore)}`);
+/행정학과/.test(nExplore.mine) && nExplore.relUni > 0
+  ? ok("진로 경로: 내 관심 학과·개설 대학 연결")
+  : bad("진로 경로: 관심 학과 연결 없음");
+await page.click(".deptcard");
+await page.waitForTimeout(1500);
+const nDept = await page.evaluate(() => {
+  const t = document.querySelector("#app").innerText;
+  return { h1: (document.querySelector("#app h1") || {}).textContent || "", t, sec: ["교육 목표", "배우는 전공 과목", "졸업 후 진로", "개설 대학 확인"].filter((x) => t.includes(x)) };
+});
+nDept.h1 && nDept.sec.length === 4 ? ok(`진로 경로: 학과 상세(${nDept.sec.length}/4 항목)`) : bad(`학과 상세 항목 누락 ${JSON.stringify(nDept.sec)}`);
+
+/* (4) 입시 정보 신뢰성: 항목·자료 없음·출처·기준일·필터 */
+await go("#/adm", 1900);
+const nAdm = await page.evaluate(() => {
+  const c = document.querySelector(".adm-card");
+  const labels = c ? [...c.querySelectorAll(".adm-field dt")].map((x) => x.textContent) : [];
+  const t = document.querySelector("#app").innerText;
+  return { n: document.querySelectorAll(".adm-card").length, labels, t, links: [...document.querySelectorAll(".adm-card .adm-foot a")].map((a) => a.href) };
+});
+const needF = ["적용 학년도", "모집 단위·학과", "전형명", "전형 유형", "모집 인원", "경쟁률", "학생부 반영", "수능 최저", "면접", "입시 결과", "공개 기준", "자료 기준일"];
+needF.every((x) => nAdm.labels.includes(x)) ? ok(`전형 카드 항목 ${needF.length}개`) : bad(`전형 카드 항목 누락: ${needF.filter((x) => !nAdm.labels.includes(x)).join(", ")}`);
+/자료 없음|공식 모집요강 확인/.test(nAdm.t) && /공식 출처/.test(nAdm.t) ? ok("전형 카드: 미확인 항목·출처 표시") : bad("전형 카드: 미확인 표시 없음");
+nAdm.links.some((x) => /^https:\/\//.test(x)) ? ok("전형 카드: 원문 링크") : bad("전형 카드: 원문 링크 없음");
+await page.selectOption('[data-admf="u"]', "경희대학교");
+await page.waitForTimeout(1300);
+const nAdmU = await page.evaluate(() => ({ names: [...document.querySelectorAll(".adm-card h3")].map((x) => x.textContent), count: document.querySelector("#app").innerText.match(/조건에 맞는 자료 [\d,]+건/)?.[0] }));
+nAdmU.names.length > 0 && nAdmU.names.every((x) => x === "경희대학교") ? ok(`전형 카드 대학 필터(${nAdmU.count})`) : bad(`대학 필터 이상 ${JSON.stringify(nAdmU.names.slice(0, 3))}`);
+
+/* (5) 대학군 비교: 자체 분류 고지·실질 비교 기준 */
+await page.evaluate(() => { const q = JSON.parse(localStorage.getItem("prof") || "{}"); q.sc = "9"; localStorage.setItem("prof", JSON.stringify(q)); });
+await go("#/grp/중경외시", 1900);
+const nGrp = await page.evaluate(() => ({
+  t: document.querySelector("#app").innerText,
+  heads: [...document.querySelectorAll("#app table.cmp thead th")].map((x) => x.textContent),
+  links: [...document.querySelectorAll('#app table.cmp a[target="_blank"]')].length,
+}));
+/자체 분류/.test(nGrp.t) && /공식 대학 순위가 아니며/.test(nGrp.t) ? ok("대학군: 참고용 자체 분류 고지") : bad("대학군: 자체 분류 고지 없음");
+["지역·설립", "경쟁률(교과·종합)", "모집 인원", "공식 자료"].every((x) => nGrp.heads.includes(x))
+  ? ok(`대학군: 비교 항목 ${nGrp.heads.length}개`)
+  : bad(`대학군 비교 항목 누락: ${JSON.stringify(nGrp.heads)}`);
+nGrp.links > 0 ? ok("대학군: 대학 공식 자료 링크") : bad("대학군: 공식 링크 없음");
+
+/* (6) 공모전·체험 카드: 필수 항목·상태 버튼·필터 */
+await go("#/act", 1700);
+const nAct = await page.evaluate(() => {
+  const c = document.querySelector(".card");
+  return {
+    labels: c ? [...c.querySelectorAll(".meta3 dt")].map((x) => x.textContent) : [],
+    t: document.querySelector("#app").innerText,
+    btns: c ? [...c.querySelectorAll(".card-actions a")].map((x) => x.textContent) : [],
+    ext: c ? c.querySelectorAll('.card-actions a[target="_blank"]').length : 0,
+  };
+});
+["주최", "대상", "신청 기간", "개최 일정", "장소·방식", "참가 비용"].every((x) => nAct.labels.includes(x))
+  ? ok(`활동 카드 필수 항목 ${nAct.labels.length}개`)
+  : bad(`활동 카드 항목 누락: ${JSON.stringify(nAct.labels)}`);
+nAct.btns.length >= 2 && nAct.ext >= 1 ? ok(`활동 카드 상태 버튼(${nAct.btns.join(" / ")})`) : bad(`활동 카드 버튼 이상 ${JSON.stringify(nAct.btns)}`);
+/일정 확인 필요/.test(nAct.t) ? ok("활동 카드: 미확인 일정 표시") : bad("활동 카드: 일정 확인 필요 표시 없음");
+await page.click('[data-actf="st:unknown"]');
+await page.waitForTimeout(900);
+const nActF = await page.evaluate(() => ({
+  on: !!document.querySelector('[data-actf="st:unknown"].on'),
+  cards: document.querySelectorAll(".card").length,
+  t: document.querySelector("#app").innerText,
+}));
+nActF.on && nActF.cards > 0 && /일정 확인 필요/.test(nActF.t) ? ok(`활동 필터: 일정 확인 필요 ${nActF.cards}건`) : bad(`활동 필터 이상 ${JSON.stringify(nActF)}`);
+
+/* (7) 모바일 390px: 첫 화면·구간 바로가기·표 넘김 안내·터치 크기 */
+const nctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const np = await nctx.newPage();
+await np.goto(base + "/#/", { waitUntil: "load" });
+await np.waitForTimeout(1600);
+const nMobile = await np.evaluate(() => {
+  const p = document.querySelector(".path-card");
+  return {
+    sx: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    top: Math.round(p.getBoundingClientRect().top),
+    w: Math.round(p.getBoundingClientRect().width),
+    minBtn: Math.min(...[...document.querySelectorAll("#app .btn,#app .quick-card,#hq")].map((x) => Math.round(x.getBoundingClientRect().height)).filter(Boolean)),
+  };
+});
+nMobile.sx <= 2 && nMobile.top < 844 ? ok(`모바일 첫 화면: 넘침 없음 · 두 경로 ${nMobile.top}px에서 시작`) : bad(`모바일 첫 화면 이상 ${JSON.stringify(nMobile)}`);
+nMobile.minBtn >= 44 ? ok(`모바일 터치 영역(최소 ${nMobile.minBtn}px)`) : bad(`모바일 터치 영역 ${nMobile.minBtn}px`);
+await np.goto(base + "/#/adm", { waitUntil: "load" });
+await np.waitForTimeout(1600);
+const nMobile2 = await np.evaluate(() => ({
+  sx: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  secnav: document.querySelectorAll(".secnav button").length,
+  fields: document.querySelectorAll(".adm-field").length,
+}));
+nMobile2.sx <= 2 && nMobile2.secnav >= 2 && nMobile2.fields > 10 ? ok(`모바일 전형 상세: 넘침 없음 · 바로가기 ${nMobile2.secnav}개`) : bad(`모바일 전형 상세 이상 ${JSON.stringify(nMobile2)}`);
+await np.goto(base + "/#/adm", { waitUntil: "load" });
+await np.waitForTimeout(1200);
+await np.click("#adm-list details.fold > summary").catch(() => {});
+await np.waitForTimeout(600);
+const nMobile3 = await np.evaluate(() => ({ hint: document.querySelectorAll(".scrollhint").length, tab: [...document.querySelectorAll(".cmpw")].every((w) => w.getAttribute("tabindex") === "0"), sx: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+nMobile3.hint > 0 && nMobile3.tab && nMobile3.sx <= 2 ? ok(`모바일 표 넘김 안내 ${nMobile3.hint}곳`) : bad(`모바일 표 안내 이상 ${JSON.stringify(nMobile3)}`);
+await nctx.close();
+
+/* (8) 테마: 다크·시스템 유지, 새 카드도 어두운 면 */
+await go("#/", 1200);
+await page.evaluate(() => setPref("theme", "dark"));
+await page.waitForTimeout(400);
+const nDark = await page.evaluate(() => ({
+  th: document.documentElement.dataset.theme,
+  body: getComputedStyle(document.body).backgroundColor,
+  card: getComputedStyle(document.querySelector(".path-card")).backgroundColor,
+  saved: (JSON.parse(localStorage.getItem("nxs") || "{}") || {}).theme,
+}));
+nDark.th === "dark" && nDark.body === "rgb(13, 21, 36)" && nDark.card !== "rgb(255, 255, 255)" && nDark.saved === "dark"
+  ? ok("테마: 다크 적용·저장·새 카드 반영") : bad(`테마 다크 이상 ${JSON.stringify(nDark)}`);
+await page.reload({ waitUntil: "load" });
+await page.waitForTimeout(1200);
+(await page.evaluate(() => document.documentElement.dataset.theme)) === "dark" ? ok("테마: 새로고침 유지") : bad("테마: 새로고침 후 풀림");
+await page.evaluate(() => resetPrefs());
+await page.waitForTimeout(300);
+
+/* (9) 통합 검색: 자동완성·전체 결과·분야·최근·인기·필터·빈 결과 */
+await go("#/", 1200);
+await page.fill("#sq", "행정");
+await page.waitForTimeout(500);
+const nSearch = await page.evaluate(() => ({
+  txt: (document.querySelector("#dd") || {}).innerText || "",
+  items: document.querySelectorAll("#dd .si").length,
+}));
+/전체 결과 \d+건/.test(nSearch.txt) && /분야별 결과/.test(nSearch.txt) && nSearch.items > 2
+  ? ok(`검색 자동완성: 전체 결과·분야 ${nSearch.items}개`) : bad(`검색 자동완성 이상 ${nSearch.txt.slice(0, 80)}`);
+await page.press("#sq", "Enter");
+await page.waitForTimeout(1200);
+const nRes = await page.evaluate(() => ({
+  tabs: document.querySelectorAll("#app .tabs a").length,
+  sort: !!document.querySelector("#so"),
+  h1: (document.querySelector("#app h1") || {}).textContent || "",
+}));
+nRes.tabs >= 2 && nRes.sort ? ok(`검색 결과: 분류 ${nRes.tabs}개·정렬`) : bad(`검색 결과 화면 이상 ${JSON.stringify(nRes)}`);
+await page.evaluate(() => setPref("rc", 1));
+await go("#/", 1200);
+const nSugg = await page.evaluate(() => ({ txt: [...document.querySelectorAll(".kwrow.sbx")].map((x) => x.textContent).join(" ") }));
+/최근 검색어/.test(nSugg.txt) && /인기 검색어/.test(nSugg.txt) ? ok("검색: 최근·인기 검색어") : bad("검색: 최근·인기 검색어 없음");
+await go("#/s/없는검색어테스트/", 1000);
+const nEmpty = await page.evaluate(() => document.querySelector("#app").innerText);
+/유사 검색어/.test(nEmpty) && /카테고리/.test(nEmpty) ? ok("검색: 결과 없음 다음 행동 제안") : bad("검색: 결과 없음 제안 없음");
+
+/* (10) 예외 처리: 필터 결과 없음·없는 정보·자료 없음 유지 */
+await go("#/adm", 1600);
+await page.selectOption('[data-admf="ty"]', "교과");
+await page.waitForTimeout(700);
+await page.fill('[data-admq]', "없는학과명테스트");
+await page.press('[data-admq]', "Enter");
+await page.waitForTimeout(1000);
+const nEmptyAdm = await page.evaluate(() => ({
+  t: document.querySelector("#app").innerText,
+  reset: !!document.querySelector("[data-admreset]"),
+}));
+/조건에 맞는 공개 자료가 없습니다/.test(nEmptyAdm.t) && nEmptyAdm.reset ? ok("예외: 전형 필터 결과 없음·초기화") : bad("예외: 전형 필터 빈 결과 처리 없음");
+await go("#/d/없는학과명테스트", 900);
+const nNoDept = await page.evaluate(() => document.querySelector("#app").innerText);
+/정보 없음/.test(nNoDept) ? ok("예외: 없는 학과 안내") : bad("예외: 없는 학과 안내 없음");
+await page.evaluate(() => { ls.set("prof", null); ls.set("pf", null); ls.set("cp", {}); resetPrefs(); });
+
+
 /* 9. 접근성(axe) --------------------------------------------------------- */
 try {
   const axeSrc = await (await page.request.get("https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js")).text();
