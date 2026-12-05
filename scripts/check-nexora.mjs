@@ -410,8 +410,8 @@ function checkPhase6(indexHtml, termsHtml, core) {
   result.data.phase6 = p6;
 
   if (!p6.entryRows) critical("입학처 공식 입결(data/entry-results.json의 universities[].rows)을 찾지 못했습니다.");
-  else if (p6.entryUnivs < 22 || p6.entryRows < 1469)
-    warn(`입학처 공식 입결이 ${p6.entryUnivs}곳 ${p6.entryRows}건입니다(기준 22곳 1,469건).`);
+  else if (p6.entryUnivs < 24 || p6.entryRows < 1878)
+    warn(`입학처 공식 입결이 ${p6.entryUnivs}곳 ${p6.entryRows}건입니다(기준 24곳 1,878건).`);
   if (!p6.entryLinks) critical("입학처 입결 링크(data/entry-links.json의 links)를 찾지 못했습니다.");
   else if (p6.entryNoLink.length)
     warn(`입결 대학 중 입학처 공식 페이지 링크가 없는 곳: ${p6.entryNoLink.join(", ")}`);
@@ -471,8 +471,8 @@ function checkPhase7(indexHtml, privacyHtml, swText, core) {
   if (p7.htmlKB > 700) warn(`index.html이 ${p7.htmlKB}KB입니다. 자료 분리가 되지 않았을 수 있습니다.`);
   if (p7.udUnivs < 160) warn(`설치학과 자료가 ${p7.udUnivs}곳뿐입니다(기대 162곳).`);
   if (p7.udDepts < 7300) warn(`설치학과 수가 ${p7.udDepts}개입니다(기대 7,373개).`);
-  if (p7.entryRows < 916) warn(`입학처 공식 입결이 ${p7.entryRows}건입니다(기준 916건).`);
-  if (p7.entryUnivs < 11) warn(`입학처 공식 입결 대학이 ${p7.entryUnivs}곳입니다(기준 11곳).`);
+  if (p7.entryRows < 1878) warn(`입학처 공식 입결이 ${p7.entryRows}건입니다(기준 1,878건).`);
+  if (p7.entryUnivs < 24) warn(`입학처 공식 입결 대학이 ${p7.entryUnivs}곳입니다(기준 24곳).`);
   if (p7.entryUnivsWithRows < p7.entryUnivs) warn(`입결 행이 없는 입결 대학이 ${p7.entryUnivs - p7.entryUnivsWithRows}곳 있습니다.`);
   if (EXPECTED_SW && p7.swVersion !== EXPECTED_SW) warn(`서비스워커 캐시 버전이 ${p7.swVersion || "확인 실패"}입니다(저장소 기대 ${EXPECTED_SW}).`);
   if (!p7.swHasData) warn("서비스워커가 data/ 입결 자료를 미리 저장하지 않습니다(오프라인에서 입결이 비어 보일 수 있음).");
