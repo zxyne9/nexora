@@ -729,6 +729,51 @@ await ap.evaluate(() => { document.querySelector("#a_dn").value = "새이름"; }
 await ap.click('[data-auth="savedn"]');
 await ap.waitForTimeout(500);
 (await ap.evaluate(() => ls.get("dn", ""))) === "새이름" ? ok("표시 이름 저장") : bad("표시 이름 저장 실패");
+/* 프로필 사진: 등록·미리보기·이미지 아닌 파일 오류·삭제·새로고침 유지 (2026-12-05) */
+const png1 = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+await ap.setInputFiles("#a_av", { name: "me.png", mimeType: "image/png", buffer: png1 });
+await ap.waitForTimeout(1200);
+const avUp = await ap.evaluate(() => ({
+  v: String(ls.get("av", "")).slice(0, 22), len: String(ls.get("av", "")).length,
+  imgs: document.querySelectorAll(".acct-av img").length, nav: !!document.querySelector("#nav img.av-n"),
+  del: !document.querySelector('[data-auth="avdel"]').hidden,
+  alt: (document.querySelector(".acct-av img") || {}).alt || "",
+  msg: (document.querySelector("#a_avmsg") || {}).textContent || "",
+}));
+avUp.v.startsWith("data:image/") && avUp.len <= 120000 && avUp.imgs === 2 && avUp.nav && avUp.del && avUp.alt.includes("프로필 사진") && /저장/.test(avUp.msg)
+  ? ok(`프로필 사진 등록: 256×256으로 줄여 저장(${Math.round(avUp.len / 1024)}KB) · 마이페이지·상단 표시`)
+  : bad(`프로필 사진 등록 이상 ${JSON.stringify(avUp)}`);
+await ap.setInputFiles("#a_av", { name: "note.txt", mimeType: "text/plain", buffer: Buffer.from("not image") });
+await ap.waitForTimeout(600);
+const avBad = await ap.evaluate(() => ({ msg: (document.querySelector("#a_avmsg") || {}).textContent || "", cls: (document.querySelector("#a_avmsg") || {}).className || "", keep: String(ls.get("av", "")).slice(0, 11) }));
+/이미지 파일만/.test(avBad.msg) && /err/.test(avBad.cls) && avBad.keep === "data:image/"
+  ? ok("프로필 사진: 이미지가 아닌 파일은 친절한 오류 안내(기존 사진 유지)")
+  : bad(`프로필 사진 오류 처리 이상 ${JSON.stringify(avBad)}`);
+await ap.reload({ waitUntil: "load" });
+await ap.waitForTimeout(500);
+(await ap.evaluate(() => String(ls.get("av", "")).slice(0, 11))) === "data:image/"
+  ? ok("프로필 사진: 새로고침 후에도 유지")
+  : bad("프로필 사진이 새로고침 후 사라졌습니다");
+for (let i = 0; i < 4; i++) {
+  await ap.evaluate(() => {
+    SESS = { user: { id: "00000000-0000-0000-0000-000000000000", email: "tester@example.com", created_at: "2026-11-01T00:00:00Z" } };
+    ME = { email: "tester@example.com", role: "user" }; MEE = true;
+    location.hash = "#/account"; KEEP = true; route();
+  });
+  await ap.waitForTimeout(400);
+  if (await ap.evaluate(() => !!document.querySelector('[data-auth="avdel"]'))) break;
+}
+await ap.click('[data-auth="avdel"]');
+await ap.waitForTimeout(700);
+const avDel = await ap.evaluate(() => ({ v: ls.get("av", "X"), imgs: document.querySelectorAll(".acct-av img").length, nav: !!document.querySelector("#nav img.av-n"), hidden: document.querySelector('[data-auth="avdel"]').hidden, msg: (document.querySelector("#a_avmsg") || {}).textContent || "" }));
+avDel.v === "" && avDel.imgs === 0 && !avDel.nav && avDel.hidden && /삭제/.test(avDel.msg)
+  ? ok("프로필 사진 삭제: 기본 이니셜로 복귀·삭제 버튼 숨김")
+  : bad(`프로필 사진 삭제 이상 ${JSON.stringify(avDel)}`);
+await ap.reload({ waitUntil: "load" });
+await ap.waitForTimeout(400);
+(await ap.evaluate(() => ls.get("av", "X"))) === ""
+  ? ok("프로필 사진 삭제: 새로고침 후에도 삭제 상태 유지")
+  : bad("삭제한 프로필 사진이 새로고침 후 다시 나타났습니다");
 const sw = await ap.evaluate(() => {
   localStorage.setItem("nexora_uid", "22222222-2222-2222-2222-222222222222");
   ls.set("prof", { sc: "9" }); ls.set("sv", ["서울대학교"]); ls.set("rc", ["검색"]); ls.set("dn", "이전사용자");
@@ -801,13 +846,15 @@ const logoutTest = await ap.evaluate(async () => {
   SBREADY = true;
   SESS = { user: { id: "00000000-0000-0000-0000-000000000000", email: "tester@example.com" } };
   ME = { email: "tester@example.com", role: "user" }; MEE = true;
-  ls.set("sv", ["서울대학교"]); ls.set("prof", { sc: "9" }); ls.set("rf", [{ h: "#/grades", t: "내신 분석" }]); localStorage.setItem("nexora_uid", "00000000-0000-0000-0000-000000000000");
+  ls.set("sv", ["서울대학교"]); ls.set("prof", { sc: "9" }); ls.set("rf", [{ h: "#/grades", t: "내신 분석" }]);
+  ls.set("av", "data:image/webp;base64,AAAA");
+  localStorage.setItem("nexora_uid", "00000000-0000-0000-0000-000000000000");
   handleAuth("SIGNED_OUT", null);
   await new Promise((r) => setTimeout(r, 120));
-  return { sv: (ls.get("sv", []) || []).length, prof: ls.get("prof", null), rf: (ls.get("rf", []) || []).length, uid: localStorage.getItem("nexora_uid"), msg: AMSG };
+  return { sv: (ls.get("sv", []) || []).length, prof: ls.get("prof", null), rf: (ls.get("rf", []) || []).length, av: ls.get("av", "X"), uid: localStorage.getItem("nexora_uid"), msg: AMSG };
 });
-logoutTest.sv === 0 && logoutTest.prof === null && logoutTest.rf === 0 && logoutTest.uid === null && /정리/.test(logoutTest.msg)
-  ? ok("로그아웃·세션 만료: 이 기기의 성적·관심·최근 기능 기록 삭제")
+logoutTest.sv === 0 && logoutTest.prof === null && logoutTest.rf === 0 && logoutTest.av === "" && logoutTest.uid === null && /정리/.test(logoutTest.msg)
+  ? ok("로그아웃·세션 만료: 이 기기의 성적·관심·최근 기능·프로필 사진 삭제")
   : bad(`로그아웃 정리 이상 ${JSON.stringify(logoutTest)}`);
 /* 대시보드: 9개 바로가기·아이콘·역할·맞춤 안내·개발 예정 표시 */
 async function dash(role) {
@@ -1336,6 +1383,30 @@ await page.evaluate(() => { ls.set("prof", null); ls.set("pf", null); ls.set("cp
     ? ok(`입시 정보: 자료 점검 현황 ${chk.rows}행`)
     : bad(`자료 점검 현황 표 이상(${chk.rows}행)`);
 }
+
+/* 2026-12-05: 직업 상세·학과 공시 정보 보강 ----------------------------- */
+await go("#/d/" + encodeURIComponent("간호사"), 2200);
+const jobUI = await page.evaluate(() => {
+  const t = document.querySelector("#app").innerText;
+  return {
+    h2: [...document.querySelectorAll("#app h2")].map((x) => x.textContent.trim()),
+    cards: document.querySelectorAll("#app .deptcard").length,
+    chips: document.querySelectorAll("#app .chip").length,
+    text: t,
+  };
+});
+["이 직업으로 이어지는 학과", "학과에서 배우는 전공 과목", "필요한 역량", "졸업 후 진출 분야", "관련 자격증", "고교에서 준비하기", "관련 직업", "출처"].every((x) => jobUI.h2.some((h) => h.includes(x))) && jobUI.cards >= 1 && jobUI.chips >= 5 && jobUI.text.includes("임금·고용 전망처럼 원자료에서 확인되지 않은 수치는 넣지 않았습니다")
+  ? ok(`직업 상세 보강: 학과 카드 ${jobUI.cards}개 · 전공 과목·필요 역량·자격·준비 과목·관련 직업`)
+  : bad(`직업 상세 보강 이상 ${JSON.stringify({ h2: jobUI.h2, cards: jobUI.cards, chips: jobUI.chips })}`);
+await go("#/d/" + encodeURIComponent("행정학과"), 2400);
+await page.waitForSelector("[data-dpub] table", { timeout: 9000 }).catch(() => {});
+const depUI = await page.evaluate(() => {
+  const b = document.querySelector("[data-dpub]");
+  return { text: b ? b.innerText : "", rows: b ? b.querySelectorAll("tbody tr").length : 0, h2: [...document.querySelectorAll("#app h2")].map((x) => x.textContent.trim()).join("|") };
+});
+/공시 개설 대학/.test(depUI.text) && /단과대학/.test(depUI.text) && depUI.rows >= 8 && /공시 개설 현황/.test(depUI.h2)
+  ? ok(`학과 상세 보강: 대학알리미 공시 표 ${depUI.rows}행 · 개설 대학·단과대학·학위·수업연한`)
+  : bad(`학과 공시 정보 이상 ${JSON.stringify({ rows: depUI.rows, text: depUI.text.slice(0, 80) })}`);
 
 /* 9. 접근성(axe) --------------------------------------------------------- */
 try {
