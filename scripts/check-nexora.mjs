@@ -410,8 +410,8 @@ function checkPhase6(indexHtml, termsHtml, core) {
   result.data.phase6 = p6;
 
   if (!p6.entryRows) critical("입학처 공식 입결(data/entry-results.json의 universities[].rows)을 찾지 못했습니다.");
-  else if (p6.entryUnivs < 11 || p6.entryRows < 916)
-    warn(`입학처 공식 입결이 ${p6.entryUnivs}곳 ${p6.entryRows}건입니다(기준 11곳 916건).`);
+  else if (p6.entryUnivs < 22 || p6.entryRows < 1469)
+    warn(`입학처 공식 입결이 ${p6.entryUnivs}곳 ${p6.entryRows}건입니다(기준 22곳 1,469건).`);
   if (!p6.entryLinks) critical("입학처 입결 링크(data/entry-links.json의 links)를 찾지 못했습니다.");
   else if (p6.entryNoLink.length)
     warn(`입결 대학 중 입학처 공식 페이지 링크가 없는 곳: ${p6.entryNoLink.join(", ")}`);
