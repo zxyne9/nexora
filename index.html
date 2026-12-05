@@ -2455,7 +2455,7 @@ function jobDetail(e){
  const uniq=a=>[...new Set(a.filter(Boolean))];
  const dp=rel.map(x=>DP[x.n]).filter(Boolean);
  const courses=uniq(dp.flatMap(d=>d.s||[]));
- const certs=uniq(dp.flatMap(d=>String(d.c||"").split(",").map(x=>x.trim()).filter(Boolean)));
+ const certs=uniq(dp.flatMap(d=>String(d.c||"").split(",").map(x=>x.trim()).filter(x=>x&&!/^없음/.test(x))));
  const hs=uniq(rel.map(x=>HS[x.n]));
  const unis=uniq(rel.flatMap(x=>[...UDOF(x.n).map(y=>y[0]),(DEPTOF[x.n]||[]).map(r=>r.u)]));
  const skills=uniq(dp.map(d=>String(d.k||"").trim()));
