@@ -749,11 +749,13 @@ const avBad = await ap.evaluate(() => ({ msg: (document.querySelector("#a_avmsg"
 /이미지 파일만/.test(avBad.msg) && /err/.test(avBad.cls) && avBad.keep === "data:image/"
   ? ok("프로필 사진: 이미지가 아닌 파일은 친절한 오류 안내(기존 사진 유지)")
   : bad(`프로필 사진 오류 처리 이상 ${JSON.stringify(avBad)}`);
-await ap.reload({ waitUntil: "load" });
-await ap.waitForTimeout(500);
-(await ap.evaluate(() => String(ls.get("av", "")).slice(0, 11))) === "data:image/"
-  ? ok("프로필 사진: 새로고침 후에도 유지")
+const avNewPage = await actx.newPage();
+await avNewPage.goto(base + "/#/", { waitUntil: "load" });
+await avNewPage.waitForTimeout(600);
+(await avNewPage.evaluate(() => String(ls.get("av", "")).slice(0, 11))) === "data:image/"
+  ? ok("프로필 사진: 새로고침(새 창) 후에도 유지")
   : bad("프로필 사진이 새로고침 후 사라졌습니다");
+await avNewPage.close();
 for (let i = 0; i < 4; i++) {
   await ap.evaluate(() => {
     SESS = { user: { id: "00000000-0000-0000-0000-000000000000", email: "tester@example.com", created_at: "2026-11-01T00:00:00Z" } };
@@ -769,11 +771,13 @@ const avDel = await ap.evaluate(() => ({ v: ls.get("av", "X"), imgs: document.qu
 avDel.v === "" && avDel.imgs === 0 && !avDel.nav && avDel.hidden && /삭제/.test(avDel.msg)
   ? ok("프로필 사진 삭제: 기본 이니셜로 복귀·삭제 버튼 숨김")
   : bad(`프로필 사진 삭제 이상 ${JSON.stringify(avDel)}`);
-await ap.reload({ waitUntil: "load" });
-await ap.waitForTimeout(400);
-(await ap.evaluate(() => ls.get("av", "X"))) === ""
-  ? ok("프로필 사진 삭제: 새로고침 후에도 삭제 상태 유지")
+const avDelPage = await actx.newPage();
+await avDelPage.goto(base + "/#/", { waitUntil: "load" });
+await avDelPage.waitForTimeout(600);
+(await avDelPage.evaluate(() => localStorage.getItem("av"))) === null
+  ? ok("프로필 사진 삭제: 새로고침(새 창) 후에도 삭제 상태 유지")
   : bad("삭제한 프로필 사진이 새로고침 후 다시 나타났습니다");
+await avDelPage.close();
 const sw = await ap.evaluate(() => {
   localStorage.setItem("nexora_uid", "22222222-2222-2222-2222-222222222222");
   ls.set("prof", { sc: "9" }); ls.set("sv", ["서울대학교"]); ls.set("rc", ["검색"]); ls.set("dn", "이전사용자");
@@ -851,9 +855,9 @@ const logoutTest = await ap.evaluate(async () => {
   localStorage.setItem("nexora_uid", "00000000-0000-0000-0000-000000000000");
   handleAuth("SIGNED_OUT", null);
   await new Promise((r) => setTimeout(r, 120));
-  return { sv: (ls.get("sv", []) || []).length, prof: ls.get("prof", null), rf: (ls.get("rf", []) || []).length, av: ls.get("av", "X"), uid: localStorage.getItem("nexora_uid"), msg: AMSG };
+  return { sv: (ls.get("sv", []) || []).length, prof: ls.get("prof", null), rf: (ls.get("rf", []) || []).length, av: localStorage.getItem("av"), uid: localStorage.getItem("nexora_uid"), msg: AMSG };
 });
-logoutTest.sv === 0 && logoutTest.prof === null && logoutTest.rf === 0 && logoutTest.av === "" && logoutTest.uid === null && /정리/.test(logoutTest.msg)
+logoutTest.sv === 0 && logoutTest.prof === null && logoutTest.rf === 0 && logoutTest.av === null && logoutTest.uid === null && /정리/.test(logoutTest.msg)
   ? ok("로그아웃·세션 만료: 이 기기의 성적·관심·최근 기능·프로필 사진 삭제")
   : bad(`로그아웃 정리 이상 ${JSON.stringify(logoutTest)}`);
 /* 대시보드: 9개 바로가기·아이콘·역할·맞춤 안내·개발 예정 표시 */
@@ -1385,7 +1389,7 @@ await page.evaluate(() => { ls.set("prof", null); ls.set("pf", null); ls.set("cp
 }
 
 /* 2026-12-05: 직업 상세·학과 공시 정보 보강 ----------------------------- */
-await go("#/d/" + encodeURIComponent("간호사"), 2200);
+await go("#/d/" + encodeURIComponent("공무원"), 2200);
 const jobUI = await page.evaluate(() => {
   const t = document.querySelector("#app").innerText;
   return {
