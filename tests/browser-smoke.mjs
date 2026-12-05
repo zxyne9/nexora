@@ -768,8 +768,8 @@ for (let i = 0; i < 4; i++) {
 }
 await ap.click('[data-auth="avdel"]');
 await ap.waitForTimeout(700);
-const avDel = await ap.evaluate(() => ({ v: ls.get("av", "X"), imgs: document.querySelectorAll(".acct-av img").length, nav: !!document.querySelector("#nav img.av-n"), hidden: document.querySelector('[data-auth="avdel"]').hidden, msg: (document.querySelector("#a_avmsg") || {}).textContent || "" }));
-avDel.v === "" && avDel.imgs === 0 && !avDel.nav && avDel.hidden && /삭제/.test(avDel.msg)
+const avDel = await ap.evaluate(() => ({ v: ls.get("av", "X"), imgs: document.querySelectorAll(".acct-av img").length, nav: !!document.querySelector("#nav img.av-n"), hidden: document.querySelector('[data-auth="avdel"]').hidden, vis: getComputedStyle(document.querySelector('[data-auth="avdel"]')).display, msg: (document.querySelector("#a_avmsg") || {}).textContent || "" }));
+avDel.v === "" && avDel.imgs === 0 && !avDel.nav && avDel.hidden && avDel.vis === "none" && /삭제/.test(avDel.msg)
   ? ok("프로필 사진 삭제: 기본 이니셜로 복귀·삭제 버튼 숨김")
   : bad(`프로필 사진 삭제 이상 ${JSON.stringify(avDel)}`);
 const avDelPage = await actx.newPage();
