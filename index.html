@@ -2460,7 +2460,7 @@ function jobDetail(e){
  const unis=uniq(rel.flatMap(x=>[...UDOF(x.n).map(y=>y[0]),(DEPTOF[x.n]||[]).map(r=>r.u)]));
  const skills=uniq(dp.map(d=>String(d.k||"").trim()));
  const fields=uniq(dp.map(d=>String(d.a||"").trim()));
- const others=D.filter(x=>x.t==="직업"&&x.n!==e.n&&(x.r||[]).some(d=>(e.r||[]).includes(d))).slice(0,8);
+ const others=(()=>{const same=D.filter(x=>x.t==="직업"&&x.n!==e.n&&(x.r||[]).some(d=>(e.r||[]).includes(d)));return (same.length?same:D.filter(x=>x.t==="직업"&&x.n!==e.n&&x.f===e.f)).slice(0,8)})();
  const cards=rel.map(x=>{const d=DP[x.n];const un=new Set([...UDOF(x.n).map(y=>y[0]),(DEPTOF[x.n]||[]).map(r=>r.u)]).size;
   return `<a class="deptcard" href="#/d/${id(x)}"><b>${esc(x.n)}</b><small>${esc(x.f)} 계열${un?` · 개설 대학 ${un}곳`:""}</small><p>${esc(x.d||"")}</p>${d&&d.s?`<span class="meta">전공 과목 · ${esc(d.s.slice(0,3).join(", "))}</span>`:""}${d&&d.a?`<span class="meta">진출 분야 · ${esc(d.a)}</span>`:""}</a>`}).join("");
  return `<p class="meta" style="margin-top:24px"><a href="javascript:history.back()">← 뒤로</a></p>${cover(e)}<div class="dh"><h1 style="margin:4px 0;font-size:30px">${esc(e.n)}</h1>${star(e)}</div><div>${badge(e)}<span class="bd">${esc(e.f)} 계열</span></div><p style="font-size:17px">${esc(e.d)}</p>
