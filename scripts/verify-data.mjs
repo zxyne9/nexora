@@ -365,6 +365,36 @@ if (indexHtml.includes("nexora-v14")) err("index.html에 이전 서비스워커 
   }
 }
 
+/* 7-4-2. 학과별 공시 개설 현황(data/dept-public.json) ---------------------- */
+{
+  const fp = path.join(ROOT, "data/dept-public.json");
+  if (!existsSync(fp)) err("data/dept-public.json이 없습니다(node scripts/build-dept-public.mjs 실행 필요)");
+  else {
+    const dp = JSON.parse(await readFile(fp, "utf8"));
+    const m = dp._meta || {};
+    const D = dp.depts || {};
+    const names = Object.keys(D);
+    let rows = 0, bad = 0;
+    for (const k of names) {
+      const rec = D[k];
+      if (!rec || !Array.isArray(rec.rows) || !rec.rows.length) { bad++; continue; }
+      for (const r of rec.rows) {
+        rows++;
+        if (!Array.isArray(r) || r.length !== 8 || !r[0] || !r[1]) bad++;
+      }
+      if (rec.uni !== new Set(rec.rows.map((r) => r[0])).size) bad++;
+    }
+    if (bad) err(`학과 공시 요약 구조 오류: ${bad}건`);
+    if (m.depts != null && m.depts !== names.length) err(`dept-public _meta.depts=${m.depts} 이지만 실제 ${names.length}개`);
+    if (m.rows != null && m.rows !== rows) err(`dept-public _meta.rows=${m.rows} 이지만 실제 ${rows}행`);
+    if (names.length < 50) err(`학과 공시 요약이 ${names.length}개입니다(50개 이상이어야 합니다)`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(m.referenceDate || ""))) err("dept-public _meta.referenceDate가 없습니다");
+    if (!indexHtml.includes("data/dept-public.json")) err("index.html이 data/dept-public.json을 불러오지 않습니다");
+    if (!swText.includes("data/dept-public.json")) err("sw.js 캐시 목록에 data/dept-public.json이 없습니다");
+    say(`학과 공시 요약 ${names.length}개 학과 · ${rows.toLocaleString()}행 · 기준일 ${m.referenceDate}`);
+  }
+}
+
 /* 7-5. 공시 경쟁률(data/pubstats) ------------------------------------------ */
 {
   const P2 = path.join(ROOT, "data/pubstats");

@@ -38,6 +38,9 @@ const entryRaw = await readJSON("data/entry-results.json");
 const entryLinks = (await readJSON("data/entry-links.json")).links || {};
 const meta = await readJSON("data/seo-meta.json");
 const rights = await readJSON("data/rights.json");
+const deptPublic = await readJSON("data/dept-public.json").catch(() => ({ depts: {} }));
+const DK = (s) => String(s || "").replace(/\([^)]*\)/g, "").replace(/\s/g, "").replace(/[·・ㆍ∙]/g, "");
+const dpubOf = (name) => (deptPublic.depts || {})[DK(name)] || null;
 const psIndex = await readJSON("data/pubstats/index.json");
 const psByUniv = new Map();
 for (const s of psIndex.schools || []) {
@@ -376,6 +379,27 @@ ${cutTable}
 ${foot()}`;
 }
 
+function deptPublicBlock(name) {
+  const rec = dpubOf(name);
+  if (!rec) return "";
+  const cnt = (i) => {
+    const m = new Map();
+    rec.rows.forEach((r) => { const v = r[i] || "미기재"; m.set(v, (m.get(v) || 0) + 1); });
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  };
+  const top = (a) => a.slice(0, 4).map(([v, c]) => `${esc(v)} ${c}`).join(" · ") || "-";
+  const rg = new Map();
+  rec.rows.forEach((r) => { const u = uniByName.get(r[0]); const v = (u && u.rg) || "기타"; rg.set(v, (rg.get(v) || 0) + 1); });
+  const state = cnt(7).filter(([v]) => v !== "기존").map(([v, c]) => `${esc(v)} ${c}`).join(" · ") || "모두 기존 학과";
+  const row = (r) => `<tr><td>${uniSlugOf.get(r[0]) ? `<a href="/university/${uniSlugOf.get(r[0])}/">${esc(r[0])}</a>` : esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[6] || "-")}</td><td>${esc(r[2] || "-")}</td><td>${esc(r[3] || "-")}${r[4] ? " · " + esc(r[4]) : ""}</td><td>${esc(r[7] || "-")}</td></tr>`;
+  const tbl = (a) => `<div style="overflow-x:auto"><table><thead><tr><th scope="col">대학</th><th scope="col">모집단위</th><th scope="col">단과대학</th><th scope="col">계열</th><th scope="col">학위·수업연한</th><th scope="col">개설 상태</th></tr></thead><tbody>${a.map(row).join("")}</tbody></table></div>`;
+  return `<h2>대학알리미 공시 개설 현황</h2>
+<p class="note">교육부·한국대학교육협의회 대학정보공시센터가 공시한 교육편제단위 목록(자료기준일 2024-10-07)입니다. 공시 개설 대학 <b>${new Set(rec.rows.map((r) => r[0])).size}곳</b> · 모집단위 <b>${rec.rows.length}개</b> · 학위과정 ${top(cnt(3))} · 수업연한 ${top(cnt(4))} · 지역 ${top([...rg.entries()].sort((a, b) => b[1] - a[1]))} · 개설 상태 ${state}.</p>
+${tbl(rec.rows.slice(0, 12))}
+${rec.rows.length > 12 ? `<p class="note">나머지 ${rec.rows.length - 12}개 모집단위는 NEXORA 학과 화면에서 확인할 수 있습니다.</p>` : ""}
+<p class="note">출처 · 한국대학교육협의회 대학정보공시센터 「학교별 학부·과(전공) 리스트」, 자료기준일 2024-10-07, 공공데이터포털 식별자 15139338(이용허락범위 제한 없음). 공시 교육편제단위라 대학이 실제 모집하는 이름과 다를 수 있습니다.</p>`;
+}
+
 function deptPage(d) {
   const name = d.n;
   const us = (uniHasDept.get(name) || []).slice().sort((a, b) => a.localeCompare(b, "ko"));
@@ -442,6 +466,7 @@ ${(meta.highSchoolSubjects || {})[name] ? `<h2>고교에서 준비할 과목</h2
 <h2>설치 대학 ${us.length}곳</h2>
 ${us.length ? `<ul class="depts">${uniItems}</ul>` : `<p class="note">설치 대학 목록은 공식 자료 확인 후 추가합니다.</p>`}
 ${infoBlock}
+${deptPublicBlock(name)}
 <h2>대학별 입학처 공식 입시결과</h2>
 ${admTable}
 <p class="note">출처 · 각 대학 입학처 공식 입시결과 자료, 대학알리미 공시, 커리어넷. 확인일 ${TODAY}. 학교별 모집단위 명칭이 달라 일부 대학이 빠질 수 있으며, 확인된 수치만 표시합니다.</p>

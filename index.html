@@ -1105,6 +1105,22 @@ html[data-contrast="high"] .acct-tile,html[data-contrast="high"] .guide li,html[
 .deptcard b{font-size:16px;line-height:1.35}
 .deptcard small{font-size:12.5px;color:var(--ink-500);line-height:1.45}
 
+/* 프로필 사진(2026-12-05): 원형 아바타 · 44px 이상 터치 영역 · 라이트/다크 대비 */
+.acct-av{overflow:hidden}
+.acct-av img{width:100%;height:100%;object-fit:cover;display:block}
+.acct-av.photo{background:var(--navy-50);border-color:var(--line)}
+.av-n{width:24px;height:24px;border-radius:50%;object-fit:cover;display:block;flex:none}
+.nav a.m .av-n,.mp-acct a .av-n{margin-right:6px}
+.avrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:10px 0 4px}
+.avacts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.avfile{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.avup{position:relative;margin:0}
+.avup:focus-within{outline:2px solid var(--navy-600);outline-offset:2px}
+.avmsg{font-size:14px;margin:8px 0 0;color:var(--sub)}
+.avmsg.err{color:#9a3412}
+html[data-theme="dark"] .avmsg.err{color:#fdba74}
+.deptcard p,.deptcard .meta{margin:0;font-size:13px;line-height:1.5;color:var(--ink-600)}
+
 /* ---------- 전형·입결 카드 ---------- */
 .adm-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 0}
 @media (min-width:768px){.adm-tools{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -2432,8 +2448,65 @@ function results(q,ty,gr,fld,ttl){
  const _mix=`대학 ${cnt["대학"]||0}곳 · 학과 ${cnt["학과"]||0}곳${Object.keys(cnt).filter(k=>!["대학","학과"].includes(k)).length?` · 그 밖 ${Object.keys(cnt).filter(k=>!["대학","학과"].includes(k)).reduce((a,k)=>a+cnt[k],0)}개`:""}`;
  return `${sbox(q,true)}<h1 style="margin-top:32px;font-size:22px">${title}</h1><p class="meta" role="status">${_mix} · 정확도순</p>${tabs}${bar}<p class="meta" role="status">표시 ${Math.min(L.length,tot)}건 / 전체 ${tot}건</p><div id="rl">${body}</div>${tot>F.n?`<button class="btn s" data-more>더 보기 (${tot-F.n})</button>`:""}`;
 }
+/* 2026-12-05: 직업 상세. 커리어넷 직업·학과 요약과 NEXORA 학과 자료에 있는 값만 씁니다.
+   임금·고용 전망처럼 확인된 자료가 없는 수치는 넣지 않습니다. */
+function jobDetail(e){
+ const rel=(e.r||[]).map(byN).filter(x=>x&&x.t==="학과");
+ const uniq=a=>[...new Set(a.filter(Boolean))];
+ const dp=rel.map(x=>DP[x.n]).filter(Boolean);
+ const courses=uniq(dp.flatMap(d=>d.s||[]));
+ const certs=uniq(dp.flatMap(d=>String(d.c||"").split(",").map(x=>x.trim()).filter(Boolean)));
+ const hs=uniq(rel.map(x=>HS[x.n]));
+ const unis=uniq(rel.flatMap(x=>[...UDOF(x.n).map(y=>y[0]),(DEPTOF[x.n]||[]).map(r=>r.u)]));
+ const skills=uniq(dp.map(d=>String(d.k||"").trim()));
+ const fields=uniq(dp.map(d=>String(d.a||"").trim()));
+ const others=D.filter(x=>x.t==="직업"&&x.n!==e.n&&(x.r||[]).some(d=>(e.r||[]).includes(d))).slice(0,8);
+ const cards=rel.map(x=>{const d=DP[x.n];const un=new Set([...UDOF(x.n).map(y=>y[0]),(DEPTOF[x.n]||[]).map(r=>r.u)]).size;
+  return `<a class="deptcard" href="#/d/${id(x)}"><b>${esc(x.n)}</b><small>${esc(x.f)} 계열${un?` · 개설 대학 ${un}곳`:""}</small><p>${esc(x.d||"")}</p>${d&&d.s?`<span class="meta">전공 과목 · ${esc(d.s.slice(0,3).join(", "))}</span>`:""}${d&&d.a?`<span class="meta">진출 분야 · ${esc(d.a)}</span>`:""}</a>`}).join("");
+ return `<p class="meta" style="margin-top:24px"><a href="javascript:history.back()">← 뒤로</a></p>${cover(e)}<div class="dh"><h1 style="margin:4px 0;font-size:30px">${esc(e.n)}</h1>${star(e)}</div><div>${badge(e)}<span class="bd">${esc(e.f)} 계열</span></div><p style="font-size:17px">${esc(e.d)}</p>
+ <div class="facts"><div><small>분야</small>${esc(e.f)}</div><div><small>연결 학과</small>${rel.length?esc(rel.map(x=>x.n).join(" · ")):"-"}</div><div><small>관련 학과 개설 대학</small>${unis.length?unis.length+"곳":"-"}</div></div>
+ ${e.c?`<h2>자격·진로 경로 <i>참고용</i></h2><p>${esc(e.c)}</p>`:""}
+ <h2 id="depts">이 직업으로 이어지는 학과</h2><p class="meta">학과 소개·과목·역량은 커리어넷 학과 자료를 NEXORA가 정리한 것입니다. 같은 직업이라도 대학·전공에 따라 배우는 내용이 다릅니다.</p><div class="deptgrid">${cards}</div>
+ ${courses.length?`<h2>학과에서 배우는 전공 과목</h2><div class="ex" style="margin-top:0">${courses.slice(0,16).map(x=>`<a class="chip" href="#/s/${enc(x)}/">${esc(x)}</a>`).join("")}</div>`:""}
+ ${skills.length?`<h2>필요한 역량 · 적성</h2><ul class="pl">${skills.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+ ${fields.length?`<h2>졸업 후 진출 분야</h2><ul class="pl">${fields.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+ ${certs.length?`<h2>관련 자격증</h2><div class="ex" style="margin-top:0">${certs.slice(0,12).map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`:""}
+ ${hs.length?`<h2>고교에서 준비하기 <i>예시</i></h2><ul class="pl">${hs.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+ ${others.length?`<h2>관련 직업</h2><div class="box">${others.map(x=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><a href="#/d/${id(x)}"><b>${esc(x.n)}</b></a> <span class="meta">${esc(x.d)}</span></div>`).join("")}</div>`:""}
+ <h2>주요 키워드</h2>${kws(e)}
+ <h2>출처</h2><p>커리어넷 직업·학과 정보 요약 · NEXORA 정리 · 업데이트 ${UPD} · 공공누리 제1유형 조건에 따른 출처 표시 · <a href="#/sources">자료 출처·이용 조건</a></p>
+ <p class="note">임금·고용 전망처럼 원자료에서 확인되지 않은 수치는 넣지 않았습니다. 정확한 내용은 커리어넷 원문과 각 대학 안내를 확인하세요.</p>`;
+}
+/* 2026-12-05: 학과별 공시 개설 현황. data/dept-public.json(scripts/build-dept-public.mjs)에서
+   대학·모집단위·단과대학·계열·학위과정·수업연한·상태를 그대로 보여 줍니다. */
+let DPUB=null,DPUBP=null;
+const DPUBSRC={name:"교육부·한국대학교육협의회 대학정보공시센터 「학교별 학부·과(전공) 리스트」",url:"https://www.data.go.kr/data/15139338/fileData.do",ref:"2024-10-07"};
+function loadDeptPub(){
+ if(DPUB)return Promise.resolve(DPUB);
+ if(DPUBP)return DPUBP;
+ DPUBP=fetch("data/dept-public.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(String(r.status));return r.json()}).then(d=>{DPUB=d;return d}).catch(()=>{DPUBP=null;return null});
+ return DPUBP;
+}
+const dpubOf=n=>DPUB&&DPUB.depts?DPUB.depts[DK(n)]||null:null;
+function dpubHTML(name){
+ const rec=dpubOf(name);
+ if(!rec)return `<p class="meta">이 학과의 공시 개설 자료를 찾지 못했습니다. <a href="${DPUBSRC.url}" target="_blank" rel="noopener noreferrer">공공데이터포털 원문</a>에서 확인할 수 있습니다.</p>`;
+ const cnt=i=>{const m=new Map();rec.rows.forEach(r=>{const v=r[i]||"미기재";m.set(v,(m.get(v)||0)+1)});return [...m.entries()].sort((a,b)=>b[1]-a[1])};
+ const us=new Set(rec.rows.map(r=>r[0])),deg=cnt(3),dur=cnt(4),col=cnt(6),rg=new Map();
+ rec.rows.forEach(r=>{const x=byN(r[0]);const v=(x&&x.rg)||"기타";rg.set(v,(rg.get(v)||0)+1)});
+ const top=a=>a.slice(0,4).map(([v,c])=>`${esc(v)} ${c}`).join(" · ")||"-";
+ const state=cnt(7).filter(([v])=>v!=="기존").map(([v,c])=>`${esc(v)} ${c}`).join(" · ")||"모두 기존 학과";
+ const row=r=>`<tr><td><a href="#/d/${enc(r[0])}">${esc(r[0])}</a></td><td>${esc(r[1])}</td><td>${esc(r[6]||"-")}</td><td>${esc(r[2]||"-")}</td><td>${esc(r[3]||"-")}${r[4]?" · "+esc(r[4]):""}</td><td>${esc(r[7]||"-")}</td></tr>`;
+ const tbl=a=>`<div class="cmpw cardify"><table class="cmp narrow cardify"><thead><tr><th scope="col">대학</th><th scope="col">모집단위</th><th scope="col">단과대학</th><th scope="col">계열</th><th scope="col">학위·수업연한</th><th scope="col">개설 상태</th></tr></thead><tbody>${a.map(row).join("")}</tbody></table></div>`;
+ return `<div class="opbox"><div class="facts" style="margin-top:0"><div><small>공시 개설 대학</small>${us.size}곳</div><div><small>모집단위</small>${rec.rows.length}개</div><div><small>학위과정</small>${top(deg)}</div><div><small>수업연한</small>${top(dur)}</div><div><small>단과대학</small>${top(col)}</div><div><small>지역</small>${top([...rg.entries()].sort((a,b)=>b[1]-a[1]))}</div></div>
+ <p class="meta">개설 상태 · ${state}</p>
+ ${tbl(rec.rows.slice(0,12))}
+ ${rec.rows.length>12?`<details class="fold"><summary>나머지 ${rec.rows.length-12}개 모집단위 보기</summary><div class="fold-body">${tbl(rec.rows.slice(12))}</div></details>`:""}
+ <p class="meta" style="margin-top:10px">출처 · ${esc(DPUBSRC.name)}, 자료기준일 ${DPUBSRC.ref} · 공공데이터포털 식별자 15139338(이용허락범위 제한 없음) · <a href="${DPUBSRC.url}" target="_blank" rel="noopener noreferrer">원문</a> · <a href="#/sources">자료 출처·이용 조건</a><br>공시 교육편제단위 목록이라 대학이 실제 모집하는 이름과 다를 수 있고, 지금 모집하지 않는 학과도 포함될 수 있습니다. 지원 전 입학처 모집요강을 확인하세요.</p></div>`;
+}
+function hydrateDPub(){const b=$("[data-dpub]");if(!b)return;loadDeptPub().then(()=>{if(!b.isConnected)return;b.innerHTML=dpubHTML(b.dataset.dpub);b.removeAttribute("aria-busy")})}
 function detail(n){
- const e=byN(n);if(!e)return `<div class="empty">정보 없음 · <a href="#/">홈</a></div>`;ls.set("rv",[n,...ls.get("rv",[]).filter(x=>x!==n)].slice(0,6));if(e.t==="학과"&&DP[e.n])return deptDetail(e);if(e.t==="대학")return univDetail(e);
+ const e=byN(n);if(!e)return `<div class="empty">정보 없음 · <a href="#/">홈</a></div>`;ls.set("rv",[n,...ls.get("rv",[]).filter(x=>x!==n)].slice(0,6));if(e.t==="학과"&&DP[e.n])return deptDetail(e);if(e.t==="대학")return univDetail(e);if(e.t==="직업")return jobDetail(e);
  const ex=e.t==="학과"?`<a class="btn s" target="_blank" rel="noopener noreferrer" href="${gs(n+" 개설 대학")}">개설 대학 찾기</a><a class="btn s" href="#/g/${enc("대학·입시")}/${enc("대학")}">대학 탐색</a>`:e.t==="대학"?`<a class="btn s" target="_blank" rel="noopener noreferrer" href="${gs(n+" 입학처")}">입학처 찾기</a><a class="btn s" target="_blank" rel="noopener noreferrer" href="${gs(n+" 학과 안내")}">학과 안내 찾기</a>`:"";
  const rows=[["모집 기간",e.ds&&per(e)],["모집 대상",e.tg],["주최 기관",e.pr],["소재지·유형",e.rg&&e.rg+" · "+e.kd],["관련 분야",e.f&&e.f+" 계열"]].filter(r=>r[1]);
  return `${sbox()}<p class="meta" style="margin-top:24px"><a href="javascript:history.back()">← 뒤로</a></p>${cover(e)}<div class="dh"><h1 style="margin:4px 0;font-size:30px">${esc(e.n)}</h1>${star(e)}</div><div>${badge(e)}${sbadge(e)}</div><p style="font-size:17px">${esc(e.d)}</p>
@@ -2471,6 +2544,7 @@ function deptDetail(e){const d=DP[e.n],cur=DR===null?(pf().rg[0]||""):DR,us=D.fi
  return `${sbox()}<nav class="bc" aria-label="경로"><a href="#/">홈</a> › <a href="#/t/${enc(e.t)}">${e.t==="학과"?"학과 정보":"대학 정보"}</a> › ${esc(e.n)}</nav><div class="dl"><aside id="toc" class="toc" aria-label="목차"></aside><div class="dm">${cover(e)}
  <div class="dh"><h1 style="margin:4px 0;font-size:30px">${esc(e.n)}</h1>${star(e)}</div><div>${badge(e)}<span class="bd">${e.f} 계열</span></div><p style="font-size:17px">${esc(e.d)}</p><div class="facts"><div><small>계열</small>${e.f}</div><div><small>대표 과목</small>${esc(d.s.slice(0,3).join(" · "))}</div><div><small>연결 직업</small>${esc(e.r.filter(x=>byN(x)&&byN(x).t==="직업").join(" · ")||"-")}</div></div><div>${cmpBtn(e)}${ext(e.u,"원본 사이트")}<a class="btn s" href="#/dr/${enc(e.n)}">대학별 입결 보기</a>${shr}</div>
  <h2 id="open">개설 여부 <i>어디가 학과정보 2027</i></h2>${dopenBlock(e)}
+ <h2 id="pub">공시 개설 현황 <i>대학알리미 2024</i></h2><div data-dpub="${esc(e.n)}" aria-busy="true"><p class="meta">공시 개설 현황을 불러오는 중입니다.</p></div>
  <h2>교육 목표</h2><p>${esc(d.g)}</p>
  <h2>배우는 전공 과목</h2><div class="ex" style="margin-top:0">${d.s.map(x=>`<a class="chip" href="#/s/${enc(x)}/">${esc(x)}</a>`).join("")}</div>
  <h2>학년별 교육과정 예시 <i>대학별 상이</i></h2><ul class="pl">${li(d.y)}</ul>
@@ -2943,12 +3017,12 @@ function route(){
  [...document.querySelectorAll("#nav a.m")].forEach(a=>{if(a.classList.contains("on"))a.setAttribute("aria-current","page")});
  [...document.querySelectorAll("#tb a")].forEach(a=>{if(a.classList.contains("on"))a.setAttribute("aria-current","page")});
  const _mo=m=>(m[2]===""&&!v)||v===m[2]||(v==="act"&&m[2]==="act")||(v==="t"&&p[2]===m[2])||((v==="profile"||v==="sim")&&m[2]==="analysis")||((v==="data"||v==="glossary")&&m[2]==="admission")||((v==="grp"||v==="dr")&&m[2]==="pyramid");
- const _mauth=sbOn()?(SESS?`<div class="mp-acct"><a href="#/account">내 계정</a></div>`:`<div class="mp-acct"><a href="#/login" data-at="login">로그인</a><a href="#/login" data-at="signup">회원가입</a></div>`):"";
+ const _mauth=sbOn()?(SESS?`<div class="mp-acct"><a href="#/account">${avatarOf()?`<img class="av-n" src="${esc(avatarOf())}" alt="" width="24" height="24" decoding="async">`:""}내 계정</a></div>`:`<div class="mp-acct"><a href="#/login" data-at="login">로그인</a><a href="#/login" data-at="signup">회원가입</a></div>`):"";
  const _mpl=`<div class="mp-top"><span class="mp-title">전체 메뉴</span><button class="mp-close" type="button" data-mpclose aria-label="메뉴 닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="inner">${_mauth}${NAV.map(m=>`<a class="${_mo(m) ? "on" : ""}" href="${m[1]}"><span class="mico">${ico(navIco(m))}</span>${m[0]}</a>`).join("")}</div><div class="mp-foot"><a href="#/saved">관심 대학</a><a href="#/settings">화면·데이터 설정</a><a href="#/glossary">입시 용어</a><a href="#/about">서비스 안내</a><a href="#/feedback">${ico("headset","ico-sm")}오류 신고·의견</a></div>`;
  $("#mp").innerHTML=_mpl;
  closeMenu(false);
  if(!KEEP&&!document.getElementById("ssrhero"))app.innerHTML=`<div style="padding-top:36px" aria-busy="true"><div class="sk" style="width:40%"></div><div class="sk"></div><div class="sk" style="width:80%"></div></div>`;$("#ft").innerHTML=FT()+pwaBox();
- setTimeout(()=>{try{SQ="";app.innerHTML=view(p);if(v&&!app.querySelector(".bc"))app.insertAdjacentHTML("afterbegin",bcHTML(p));trackRecent(p);const _sqi=$("#sq");if(_sqi&&document.activeElement!==_sqi)_sqi.value=SQ||"";[...app.querySelectorAll("table thead th")].forEach(th=>{if(!th.getAttribute("scope"))th.setAttribute("scope","col")});if($("#sq"))initSearch();initUniSearch();hydratePD();hydratePS();initSusiForm();initHome();buildToc();enhancePage();if(KEEP)KEEP=false;else window.scrollTo(0,0);const nm=!PAGES.has(v)?"페이지를 찾을 수 없습니다":{s:p[2],g:p[2],f:p[2]&&p[2]+" 계열",d:p[2],t:p[2],saved:"관심 대학·학과",settings:"화면·데이터 설정",susi:"수시 6장 설계",sources:"자료 출처·저작권",about:"서비스 안내",grade:"등급제 안내",compare:"대학 비교",i:p[2],analysis:"나의 진학 분석",feedback:"오류 신고·의견",pyramid:"대학 피라미드",login:"로그인",account:"내 계정",dev:"개발자 콘솔",admin:"개발자 콘솔",notice:"공지",privacy:"개인정보 처리방침",terms:"이용약관",grp:"대학군 비교",dr:"학과별 입결",profile:"진학 프로필",sim:"내신 시뮬레이션",record:"학생부 분석",roadmap:"진학 로드맵",admission:"입시 정보",explore:"관심 학과·진로 탐색",adm:"전형·입결 상세",act:"공모전·대외활동",media:"학과 검색",data:"데이터 관리",glossary:"입시 용어",grades:"내신 분석",teacher:"교사용 내신 관리"}[v];document.title=nm?nm+" · NEXORA":"NEXORA · 대입 입결·교과·면접·진학 분석";const _lv=$("#srlive");if(_lv)_lv.textContent=(nm||"NEXORA")+" 화면으로 이동했습니다"}catch(err){app.innerHTML=`<div class="empty" style="margin-top:32px">오류 발생 <button class="btn s" data-retry>다시 시도</button> <a href="#/">홈</a></div>`;console.error(err)}},60);
+ setTimeout(()=>{try{SQ="";app.innerHTML=view(p);if(v&&!app.querySelector(".bc"))app.insertAdjacentHTML("afterbegin",bcHTML(p));trackRecent(p);const _sqi=$("#sq");if(_sqi&&document.activeElement!==_sqi)_sqi.value=SQ||"";[...app.querySelectorAll("table thead th")].forEach(th=>{if(!th.getAttribute("scope"))th.setAttribute("scope","col")});if($("#sq"))initSearch();initUniSearch();hydratePD();hydratePS();hydrateDPub();initSusiForm();initHome();buildToc();enhancePage();if(KEEP)KEEP=false;else window.scrollTo(0,0);const nm=!PAGES.has(v)?"페이지를 찾을 수 없습니다":{s:p[2],g:p[2],f:p[2]&&p[2]+" 계열",d:p[2],t:p[2],saved:"관심 대학·학과",settings:"화면·데이터 설정",susi:"수시 6장 설계",sources:"자료 출처·저작권",about:"서비스 안내",grade:"등급제 안내",compare:"대학 비교",i:p[2],analysis:"나의 진학 분석",feedback:"오류 신고·의견",pyramid:"대학 피라미드",login:"로그인",account:"내 계정",dev:"개발자 콘솔",admin:"개발자 콘솔",notice:"공지",privacy:"개인정보 처리방침",terms:"이용약관",grp:"대학군 비교",dr:"학과별 입결",profile:"진학 프로필",sim:"내신 시뮬레이션",record:"학생부 분석",roadmap:"진학 로드맵",admission:"입시 정보",explore:"관심 학과·진로 탐색",adm:"전형·입결 상세",act:"공모전·대외활동",media:"학과 검색",data:"데이터 관리",glossary:"입시 용어",grades:"내신 분석",teacher:"교사용 내신 관리"}[v];document.title=nm?nm+" · NEXORA":"NEXORA · 대입 입결·교과·면접·진학 분석";const _lv=$("#srlive");if(_lv)_lv.textContent=(nm||"NEXORA")+" 화면으로 이동했습니다"}catch(err){app.innerHTML=`<div class="empty" style="margin-top:32px">오류 발생 <button class="btn s" data-retry>다시 시도</button> <a href="#/">홈</a></div>`;console.error(err)}},60);
 }
 const csvCell=v=>{let s=v==null?"":String(v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;s=s.replace(/"/g,'""');return '"'+s+'"'};
 const csvUnq=s=>String(s==null?"":s).trim().replace(/^"(.*)"$/,"$1").replace(/^'+/, "");
@@ -3803,9 +3877,9 @@ document.addEventListener("change",e=>{const t=e.target;
 function dataPage(){return dataPage2()}
 /* ===== 회원·서버 연동 (Supabase) · Developer Console ===== */
 const VERS={terms:"2026-12-02",privacy:"2026-12-05"};
-const LS_ALL=["prof","pf","sv","cp","rm","tg","mg","rv","adm","ud","fb","tw","rec","recsave","rc","fi","gsub","dn","nxs","nexora_uid","nexora_rem_email","rf"];
-const CFG=(typeof window!=="undefined"&&window.NEXORA_CONFIG)||{},SYNCK=["prof","pf","sv","cp","rm","tg","mg","rv","susi","dn"];
-const SYNCG={grades:["prof","mg","tg"],favorites:["pf","sv","cp","rm","rv","susi","dn"]};
+const LS_ALL=["prof","pf","sv","cp","rm","tg","mg","rv","adm","ud","fb","tw","rec","recsave","rc","fi","gsub","dn","av","nxs","nexora_uid","nexora_rem_email","rf"];
+const CFG=(typeof window!=="undefined"&&window.NEXORA_CONFIG)||{},SYNCK=["prof","pf","sv","cp","rm","tg","mg","rv","susi","dn","av"];
+const SYNCG={grades:["prof","mg","tg"],favorites:["pf","sv","cp","rm","rv","susi","dn","av"]};
 /* ===== 10단계: 개인정보 최소화 클라이언트 오류 모니터링 (2026-12-02) =====
    보내는 것: 시각, 화면 주소(검색어·대학명은 자리표시자), 오류 유형, 300자 이하 요약, 앱 버전, 화면 크기, 브라우저 종류뿐입니다.
    보내지 않는 것: IP(서버가 자동 수집하지 않도록 별도 컬럼 없음), 이메일, 이름, 성적, 검색어. */
@@ -3879,7 +3953,7 @@ const authGate=(title)=>`<h1 style="margin-top:36px">${esc(title)}</h1><div clas
 const isAdm=()=>!!(ME&&ME.role==="admin");
 const _lsset=ls.set;
 ls.set=(k,v)=>{_lsset(k,v);if(SESS&&SYNCK.includes(k))schedPush()};
-const authLink=()=>sbOn()?`<span data-authlink style="display:contents" class="authwrap"><a class="m auth ${["login","account"].includes(parts()[1]||"")?"on":""}" href="${SESS?"#/account":"#/login"}">${SESS?"내 계정":"로그인"}</a>${isAdm()?`<a class="m auth ${parts()[1]==="dev"?"on":""}" href="#/dev">개발자 콘솔</a>`:""}</span>`:"";
+const authLink=()=>sbOn()?`<span data-authlink style="display:contents" class="authwrap"><a class="m auth ${["login","account"].includes(parts()[1]||"")?"on":""}" href="${SESS?"#/account":"#/login"}">${SESS?`${avatarOf()?`<img class="av-n" src="${esc(avatarOf())}" alt="" width="24" height="24" decoding="async">`:""}내 계정`:"로그인"}</a>${isAdm()?`<a class="m auth ${parts()[1]==="dev"?"on":""}" href="#/dev">개발자 콘솔</a>`:""}</span>`:"";
 const refreshAuth=()=>{const el=document.querySelector("[data-authlink]");if(el)el.outerHTML=authLink()};
 function loadSB(){return new Promise((ok,no)=>{if(window.supabase)return ok();const s=document.createElement("script");s.src="vendor/supabase.min.js";s.onload=ok;s.onerror=()=>no(new Error("라이브러리 로드 실패"));document.head.appendChild(s)})}
 /* 세션 저장 위치: '로그인 상태 유지'를 끄면 탭을 닫을 때 로그아웃되도록 sessionStorage를 씁니다. */
@@ -4007,6 +4081,52 @@ const saveAuthEvent=async ev=>{try{if(SBC&&SESS)await SBC.from("auth_events").in
 const displayName=()=>String(ls.get("dn","")||"").trim().slice(0,20);
 const emailOf=()=>(ME&&ME.email)||(SESS&&SESS.user&&SESS.user.email)||"";
 const dnOf=()=>{const d=displayName();if(d)return d;const em=emailOf();return em?em.split("@")[0]:""};
+
+/* 프로필 사진: 256×256 WebP/JPEG 한 장만 저장합니다(계정 저장 데이터 favorites.av → 다른 기기 동기화).
+   로그아웃하면 이 기기에서 지우고, 다시 로그인하면 계정에 저장된 사진을 불러옵니다. */
+const AVK="av",AVMAX=160000,AVRE=/^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/;
+const avatarOf=()=>{try{const s=ls.get(AVK,"");return typeof s==="string"&&s.length<=AVMAX&&AVRE.test(s)?s:""}catch(_){return""}};
+const avImg=alt=>`<img src="${esc(avatarOf())}" alt="${esc(alt)}" width="64" height="64" decoding="async">`;
+const avBox=(cls,ini)=>avatarOf()?`<div class="${cls} photo" data-avbox data-ini="${esc(ini)}">${avImg((dnOf()||"내")+" 프로필 사진")}</div>`:`<div class="${cls}" data-avbox data-ini="${esc(ini)}" aria-hidden="true">${esc(ini)}</div>`;
+const avNote=(m,err)=>{const b=$("#a_avmsg");if(b){b.className="avmsg"+(err?" err":"");b.textContent=m||""}};
+function avState(m,err){
+ const a=avatarOf();
+ document.querySelectorAll("[data-avbox]").forEach(b=>{const i0=b.dataset.ini||"";
+  if(a){b.classList.add("photo");b.removeAttribute("aria-hidden");b.innerHTML=avImg((dnOf()||"내")+" 프로필 사진")}
+  else{b.classList.remove("photo");b.setAttribute("aria-hidden","true");b.textContent=i0}});
+ document.querySelectorAll('[data-auth="avdel"]').forEach(b=>{b.hidden=!a});
+ document.querySelectorAll("[data-avupt]").forEach(t=>{t.textContent=a?"사진 변경":"사진 등록"});
+ avNote(m,err);refreshAuth();
+}
+const avErr=m=>{const e=new Error(m);e.__av=1;return e};
+async function fileToAvatar(file){
+ if(!file)throw avErr("사진 파일을 고르지 않았습니다.");
+ if(!/^image\//.test(file.type||""))throw avErr("이미지 파일만 올릴 수 있습니다. JPG·PNG·WebP 사진을 골라 주세요.");
+ if(file.size>8*1024*1024)throw avErr("사진은 8MB 이하만 올릴 수 있습니다. 더 작은 사진을 골라 주세요.");
+ let src;
+ try{
+  if(window.createImageBitmap)src=await createImageBitmap(file,{imageOrientation:"from-image"});
+  else src=await new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("decode"))};im.src=u});
+ }catch(_){throw avErr("사진을 읽지 못했습니다. 파일이 손상되었거나 지원하지 않는 형식입니다. 다른 사진을 골라 주세요.")}
+ const w=src.width||src.naturalWidth,h=src.height||src.naturalHeight;
+ if(!w||!h)throw avErr("사진 크기를 확인하지 못했습니다. 다른 사진을 골라 주세요.");
+ const S=256,side=Math.min(w,h),c=document.createElement("canvas");c.width=S;c.height=S;
+ const g=c.getContext("2d");g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";
+ g.drawImage(src,(w-side)/2,(h-side)/2,side,side,0,0,S,S);
+ if(src.close)try{src.close()}catch(_){}
+ for(const [mime,q] of [["image/webp",.82],["image/webp",.62],["image/jpeg",.8],["image/jpeg",.6]]){
+  let out="";try{out=c.toDataURL(mime,q)}catch(_){out=""}
+  if(out&&out.indexOf("data:"+mime)===0&&out.length<=120000)return out;
+ }
+ throw avErr("사진을 저장할 크기로 줄이지 못했습니다. 다른 사진을 골라 주세요.");
+}
+document.addEventListener("change",async e=>{
+ const t=e.target;if(!t||t.id!=="a_av")return;
+ avNote("사진을 처리하는 중입니다…",false);
+ try{ls.set(AVK,await fileToAvatar(t.files&&t.files[0]));avState("프로필 사진을 저장했습니다. 다른 기기에서도 로그인하면 보입니다.",false)}
+ catch(err){avState((err&&err.__av&&err.message)||"사진을 올리지 못했습니다. 잠시 뒤 다시 시도해 주세요.",true)}
+ finally{try{t.value=""}catch(_){}}
+});
 function displaySettingsHTML(){
  const p=prefs();
  const seg=(k,label,desc,opts)=>`<div class="setrow"><div><b>${label}</b><small>${desc}</small></div><div class="seg" role="group" aria-label="${label}">${opts.map(o=>`<button type="button" data-set="${k}:${o[0]}" aria-pressed="${String(p[k])===o[0]?"true":"false"}">${o[1]}</button>`).join("")}</div></div>`;
@@ -4048,7 +4168,7 @@ function accountPage(){
  if(RECOV)return `<h1 style="margin-top:36px">새 비밀번호 설정</h1><p class="meta">링크 확인이 끝났습니다. 새 비밀번호를 정하면 바로 로그인됩니다.</p>${authNote()}<div id="authmsg">${amsg()}</div><div class="fg" style="grid-template-columns:1fr"><label class="fl"><span>새 비밀번호(8자 이상)</span><span class="pwwrap"><input id="a_pw" type="password" autocomplete="new-password"><button type="button" class="pwtog" data-pwtoggle="a_pw" aria-pressed="false" aria-label="비밀번호 표시">보기</button></span></label></div><div><button class="btn" data-auth="newpw">변경</button></div>`;
  if(!SESS){rememberNext();return loginPage();}
  const email=emailOf(),isT=!!(ME&&ME.role==="teacher"),role=!MEE?"권한 확인 중…":isAdm()?"최고 권한 개발자":isT?"교사 회원":"학생 회원";
- const nm=dnOf(),ini=String(nm||email||"?").trim().slice(0,1).toUpperCase();
+ const nm=dnOf(),ini=String(nm||email||"?").trim().slice(0,1).toUpperCase(),av=avatarOf();
  const joined=SESS.user.created_at?fmtD(SESS.user.created_at):"",lastIn=SESS.user.last_sign_in_at?fmtDT(SESS.user.last_sign_in_at):"";
  const sl=sv().map(byN).filter(Boolean),rcl=ls.get("rc",[]),rv=(ls.get("rv",[])||[]).map(byN).filter(Boolean),rfl=(ls.get("rf",[])||[]).filter(x=>x&&x.t&&String(x.h||"").startsWith("#/")),p=prefs();
  const sCnt=sl.filter(e=>e.t==="학과").length,uCnt=sl.filter(e=>e.t==="대학").length;
@@ -4083,7 +4203,7 @@ function accountPage(){
  const roleCols=`<div class="rolecols">${isAdm()||isT?teacherCard:studentCard}${isAdm()||isT?studentCard:teacherCard}</div>`;
  const consent=(()=>{const L=CONS||[];const NM={terms:"이용약관",privacy:"개인정보 처리방침",age14:"만 14세 이상 확인"};return L.length?`<div class="tw"><table><thead><tr><th scope="col">문서</th><th scope="col">버전</th><th scope="col">동의 시각</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(NM[x.doc]||x.doc)}</td><td>${esc(x.version)}</td><td>${esc(fmtDT(x.agreed_at))}</td></tr>`).join("")}</tbody></table></div>`:`<p class="meta">기록을 불러오지 못했습니다. 새로고침해 주세요.</p>`})();
  return `<h1 style="margin-top:36px">내 계정</h1>${authOk()}<div id="authmsg">${amsg()}</div>${!MEE?(MEERR?`<div class="warn" role="alert"><b>권한 정보를 불러오지 못했습니다.</b><br>${esc(MEERR)}<br>로그인은 되어 있습니다. 서버가 잠시 응답하지 않았을 수 있으니 아래에서 다시 확인해 주세요.</div><div><button class="btn s" data-auth="reloadme">권한 다시 확인</button></div>`:`<div class="notice" role="status">권한 정보를 확인하는 중입니다. 잠시만 기다려 주세요.</div>`):""}
- <section class="acct-top" aria-label="내 프로필 요약"><div class="acct-av" aria-hidden="true">${esc(ini)}</div><div class="acct-id"><b>${esc(nm||"표시 이름 없음")}</b><span class="rolechip ${isAdm()?"admin":isT?"teacher":""}">${ico(isAdm()?"shield":isT?"users":"graduationCap","ico-sm")}${role}</span><span class="meta">${esc(email)}</span><span class="meta">${joined?esc(joined)+" 가입":""}${joined&&lastIn?" · ":""}${lastIn?"최근 로그인 "+esc(lastIn):""}</span></div><div class="acct-actions"><button class="btn s" type="button" data-scrollto="acct-profile">프로필 수정</button><button class="btn s" type="button" data-auth="logout">${ico("logOut","ico-sm")}로그아웃</button></div></section>
+ <section class="acct-top" aria-label="내 프로필 요약">${avBox("acct-av",ini)}<div class="acct-id"><b>${esc(nm||"표시 이름 없음")}</b><span class="rolechip ${isAdm()?"admin":isT?"teacher":""}">${ico(isAdm()?"shield":isT?"users":"graduationCap","ico-sm")}${role}</span><span class="meta">${esc(email)}</span><span class="meta">${joined?esc(joined)+" 가입":""}${joined&&lastIn?" · ":""}${lastIn?"최근 로그인 "+esc(lastIn):""}</span></div><div class="acct-actions"><button class="btn s" type="button" data-scrollto="acct-profile">프로필 수정</button><button class="btn s" type="button" data-auth="logout">${ico("logOut","ico-sm")}로그아웃</button></div></section>
  <h2>바로가기</h2>${tiles}
  <section class="acct-sec" id="acct-recent"><h2>최근 활동</h2><p class="meta">이 기기에 남아 있는 기록입니다. 로그아웃하면 함께 지워집니다.</p>
   <h3 style="font-size:16px;margin:16px 0 4px">관심 대학·학과 <i>${sl.length}</i></h3>
@@ -4101,7 +4221,11 @@ function accountPage(){
  </section>
  <section class="acct-sec"><h2>맞춤 안내</h2><p class="meta">저장된 프로필과 공개 자료를 기준으로 정리했습니다.</p>${guide}</section>
  <section class="acct-sec"><h2>내 화면</h2>${roleCols}</section>
- <section class="acct-sec" id="acct-profile"><h2>프로필</h2><div class="dnrow"><label class="fl"><span>표시 이름</span><input id="a_dn" maxlength="20" autocomplete="nickname" value="${esc(displayName())}" placeholder="예: 지윤"></label><button class="btn s" data-auth="savedn">저장</button></div>
+ <section class="acct-sec" id="acct-profile"><h2>프로필</h2>
+ <div class="avrow">${avBox("acct-av",ini)}<div class="avacts"><label class="btn s avup" data-avup><span data-avupt>${av?"사진 변경":"사진 등록"}</span><input type="file" id="a_av" class="avfile" accept="image/*" data-avfile aria-describedby="a_avhint"></label><button class="btn s" type="button" data-auth="avdel"${av?"":" hidden"}>사진 삭제</button></div></div>
+ <p class="setnote" id="a_avhint">사진은 정사각형으로 잘라 256×256으로 줄여 저장합니다. JPG·PNG·WebP, 8MB 이하. 로그아웃하면 이 기기에서 지우고, 다시 로그인하면 계정에 저장된 사진을 불러옵니다.</p>
+ <div class="avmsg" id="a_avmsg" role="status" aria-live="polite"></div>
+ <div class="dnrow"><label class="fl"><span>표시 이름</span><input id="a_dn" maxlength="20" autocomplete="nickname" value="${esc(displayName())}" placeholder="예: 지윤"></label><button class="btn s" data-auth="savedn">저장</button></div>
  <p class="setnote">표시 이름은 계정의 저장 데이터에 함께 보관되어 다른 기기에서도 보입니다. 이메일은 로그인 아이디로 쓰이며 바꾸려면 문의해 주세요.</p></section>
  <h2>로그인·보안</h2><div class="setcard">
  <div class="setrow"><div><b>로그인 상태</b><small>${esc(keepOn()?"이 기기에서 로그인 유지 중":"탭을 닫으면 로그아웃됩니다")}${lastIn?" · 최근 로그인 "+esc(lastIn):""}</small></div><div><button class="btn s" data-auth="logout">로그아웃</button><button class="btn s" data-auth="logoutall">모든 기기에서 로그아웃</button></div></div>
@@ -4121,6 +4245,7 @@ function busyBtn(k,on,label){const b=document.querySelector('[data-auth="'+k+'"]
 const ageFromBirth=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||""));if(!m)return{ok:false};const y=+m[1],mo=+m[2],d=+m[3],t=new Date(),b=new Date(y,mo-1,d);if(isNaN(b.getTime())||b>t||y<1900)return{ok:false};let age=t.getFullYear()-y;if(t.getMonth()+1<mo||(t.getMonth()+1===mo&&t.getDate()<d))age--;return{ok:true,age,birth:v}}
 async function authDo(k){const v=id_=>($("#"+id_)||{value:""}).value.trim(),ck=id_=>!!($("#"+id_)&&$("#"+id_).checked);AMSG="";
  try{
+  if(k==="avdel"){if(!avatarOf())throw new Error("등록된 프로필 사진이 없습니다.");ls.set(AVK,"");avState("프로필 사진을 삭제했습니다. 기본 이니셜로 표시됩니다.",false);return}
   if(k==="login"){const em=v("a_email"),pw=($("#a_pw")||{}).value||"";
    if(!em)throw authField("이메일을 입력해 주세요.","a_email");
    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))throw authField("이메일 형식을 확인해 주세요. 예: name@example.com","a_email");
@@ -4155,7 +4280,7 @@ async function authDo(k){const v=id_=>($("#"+id_)||{value:""}).value.trim(),ck=i
   else if(k==="export"){const r=await SBC.from("user_saved_data").select("*").eq("user_id",SESS.user.id);const out={account:{email:emailOf()},display_name:displayName(),user_saved_data:r.data||[]};
    const b=new Blob([JSON.stringify(out,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="nexora-my-data.json";a.click();AMSG="내려받음"}
   else if(k==="delete"){if(v("a_del")!=="탈퇴")throw new Error("‘탈퇴’를 정확히 입력하세요");const pw=($("#a_delpw")||{}).value||"";if(!pw)throw new Error("현재 비밀번호를 입력해 주세요");const cfr=await SBC.auth.signInWithPassword({email:emailOf(),password:pw});if(cfr.error)throw new Error("비밀번호가 맞지 않습니다");const r=await SBC.rpc("delete_my_account");if(r.error)throw r.error;LS_ALL.forEach(x=>{try{localStorage.removeItem(x);sessionStorage.removeItem(x)}catch(_){}});await SBC.auth.signOut();SESS=null;ME=null;MEE=false;CONS=null;AMSG="탈퇴 처리됨";location.hash="#/login"}
- }catch(e){busyBtn(k,false);showAuthError(e);return}
+ }catch(e){busyBtn(k,false);if(k==="avdel"){avState((e&&e.message)||"프로필 사진을 삭제하지 못했습니다. 잠시 뒤 다시 시도해 주세요.",true);return}showAuthError(e);return}
  KEEP=true;route()}
 function noticeStrip(){const L=REMOTE.ntc||[];if(!L.length)return"";
  return `<section class="sec" style="margin-top:24px"><div class="sh2"><h2>공지</h2><small><a href="#/notice">전체 ${L.length}건</a></small></div>${L.slice(0,2).map(n=>`<div class="res"><b><a href="#/notice">${esc(n.title)}</a></b> ${n.pinned?"<span class=\"stt\">고정</span>":""}<br><span class="meta">${fmtD(n.created_at)} · ${esc((n.body||"").slice(0,80))}${(n.body||"").length>80?"…":""}</span></div>`).join("")}</section>`}
