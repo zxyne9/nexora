@@ -339,6 +339,7 @@ await page.evaluate(() => ls.set("susi", []));
 /* 6. 입시정보·오류신고·404 ---------------------------------------------- */
 for (const [hash, label] of [["#/admission", "입시 정보"], ["#/feedback", "오류 신고"], ["#/roadmap", "진학 로드맵"], ["#/grade", "등급제 안내"]]) {
   await go(hash, 1200);
+  await page.waitForFunction(() => (document.querySelector("#app")?.innerHTML.length || 0) > 800, null, { timeout: 9000 }).catch(() => {});
   const len = await page.evaluate(() => document.querySelector("#app").innerHTML.length);
   len > 800 ? ok(`${label} 화면(${len}B)`) : bad(`${label} 화면이 비어 있음`);
 }
@@ -774,7 +775,7 @@ avDel.v === "" && avDel.imgs === 0 && !avDel.nav && avDel.hidden && /삭제/.tes
 const avDelPage = await actx.newPage();
 await avDelPage.goto(base + "/#/", { waitUntil: "load" });
 await avDelPage.waitForTimeout(600);
-(await avDelPage.evaluate(() => localStorage.getItem("av"))) === null
+(await avDelPage.evaluate(() => ls.get("av", "X"))) === ""
   ? ok("프로필 사진 삭제: 새로고침(새 창) 후에도 삭제 상태 유지")
   : bad("삭제한 프로필 사진이 새로고침 후 다시 나타났습니다");
 await avDelPage.close();
