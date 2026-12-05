@@ -3967,7 +3967,7 @@ function mkClient(){const store=keepOn()?window.localStorage:window.sessionStora
    (지우지 않으면 앞 계정의 성적·관심 목록이 새 계정으로 올라갈 수 있습니다.) */
 const UIDK="nexora_uid";
 const ACCT_KEYS=()=>Array.from(new Set([...SYNCK,"rc","rec","recsave","fb","fi","tw","gsub","rf"]));
-function clearAccountLocal(){ACCT_KEYS().forEach(k=>{try{localStorage.removeItem(k)}catch(_){}});PULLED="";SYNCED=""}
+function clearAccountLocal(){ACCT_KEYS().forEach(k=>{try{localStorage.removeItem(k)}catch(_){}});PULLED="";SYNCED="";AVM="";AVERR=false}
 function checkSwitch(id){let prev=null;try{prev=localStorage.getItem(UIDK)}catch(_){}
  if(prev&&prev!==id){clearAccountLocal();AMSG="이전에 로그인한 계정의 저장 정보를 이 기기에서 정리했습니다."}
  try{localStorage.setItem(UIDK,id)}catch(_){}}
@@ -4088,7 +4088,8 @@ const AVK="av",AVMAX=160000,AVRE=/^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0
 const avatarOf=()=>{try{const s=ls.get(AVK,"");return typeof s==="string"&&s.length<=AVMAX&&AVRE.test(s)?s:""}catch(_){return""}};
 const avImg=alt=>`<img src="${esc(avatarOf())}" alt="${esc(alt)}" width="64" height="64" decoding="async">`;
 const avBox=(cls,ini)=>avatarOf()?`<div class="${cls} photo" data-avbox data-ini="${esc(ini)}">${avImg((dnOf()||"내")+" 프로필 사진")}</div>`:`<div class="${cls}" data-avbox data-ini="${esc(ini)}" aria-hidden="true">${esc(ini)}</div>`;
-const avNote=(m,err)=>{const b=$("#a_avmsg");if(b){b.className="avmsg"+(err?" err":"");b.textContent=m||""}};
+let AVM="",AVERR=false;
+const avNote=(m,err)=>{AVM=m||"";AVERR=!!err;const b=$("#a_avmsg");if(b){b.className="avmsg"+(AVERR?" err":"");b.textContent=AVM}};
 function avState(m,err){
  const a=avatarOf();
  document.querySelectorAll("[data-avbox]").forEach(b=>{const i0=b.dataset.ini||"";
@@ -4224,7 +4225,7 @@ function accountPage(){
  <section class="acct-sec" id="acct-profile"><h2>프로필</h2>
  <div class="avrow">${avBox("acct-av",ini)}<div class="avacts"><label class="btn s avup" data-avup><span data-avupt>${av?"사진 변경":"사진 등록"}</span><input type="file" id="a_av" class="avfile" accept="image/*" data-avfile aria-describedby="a_avhint"></label><button class="btn s" type="button" data-auth="avdel"${av?"":" hidden"}>사진 삭제</button></div></div>
  <p class="setnote" id="a_avhint">사진은 정사각형으로 잘라 256×256으로 줄여 저장합니다. JPG·PNG·WebP, 8MB 이하. 로그아웃하면 이 기기에서 지우고, 다시 로그인하면 계정에 저장된 사진을 불러옵니다.</p>
- <div class="avmsg" id="a_avmsg" role="status" aria-live="polite"></div>
+ <div class="avmsg${AVERR?" err":""}" id="a_avmsg" role="status" aria-live="polite">${esc(AVM)}</div>
  <div class="dnrow"><label class="fl"><span>표시 이름</span><input id="a_dn" maxlength="20" autocomplete="nickname" value="${esc(displayName())}" placeholder="예: 지윤"></label><button class="btn s" data-auth="savedn">저장</button></div>
  <p class="setnote">표시 이름은 계정의 저장 데이터에 함께 보관되어 다른 기기에서도 보입니다. 이메일은 로그인 아이디로 쓰이며 바꾸려면 문의해 주세요.</p></section>
  <h2>로그인·보안</h2><div class="setcard">
