@@ -92,8 +92,8 @@
   },
   "중앙대학교": {
    "url": "https://admission.cau.ac.kr/submenu.do?menuurl=%2Bwb2%2F2YpjUGJjmg2NfyS6Q%3D%3D",
-   "label": "입학처 입시결과",
-   "status": "link_only",
+   "label": "입학처 수시 입시결과",
+   "status": "collected",
    "checked": "2026-12-05"
   },
   "성균관대학교": {
@@ -189,6 +189,60 @@
   "한경국립대학교": {
    "url": "https://ipsi.hknu.ac.kr/result/result.php",
    "label": "입학처 입시결과",
+   "status": "link_only",
+   "checked": "2026-12-05"
+  },
+  "명지대학교": {
+   "url": "https://iphak.mju.ac.kr/pages/?p=11&b=B_1_2&cate=수시",
+   "label": "입학처 수시 입시결과",
+   "status": "collected",
+   "checked": "2026-12-05"
+  },
+  "광운대학교": {
+   "url": "https://iphak.kw.ac.kr/result/result.php?m_type=SUSI",
+   "label": "입학처 수시 입시결과",
+   "status": "link_only",
+   "checked": "2026-12-05"
+  },
+  "광주대학교": {
+   "url": "https://admission.gwangju.ac.kr/?d=early_decision03",
+   "label": "입학처 전년도 입시결과",
+   "status": "link_only",
+   "checked": "2026-12-05"
+  },
+  "덕성여자대학교": {
+   "url": "https://enter.duksung.ac.kr/result/",
+   "label": "입학처 입시결과",
+   "status": "link_only",
+   "checked": "2026-12-05"
+  },
+  "국립한국해양대학교": {
+   "url": "https://ipsi.kmou.ac.kr/ipsi/cm/cntnts/cntntsView.do?mi=3312&cntntsId=2248",
+   "label": "입학처 수시 입시결과",
+   "status": "link_only",
+   "checked": "2026-12-05"
+  },
+  "신라대학교": {
+   "url": "https://ipsi.silla.ac.kr/ipsi/index.php?pCode=1779349969",
+   "label": "입학처 전년도 입시결과(수시)",
+   "status": "link_only",
+   "checked": "2026-12-05"
+  },
+  "경인교육대학교": {
+   "url": "http://ipsi.ginue.ac.kr/ipsi/CMS/Board/Board.do?mCode=MN020",
+   "label": "입학본부 지난 입시결과",
+   "status": "link_only",
+   "checked": "2026-12-05"
+  },
+  "가톨릭대학교": {
+   "url": "https://ipsi.catholic.ac.kr/",
+   "label": "입학처(입시결과 자료집 게시)",
+   "status": "link_only",
+   "checked": "2026-12-05"
+  },
+  "순천향대학교": {
+   "url": "https://ipsi.sch.ac.kr/",
+   "label": "입학처(입시결과 게시)",
    "status": "link_only",
    "checked": "2026-12-05"
   }
