@@ -121,7 +121,8 @@ const KEY_PATHS = [
   ["오프라인 안내", "/offline.html"],
   ["설치학과 자료", "/data/uni-depts.json"],
   ["전공심화 자료", "/data/deep-programs.json"],
-  ["입결 원자료", "/data/adm-rows.json"],
+  ["입결 자료", "/data/entry-results.json"],
+  ["입결 링크", "/data/entry-links.json"],
 ];
 
 async function checkHttp() {
@@ -331,11 +332,40 @@ async function checkData(indexHtml) {
   if (!has2028Text) warn("2028학년도 수시 원서접수 일정 항목을 찾지 못했습니다.");
 }
 
-/* ------------------------------------ 3-2. 6~7단계: 입결 확충·전공심화·분리 자료 */
+/* -------------------------------- 3-2. 6~7단계: 입학처 공식 입결·전공심화·분리 자료 */
+
+/**
+ * 입결 기준(2026-12-05~): 각 대학 입학처가 직접 공개한 자료만 data/entry-results.json에 담고,
+ * 수치를 옮기지 않은 대학은 data/entry-links.json의 공식 페이지로 연결합니다.
+ * 옛 data/adm-rows.json(어디가 표를 옮겨 담던 자료)은 화면에서 쓰지 않습니다.
+ */
+function entryStats(er) {
+  const unis = er && Array.isArray(er.universities) ? er.universities : [];
+  const rows = [];
+  for (const u of unis) for (const r of (Array.isArray(u.rows) ? u.rows : [])) rows.push({ ...r, univ: u.univ, year: r.year || u.year });
+  const withYear = (y) => rows.filter((r) => String(r.year || "").includes(y)).length;
+  return {
+    unis: unis.length,
+    rows: rows.length,
+    rows2025: withYear("2025"),
+    rows2026: withYear("2026"),
+    univsWithRows: new Set(rows.map((r) => r.univ)).size,
+    noMetric: rows.filter((r) => r.c50 == null && r.c70 == null && r.c75 == null && r.avg == null).length,
+    metaRows: er?._meta?.rows ?? null,
+    metaUnis: er?._meta?.universities ?? null,
+    list: unis,
+  };
+}
 
 async function loadCoreData() {
   const out = {};
-  for (const [key, p, soft] of [["ud", "/data/uni-depts.json"], ["p7", "/data/deep-programs.json"], ["adm", "/data/adm-rows.json"], ["src", "/data/sources.json", true]]) {
+  for (const [key, p, soft] of [
+    ["ud", "/data/uni-depts.json"],
+    ["p7", "/data/deep-programs.json"],
+    ["er", "/data/entry-results.json"],
+    ["el", "/data/entry-links.json"],
+    ["src", "/data/sources.json", true],
+  ]) {
     const r = await text(BASE + p);
     if (r.status !== 200) {
       soft ? warn(`${p} 를 받지 못했습니다(출처 정보).`) : critical(`${p} 를 받지 못했습니다(${r.status || r.error}).`);
@@ -355,7 +385,18 @@ async function loadCoreData() {
 
 function checkPhase6(indexHtml, termsHtml, core) {
   const p6 = {};
-  p6.rows6 = core.adm ? core.adm.row6.length : 0;
+  const es = entryStats(core.er);
+  const links = core.el && core.el.links ? core.el.links : {};
+  p6.entryUnivs = es.unis;
+  p6.entryRows = es.rows;
+  p6.entryUnivsWithRows = es.univsWithRows;
+  p6.entryRows2025 = es.rows2025;
+  p6.entryRows2026 = es.rows2026;
+  p6.entryNoMetric = es.noMetric;
+  p6.entryLinks = Object.keys(links).length;
+  p6.entryNoLink = es.list.filter((u) => !links[u.univ]).map((u) => u.univ);
+  p6.entryNoPage = es.list.filter((u) => !/^https:\/\//.test(String(u.result_page || ""))).map((u) => u.univ);
+  p6.entryBadChecked = es.list.filter((u) => !/^\d{4}-\d{2}-\d{2}$/.test(String(u.checked || ""))).map((u) => u.univ);
 
   let p6Univs = 0;
   if (core.p7) p6Univs = Object.keys(core.p7).length;
@@ -368,8 +409,20 @@ function checkPhase6(indexHtml, termsHtml, core) {
   p6.termsRights = /id="rights"/.test(termsHtml || "") && indexHtml.includes("terms.html#rights");
   result.data.phase6 = p6;
 
-  if (!p6.rows6) critical("6단계 입결 데이터(data/adm-rows.json의 row6)를 찾지 못했습니다.");
-  else if (p6.rows6 < 2600) warn(`6단계 입결 행이 ${p6.rows6}건뿐입니다(기대 2,700건 이상).`);
+  if (!p6.entryRows) critical("입학처 공식 입결(data/entry-results.json의 universities[].rows)을 찾지 못했습니다.");
+  else if (p6.entryUnivs < 11 || p6.entryRows < 916)
+    warn(`입학처 공식 입결이 ${p6.entryUnivs}곳 ${p6.entryRows}건입니다(기준 11곳 916건).`);
+  if (!p6.entryLinks) critical("입학처 입결 링크(data/entry-links.json의 links)를 찾지 못했습니다.");
+  else if (p6.entryNoLink.length)
+    warn(`입결 대학 중 입학처 공식 페이지 링크가 없는 곳: ${p6.entryNoLink.join(", ")}`);
+  if (p6.entryNoPage.length)
+    critical(`입결 대학의 원문 주소(result_page)가 https가 아닙니다: ${p6.entryNoPage.join(", ")}`);
+  if (p6.entryBadChecked.length)
+    warn(`입결 확인일(checked)이 YYYY-MM-DD가 아닌 대학: ${p6.entryBadChecked.join(", ")}`);
+  if (es.metaRows != null && es.metaRows !== p6.entryRows)
+    warn(`entry-results _meta.rows=${es.metaRows} 이지만 실제 ${p6.entryRows}행입니다.`);
+  if (es.metaUnis != null && es.metaUnis !== p6.entryUnivs)
+    warn(`entry-results _meta.universities=${es.metaUnis} 이지만 실제 ${p6.entryUnivs}곳입니다.`);
   if (!p6.deep7) critical("전문대학 전공심화 확인 항목(deep7·7가지)이 빠졌습니다.");
   if (!p6.p7) critical("전공심화 모집단위 자료(data/deep-programs.json)가 없습니다.");
   else if (p6.p7Univs < 18) warn(`전공심화 모집단위 자료가 ${p6.p7Univs}곳뿐입니다(전문대 20곳 기준).`);
@@ -382,9 +435,10 @@ function checkPhase6(indexHtml, termsHtml, core) {
 
 function checkPhase7(indexHtml, privacyHtml, swText, core) {
   const p7 = {};
+  const es = entryStats(core.er);
   p7.files = {
-    ud: !!core.ud, p7: !!core.p7, adm: !!core.adm,
-    bytes: { ud: core.udBytes || 0, p7: core.p7Bytes || 0, adm: core.admBytes || 0 },
+    ud: !!core.ud, p7: !!core.p7, entry: !!core.er, links: !!core.el,
+    bytes: { ud: core.udBytes || 0, p7: core.p7Bytes || 0, entry: core.erBytes || 0, links: core.elBytes || 0 },
   };
   p7.htmlKB = Math.round([...indexHtml].length / 1024);
 
@@ -395,33 +449,33 @@ function checkPhase7(indexHtml, privacyHtml, swText, core) {
     p7.udUnivs = 0;
     p7.udDepts = 0;
   }
-  if (core.adm) {
-    p7.rows = core.adm.row.length + core.adm.row6.length;
-    const us = new Set();
-    core.adm.row.forEach((r) => us.add(core.adm.univ[r[0]]));
-    core.adm.row6.forEach((r) => us.add(core.adm.univ6[r[0]]));
-    p7.univsWithRows = us.size;
-    p7.univsTotal = core.adm.univ.length + core.adm.univ6.length;
-    p7.rows2025 = core.adm.row6.filter((r) => r[1] === 2025).length;
-  } else {
-    p7.rows = 0; p7.univsWithRows = 0; p7.univsTotal = 0; p7.rows2025 = 0;
-  }
-  p7.lazy = /async function loadCore\(/.test(indexHtml) && /data\/adm-rows\.json/.test(indexHtml);
+  p7.entryRows = es.rows;
+  p7.entryUnivs = es.unis;
+  p7.entryUnivsWithRows = es.univsWithRows;
+  p7.entryRows2025 = es.rows2025;
+  p7.entryRows2026 = es.rows2026;
+  p7.entryUI = /function buildEntry\(/.test(indexHtml) && /function buildEntryLinks\(/.test(indexHtml);
+  p7.lazy = /async function loadCore\(/.test(indexHtml) && /data\/entry-results\.json/.test(indexHtml) && /data\/entry-links\.json/.test(indexHtml);
+  p7.legacyAdm = /data\/adm-rows\.json/.test(indexHtml);
   p7.privacyRights = /terms\.html#rights/.test(privacyHtml || "");
   p7.weddingKeyword = indexHtml.includes("웨딩");
   p7.swVersion = (swText?.match(/const\s+V\s*=\s*["']([^"']+)["']/) || [])[1] || "";
-  p7.swHasData = /data\/adm-rows\.json/.test(swText || "");
+  p7.swHasData = /data\/entry-results\.json/.test(swText || "") && /data\/entry-links\.json/.test(swText || "");
   result.data.phase7 = p7;
 
-  if (!p7.files.ud || !p7.files.p7 || !p7.files.adm) critical("data/ 자료 파일 세 개 중 받지 못한 것이 있습니다.");
+  if (!p7.files.ud || !p7.files.p7 || !p7.files.entry || !p7.files.links)
+    critical("data/ 자료 파일 네 개 중 받지 못한 것이 있습니다(설치학과·전공심화·입결·입결 링크).");
   if (!p7.lazy) critical("index.html이 자료를 data/에서 불러오지 않습니다(7단계 분리 누락).");
+  if (!p7.entryUI) critical("index.html에 입결 화면 생성 코드(buildEntry·buildEntryLinks)가 없습니다.");
+  if (p7.legacyAdm) warn("index.html이 옛 입결 파일(data/adm-rows.json)을 아직 부릅니다(새 기준 아님).");
   if (p7.htmlKB > 700) warn(`index.html이 ${p7.htmlKB}KB입니다. 자료 분리가 되지 않았을 수 있습니다.`);
   if (p7.udUnivs < 160) warn(`설치학과 자료가 ${p7.udUnivs}곳뿐입니다(기대 162곳).`);
   if (p7.udDepts < 7300) warn(`설치학과 수가 ${p7.udDepts}개입니다(기대 7,373개).`);
-  if (p7.rows < 5300) warn(`입결이 ${p7.rows}건입니다(7단계 기대 5,410건).`);
-  if (p7.univsWithRows < 150) warn(`입결이 있는 대학이 ${p7.univsWithRows}곳입니다(7단계 기대 155곳).`);
+  if (p7.entryRows < 916) warn(`입학처 공식 입결이 ${p7.entryRows}건입니다(기준 916건).`);
+  if (p7.entryUnivs < 11) warn(`입학처 공식 입결 대학이 ${p7.entryUnivs}곳입니다(기준 11곳).`);
+  if (p7.entryUnivsWithRows < p7.entryUnivs) warn(`입결 행이 없는 입결 대학이 ${p7.entryUnivs - p7.entryUnivsWithRows}곳 있습니다.`);
   if (EXPECTED_SW && p7.swVersion !== EXPECTED_SW) warn(`서비스워커 캐시 버전이 ${p7.swVersion || "확인 실패"}입니다(저장소 기대 ${EXPECTED_SW}).`);
-  if (!p7.swHasData) warn("서비스워커가 data/ 자료를 미리 저장하지 않습니다(오프라인에서 입결이 비어 보일 수 있음).");
+  if (!p7.swHasData) warn("서비스워커가 data/ 입결 자료를 미리 저장하지 않습니다(오프라인에서 입결이 비어 보일 수 있음).");
   if (!p7.privacyRights) warn("privacy.html에 terms.html#rights 안내가 없습니다.");
   if (!p7.weddingKeyword) warn("실무 검색 키워드(예: 뷰티디자인과 웨딩)를 찾지 못했습니다.");
 }
@@ -655,9 +709,9 @@ function printSummary() {
   const p7 = result.data.phase7;
   if (p7) {
     line(
-      `  [7단계] index.html ${p7.htmlKB}KB · 설치학과 ${p7.udUnivs}곳 ${p7.udDepts.toLocaleString()}개 · 입결 ${p7.rows.toLocaleString()}건/${p7.univsWithRows}곳 · 2025학년도 ${p7.rows2025}건 · 지연 로딩 ${p7.lazy ? "적용" : "누락"}`
+      `  [7단계] index.html ${p7.htmlKB}KB · 설치학과 ${p7.udUnivs}곳 ${p7.udDepts.toLocaleString()}개 · 입학처 공식 입결 ${p7.entryRows.toLocaleString()}건/${p7.entryUnivs}곳(2025학년도 ${p7.entryRows2025}건) · 지연 로딩 ${p7.lazy ? "적용" : "누락"}`
     );
-    line(`    자료 파일 ${Math.round((p7.files.bytes.ud + p7.files.bytes.p7 + p7.files.bytes.adm) / 1024)}KB · 서비스워커 ${p7.swVersion || "-"} · privacy 저작권 안내 ${p7.privacyRights ? "적용" : "누락"}`);
+    line(`    자료 파일 ${Math.round((p7.files.bytes.ud + p7.files.bytes.p7 + p7.files.bytes.entry + p7.files.bytes.links) / 1024)}KB · 서비스워커 ${p7.swVersion || "-"} · privacy 저작권 안내 ${p7.privacyRights ? "적용" : "누락"}`);
   }
   const p12 = result.data.phase12;
   if (p12) {
@@ -670,7 +724,7 @@ function printSummary() {
   const p6 = result.data.phase6;
   if (p6) {
     line(
-      `  [6단계] 추가 입결 ${p6.rows6.toLocaleString()}건 · 전공심화 모집단위 ${p6.p7Univs}곳 · 7항목 ${p6.deep7 ? "적용" : "누락"} · 로고 고지 ${p6.logoLegal ? "적용" : "누락"}`
+      `  [입결] 입학처 공식 ${p6.entryUnivs}곳 ${p6.entryRows.toLocaleString()}건(2025학년도 ${p6.entryRows2025} · 2026학년도 ${p6.entryRows2026}) · 입학처 링크 ${p6.entryLinks}곳 · 전공심화 모집단위 ${p6.p7Univs}곳 · 7항목 ${p6.deep7 ? "적용" : "누락"} · 로고 고지 ${p6.logoLegal ? "적용" : "누락"}`
     );
   }
 
