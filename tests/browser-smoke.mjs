@@ -479,6 +479,8 @@ const robots = await (await page.request.get(base + "/robots.txt")).text();
 
 /* 8-2. 자료 출처·저작권 -------------------------------------------------- */
 await go("#/sources", 1600);
+await page.waitForSelector("#app table.cmp tbody tr", { timeout: 10000 }).catch(() => {});
+await page.waitForTimeout(300);
 const srcp = await page.evaluate(() => ({
   h1: (document.querySelector("#app h1") || {}).textContent || "",
   rows: document.querySelectorAll("#app table.cmp tbody tr").length,

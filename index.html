@@ -2145,7 +2145,7 @@ function home(){
   <div class="sh2"><h2 id="feed-h">공모전 · 대외활동</h2><span class="actsum"><span>활동 <b>${allAct.length}</b>건 중 마감 임박 <b>${soonN}</b>건</span><span class="actsum-dot" aria-hidden="true">·</span><a href="#/act">전체 보기</a></span></div>
   <p class="meta" style="margin-top:0">마감일이 있는 활동 ${datedActs.length}건 가운데 마감이 가까운 ${ops.length}건입니다. 마감 임박은 7일 이내(오늘 포함) 마감된 활동이고, 상시 모집·일정 확인이 필요한 활동까지 모두 ${allAct.length}건입니다. 상세 소개와 참가 방법은 상세 화면에서 확인하세요.</p>
   ${ops.length?`<ul class="acts">${ops.map(actMini).join("")}</ul>`:`<div class="actempty"><b>지금 신청할 수 있는 활동이 없습니다</b><span>모집 기간이 끝난 활동은 이 목록에서 자동으로 빠집니다. 전체 목록에서 분야별로 찾아보세요.</span><a class="btn s" href="#/act">전체 활동 보기</a></div>`}
-  <p class="meta">마감일과 신청 가능 여부는 각 기관의 공식 공고를 기준으로 표시했습니다. 신청 전 공고를 다시 확인하세요. · 최근 점검일 ${FRESHD()}</p>
+  <p class="meta">마감일과 신청 가능 여부는 각 기관의 공식 공고를 기준으로 표시했습니다. 항목별 마지막 확인일은 카드에 있고, 최근 점검일 ${FRESHD()}은 실서버·입학처·공모전 공식 페이지를 마지막으로 확인한 날입니다. 신청 전 공고를 다시 확인하세요.</p>
  </section>
  ${dash()}
  <details class="home-more"><summary>더 둘러보기</summary><div class="hm-body">
