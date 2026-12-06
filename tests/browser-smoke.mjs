@@ -1297,7 +1297,8 @@ await page.waitForTimeout(300);
 /* (9) 통합 검색: 첫 화면 자동완성·전체 결과·분야·최근·인기·필터·빈 결과 */
 await go("#/", 1200);
 await page.fill("#hq", "행정");
-await page.waitForTimeout(500);
+await page.waitForSelector("#hdd .si", { timeout: 10000 }).catch(() => {});
+await page.waitForTimeout(400);
 const nSearch = await page.evaluate(() => ({
   txt: (document.querySelector("#hdd") || {}).innerText || "",
   items: document.querySelectorAll("#hdd .si").length,
@@ -1305,7 +1306,8 @@ const nSearch = await page.evaluate(() => ({
 /전체 결과 \d+건/.test(nSearch.txt) && /분야별 결과/.test(nSearch.txt) && nSearch.items > 2
   ? ok(`메인 검색 자동완성: 전체 결과·분야 ${nSearch.items}개`) : bad(`메인 검색 자동완성 이상 ${nSearch.txt.slice(0, 80)}`);
 await page.press("#hq", "Enter");
-await page.waitForTimeout(1200);
+await page.waitForSelector("#app .tabs a", { timeout: 10000 }).catch(() => {});
+await page.waitForTimeout(500);
 const nRes = await page.evaluate(() => ({
   tabs: document.querySelectorAll("#app .tabs a").length,
   sort: !!document.querySelector("#so"),
