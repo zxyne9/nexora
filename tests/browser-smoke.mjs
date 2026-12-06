@@ -1005,7 +1005,7 @@ const nHome = await page.evaluate(() => {
     hq: !!document.querySelector("#hsf #hq"),
     hqPh: (document.querySelector("#hq") || {}).placeholder || "",
     headerSearch: !!srow && getComputedStyle(srow).display !== "none",
-    cards: paths.map((x) => ({ h: txt(x.querySelector("h2")), href: x.getAttribute("href"), tag: x.tagName, d: txt(x.querySelector("p")), btn: txt(x.querySelector(".path-cta")), btns: x.querySelectorAll(".path-cta").length })),
+    cards: paths.map((x) => ({ h: txt(x.querySelector("h2")), href: x.getAttribute("href"), tag: x.tagName, d: txt(x.querySelector("p")), btn: txt(x.querySelector(".path-cta")), btns: x.querySelectorAll(".path-cta").length, note: txt(x.querySelector(".path-note")) })),
     quick: document.querySelectorAll(".quick-card").length,
     quickNames: [...document.querySelectorAll(".quick-card b")].map((x) => x.textContent.trim()),
     more: [...document.querySelectorAll(".home-more .mmitem")].map((x) => ({ n: txt(x.querySelector("b")), d: txt(x.querySelector("small")) })),
@@ -1017,6 +1017,9 @@ nHome.h1 === "NEXORA" && !nHome.sub && !nHome.kicker ? ok("첫 화면 브랜드:
 nHome.hq && nHome.hqPh === "대학 · 학과 · 입시 정보를 검색하세요" ? ok("메인 검색창이 중심(안내 문구 일치)") : bad(`메인 검색창 이상 ${nHome.hq}/${nHome.hqPh}`);
 !nHome.headerSearch ? ok("검색 인터페이스 통합: 첫 화면은 메인 검색만(헤더 검색 숨김)") : bad("첫 화면에 검색 인터페이스가 중복됨");
 const wantCards = ["내 성적으로 대학 찾기", "관심 학과 및 진로 탐색", "대학 및 학과 비교", "입시 정보 확인"];
+nHome.cards[0] && /참고용 분석/.test(nHome.cards[0].note || "")
+  ? ok(`성적 분석 카드에 주의 문구: "${nHome.cards[0].note}"`)
+  : bad(`성적 분석 카드 주의 문구 없음 ${JSON.stringify(nHome.cards[0])}`);
 JSON.stringify(nHome.cards.map((c) => c.h)) === JSON.stringify(wantCards) ? ok(`핵심 기능 4개 우선 배치(${nHome.cards.map((c) => c.h).join(" · ")})`) : bad(`핵심 기능 카드 이상 ${JSON.stringify(nHome.cards.map((c) => c.h))}`);
 nHome.cards.every((c) => c.tag === "A" && /^#\//.test(c.href || "") && c.btn && c.btns === 1)
   ? ok("카드 전체 클릭 가능 · 행동 버튼 1개")
@@ -1070,12 +1073,16 @@ const nFeed = await page.evaluate(() => {
     targets: rows.map((r) => /대상/.test(txt(r.querySelector(".actrow-meta")))),
     btns: rows.map((r) => [...r.querySelectorAll(".actrow-act a")].map((a) => a.textContent.trim())),
     heavy: rows.some((r) => /주최|참가 팁|해시태그|개최 일정|참가 비용/.test(r.innerText)),
+    src: rows.map((r) => { const a = r.querySelector(".actrow-meta a"); return a ? { t: a.textContent.trim(), h: a.getAttribute("href") || "", x: !!a.target } : null; }),
+    checkDay: rows.map((r) => /마지막 확인일\s*\d{4}-\d{2}-\d{2}/.test(txt(r.querySelector(".actrow-meta")))),
+    sumTag: rows.map((r) => /요약/.test(txt(r.querySelector(".actrow-desc")))),
+    cta: rows.map((r) => txt(r.querySelector(".actrow-act a"))),
     sorted: des.every((d, i) => i === 0 || (des[i - 1] && d && des[i - 1] <= d)),
     dupData: (() => { const seen = new Set(), names = A.filter((e) => e.de).map((e) => e.n); const d = names.filter((n) => (seen.has(n) ? true : (seen.add(n), false))); return d.length; })(),
     badDate: A.filter((e) => e.de && e.ds && e.de < e.ds).length,
   };
 });
-nFeed.sum.includes(`마감 임박 ${nFeed.soon}건`) && nFeed.sum.includes(`전체 ${nFeed.total}건`)
+nFeed.sum.includes(`마감 임박 ${nFeed.soon}건`) && nFeed.sum.includes(`활동 ${nFeed.total}건`)
   ? ok(`활동 요약 동적 계산 "${nFeed.sum}"`)
   : bad(`활동 요약 이상 "${nFeed.sum}" (마감 임박 ${nFeed.soon} · 전체 ${nFeed.total})`);
 nFeed.n === 3 && nFeed.states.every(Boolean) && nFeed.dues.every(Boolean) && nFeed.targets.every(Boolean)
@@ -1083,6 +1090,15 @@ nFeed.n === 3 && nFeed.states.every(Boolean) && nFeed.dues.every(Boolean) && nFe
   : bad(`활동 카드 이상 ${JSON.stringify({ n: nFeed.n, s: nFeed.states, d: nFeed.dues, t: nFeed.targets })}`);
 nFeed.btns.every((b) => b.length === 2) ? ok(`활동 카드 버튼 2개(${nFeed.btns[0].join(" / ")})`) : bad(`활동 카드 버튼 이상 ${JSON.stringify(nFeed.btns)}`);
 !nFeed.heavy ? ok("활동 카드 간소화: 상세 정보는 상세 화면으로 분리") : bad("활동 카드에 상세 정보가 남아 있음");
+/활동 \d+건 중 마감 임박 \d+건/.test(nFeed.sum)
+  ? ok(`활동 요약: 전체 대비 마감 임박 관계 표시 "${nFeed.sum}"`)
+  : bad(`활동 요약이 전체·임박 관계를 드러내지 않음 "${nFeed.sum}"`);
+nFeed.src.every((x) => x && x.t && /^https:\/\//.test(x.h) && x.x) && nFeed.checkDay.every(Boolean) && nFeed.sumTag.every(Boolean)
+  ? ok(`활동 카드마다 출처(${nFeed.src[0].t})·마지막 확인일·요약 표시`)
+  : bad(`활동 카드 출처·확인일·요약 이상 ${JSON.stringify({ src: nFeed.src, day: nFeed.checkDay, tag: nFeed.sumTag })}`);
+nFeed.cta.every((t) => t === "공식 공고 보기")
+  ? ok("활동 카드 첫 버튼이 '공식 공고 보기'로 구분됨")
+  : bad(`활동 카드 버튼 이름 이상 ${JSON.stringify(nFeed.cta)}`);
 nFeed.sorted && nFeed.dupData === 0 && nFeed.badDate === 0
   ? ok("활동: 마감 임박 순 정렬 · 중복/잘못된 마감일 0")
   : bad(`활동 정렬/자료 이상 ${JSON.stringify({ sorted: nFeed.sorted, dup: nFeed.dupData, badDate: nFeed.badDate })}`);
@@ -1105,6 +1121,9 @@ const nAnalysis = await page.evaluate(() => {
   };
 });
 nAnalysis.summary && nAnalysis.result ? ok("성적 경로: 프로필 반영·분석 결과") : bad("성적 경로: 프로필·분석 결과 누락");
+/합격 가능성을 보장하지 않습니다/.test(nAnalysis.t) && /입학처 공식 자료를 확인하세요/.test(nAnalysis.t)
+  ? ok("성적 경로: 참고용 분석·합격 미보장·공식 자료 확인 안내 표시")
+  : bad("성적 경로: 참고용 분석 주의 문구 없음");
 nAnalysis.next ? ok("성적 경로: 다음 단계 안내") : bad("성적 경로: 다음 단계 안내 없음");
 nAnalysis.noMix ? ok("성적 경로: 5등급제·9등급제 비환산 처리") : bad("성적 경로: 등급제 혼합 처리 안내 없음");
 await go("#/d/경희대학교", 1900);
@@ -1412,6 +1431,65 @@ const depUI = await page.evaluate(() => {
 /공시 개설 대학/.test(depUI.text) && /단과대학/.test(depUI.text) && depUI.rows >= 8 && /공시 개설 현황/.test(depUI.h2)
   ? ok(`학과 상세 보강: 대학알리미 공시 표 ${depUI.rows}행 · 개설 대학·단과대학·학위·수업연한`)
   : bad(`학과 공시 정보 이상 ${JSON.stringify({ rows: depUI.rows, text: depUI.text.slice(0, 80) })}`);
+
+/* 8-7. 2026-12-07: D-day·마감 상태는 기기 시간대와 무관하게 한국 날짜(KST) 기준 --
+   기기 시간대가 UTC·해외면 하루 늦게(D-1) 계산되던 문제의 재발 방지.
+   시계를 KST 자정 직후·정오로 고정해 자정 경계·마감 당일·마감 다음날을 확인합니다. */
+const KST_TODAY = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+const kstIso = (dayOffset, hms) => new Date(Date.parse(KST_TODAY + "T00:00:00Z") + dayOffset * 864e5).toISOString().slice(0, 10) + "T" + hms + "+09:00";
+const feedAt = async (tz, iso) => {
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: tz, locale: "ko-KR" });
+  const pg = await c.newPage();
+  await pg.addInitScript((fixed) => {
+    const R = Date;
+    class F extends R { constructor(...a) { if (a.length) super(...a); else super(fixed); } static now() { return fixed; } }
+    window.Date = F;
+  }, Date.parse(iso));
+  await pg.goto(base + "/#/", { waitUntil: "load", timeout: 45000 });
+  await pg.waitForSelector(".actrow, .actempty", { timeout: 15000 }).catch(() => {});
+  await pg.waitForTimeout(900);
+  const out = await pg.evaluate(() => {
+    const t = (x) => ((x || {}).textContent || "").replace(/\s+/g, " ").trim();
+    const rows = [...document.querySelectorAll(".actrow")];
+    return {
+      today: typeof TODAY !== "undefined" ? TODAY : "",
+      sum: t(document.querySelector(".actsum")),
+      rows: rows.map((r) => t(r.querySelector(".actrow-top"))),
+      dates: rows.map((r) => (/마감\s*(\d{4}\.\d{2}\.\d{2})/.exec(t(r.querySelector(".actrow-meta"))) || [])[1] || ""),
+    };
+  });
+  await c.close();
+  return out;
+};
+const fNoon = await feedAt("Asia/Seoul", kstIso(0, "12:00:00"));
+const fMid = await feedAt("Asia/Seoul", kstIso(0, "00:00:30"));
+const fUtc = await feedAt("UTC", kstIso(0, "00:00:30"));
+const fNext = await feedAt("Asia/Seoul", kstIso(1, "00:00:30"));
+fNoon.today === KST_TODAY && fUtc.today === KST_TODAY && fNext.today !== KST_TODAY
+  ? ok(`날짜 기준: 기기 시간대와 무관하게 KST 날짜(${KST_TODAY})로 계산`)
+  : bad(`날짜 기준이 기기 시간대를 따름 ${JSON.stringify({ noon: fNoon.today, utc: fUtc.today, next: fNext.today })}`);
+JSON.stringify(fMid.rows) === JSON.stringify(fNoon.rows) && JSON.stringify(fUtc.rows) === JSON.stringify(fNoon.rows) && fMid.sum === fNoon.sum && fUtc.sum === fNoon.sum
+  ? ok(`자정 경계: KST 00:00 직후·정오·UTC 브라우저의 D-day가 모두 같음(${fNoon.rows[0] || "항목 없음"})`)
+  : bad(`자정 경계 D-day 불일치 ${JSON.stringify({ noon: fNoon.rows, mid: fMid.rows, utc: fUtc.rows })}`);
+const sameDay = fNoon.rows.find((r, i) => fNoon.dates[i] === KST_TODAY.replace(/-/g, "."));
+sameDay
+  ? /오늘 마감/.test(sameDay) ? ok(`마감 당일(${KST_TODAY}) 활동은 "오늘 마감" 표시`) : bad(`마감 당일 표시 이상 "${sameDay}"`)
+  : ok(`마감 당일 항목 없음 · 표시된 마감일 ${fNoon.dates.filter(Boolean).length}건 모두 오늘 이후`);
+const nextDay = fNext.today.replace(/-/g, ".");
+fNext.dates.filter(Boolean).every((d) => d >= nextDay) && !fNext.rows.some((r) => /오늘 마감/.test(r))
+  ? ok(`마감 다음날(${fNext.today}): 지난 활동은 목록에서 빠지고 "오늘 마감"이 남지 않음`)
+  : bad(`마감 다음날 처리 이상 ${JSON.stringify({ today: fNext.today, dates: fNext.dates, rows: fNext.rows })}`);
+await go("#/", 1200);
+const dBound = await page.evaluate(() => {
+  if (typeof KSTDAY !== "function") return null;
+  return {
+    before: KSTDAY(Date.UTC(2027, 0, 31, 14, 59, 59)), after: KSTDAY(Date.UTC(2027, 0, 31, 15, 0, 0)),
+    same: dday("2026-12-07", "2026-12-07"), plus1: dday("2026-12-07", "2026-12-08"), minus1: dday("2026-12-08", "2026-12-07"),
+  };
+});
+dBound && dBound.before === "2027-01-31" && dBound.after === "2027-02-01" && dBound.same === 0 && dBound.plus1 === 1 && dBound.minus1 === -1
+  ? ok(`날짜 계산: 자정 경계(${dBound.before}→${dBound.after})와 같은 날 D-0·다음 날 D-1·지난 날 -1`)
+  : bad(`날짜 계산 이상 ${JSON.stringify(dBound)}`);
 
 /* 9. 접근성(axe) --------------------------------------------------------- */
 try {
