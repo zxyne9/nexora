@@ -704,7 +704,7 @@ const ap = await actx.newPage();
 await ap.goto(base + "/#/", { waitUntil: "load" });
 await ap.waitForFunction(() => typeof SBC !== "undefined" && SBC !== null, null, { timeout: 15000 }).catch(() => {});
 await ap.waitForTimeout(1200);
-for (let i = 0; i < 4; i++) {
+for (let i = 0; i < 8; i++) {
   await ap.evaluate(() => {
     SESS = { user: { id: "00000000-0000-0000-0000-000000000000", email: "tester@example.com", created_at: "2026-11-01T00:00:00Z", last_sign_in_at: "2026-12-03T01:00:00Z" } };
     ME = { email: "tester@example.com", role: "user" }; MEE = true;
@@ -1490,6 +1490,34 @@ const dBound = await page.evaluate(() => {
 dBound && dBound.before === "2027-01-31" && dBound.after === "2027-02-01" && dBound.same === 0 && dBound.plus1 === 1 && dBound.minus1 === -1
   ? ok(`날짜 계산: 자정 경계(${dBound.before}→${dBound.after})와 같은 날 D-0·다음 날 D-1·지난 날 -1`)
   : bad(`날짜 계산 이상 ${JSON.stringify(dBound)}`);
+
+/* 8-8. 2026-12-07: 지역별 대학 합계·공시 자료 기준·저장 정보 안내 ------------- */
+await go("#/", 1400);
+const nGeo = await page.evaluate(() => {
+  const t = (x) => ((x || {}).textContent || "").replace(/\s+/g, " ").trim();
+  const total = D.filter((e) => e.t === "대학").length;
+  const links = [...document.querySelectorAll('.home-more a[href^="#/s/"]')].filter((a) => { try { return decodeURIComponent(a.getAttribute("href") || "").includes("대학"); } catch (e) { return false; } });
+  const sum = links.reduce((n, a) => n + (+(t(a).match(/(\d+)$/) || [0, 0])[1] || 0), 0);
+  return {
+    total, links: links.length, sum,
+    ps: t([...document.querySelectorAll("#app .meta")].find((x) => /공시 경쟁률/.test(x.textContent || ""))),
+  };
+});
+nGeo.sum === nGeo.total && nGeo.links >= 15
+  ? ok(`지역별 대학 ${nGeo.links}개 지역 합계 ${nGeo.sum}곳 = 전체 ${nGeo.total}곳`)
+  : bad(`지역별 대학 합계 불일치 ${JSON.stringify(nGeo)}`);
+/2026·2025학년도/.test(nGeo.ps) && /2026-12-04/.test(nGeo.ps) && /대학알리미/.test(nGeo.ps)
+  ? ok("공시 경쟁률: 기준 학년도·자료 갱신일·출처 표시")
+  : bad(`공시 경쟁률 기준 표시 이상 "${(nGeo.ps || "").slice(0, 60)}"`);
+await go("#/profile", 1600);
+const nStore = await page.evaluate(() => {
+  const d = document.querySelector("#app details");
+  const t = (x) => ((x || {}).textContent || "").replace(/\s+/g, " ");
+  return { det: t(d), priv: !!document.querySelector('#app a[href="privacy.html"]') };
+});
+/성적/.test(nStore.det) && /보존 기간/.test(nStore.det) && /성적 초기화/.test(nStore.det) && nStore.priv
+  ? ok("진학 프로필: 저장 항목·보존 기간·삭제 방법과 개인정보 처리방침 링크")
+  : bad(`저장 정보 안내 이상 ${JSON.stringify(nStore).slice(0, 160)}`);
 
 /* 9. 접근성(axe) --------------------------------------------------------- */
 try {

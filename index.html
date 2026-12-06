@@ -1865,7 +1865,8 @@ const byN=n=>D.find(e=>e.n===n),id=e=>enc(e.n);
 const sv=()=>ls.get("sv",[]),fi=()=>{const p=pf();return[...p.fi,...p.dp,...p.rg,...p.jb,...p.ac]};
 const TYW={"일정":"일정","자격증":"자기계발","지원":"지원","직업":"직업","학과":"학과","대학":"대학","체험":"체험","자료":"자료","멘토링":"멘토링","강연":"멘토링","상담":"멘토링"};
 const STOP=new Set(["관련","진학하려면","진학","어떤","좋을까","있는","되려면","정보","입시","대학별","고등학생이","참여할","수","알려줘","계열","에서","찾아줘"]);
-const RG=[...new Set(UN.map(u=>u[1]))];
+/* 지역 목록은 고정 배열이 아니라 실제 대학 목록의 소재지에서 만듭니다. 2026-12-07: 고정 배열에 없던 전남(11곳)·세종(1곳)이 빠져 지역별 합(202)이 전체(214)와 달랐습니다. */
+const RG=[...new Set(D.filter(e=>e.t==="대학"&&e.rg).map(e=>e.rg))];
 const SYN={"미컴":"미디어커뮤니케이션","미커":"미디어커뮤니케이션","미디어":"미디어커뮤니케이션","언론":"미디어커뮤니케이션","신문방송":"미디어커뮤니케이션","방송":"미디어커뮤니케이션","미디어학":"미디어커뮤니케이션",
  "학종":"학생부종합","종합":"학생부종합","교과":"학생부교과","수시":"수시","정시":"정시","수능":"수능","입결":"입결","컷":"입결","등급컷":"입결","최저":"수능최저","논술":"논술","면접":"면접"};
 const AB={"고대":"고려대학교","연대":"연세대학교","서강":"서강대학교","중대":"중앙대학교","외대":"한국외국어대학교","시립대":"서울시립대학교","건대":"건국대학교","동대":"동국대학교","홍대":"홍익대학교","서경":"서경대학교","경희":"경희대학교","이대":"이화여자대학교","숙대":"숙명여자대학교","성대":"성균관대학교","한대":"한양대학교","국대":"국민대학교","과기대":"서울과학기술대학교","한체대":"한국체육대학교","교대":"교육대학교","해대":"국립한국해양대학교","숭실":"숭실대학교","세종":"세종대학교","광운":"광운대학교","명지":"명지대학교","상명":"상명대학교","단국":"단국대학교","아주":"아주대학교","인하":"인하대학교","인천":"인천대학교","부산":"부산대학교","경북":"경북대학교","전남":"전남대학교","충남":"충남대학교","충북":"충북대학교","강원":"강원대학교","제주":"제주대학교","경상":"경상국립대학교","경상대":"경상국립대학교","카이스트":"KAIST","포스텍":"포항공과대학교","유니스트":"UNIST","지스트":"GIST","디지스트":"DGIST","한국외대":"한국외국어대학교","서울대":"서울대학교","고려":"고려대학교","연세":"연세대학교","성균관":"성균관대학교","한양":"한양대학교","숙명":"숙명여자대학교","이화":"이화여자대학교","동덕":"동덕여자대학교","덕성":"덕성여자대학교","성신":"성신여자대학교","서울여대":"서울여자대학교","한성":"한성대학교","삼육":"삼육대학교","가톨릭":"가톨릭대학교","가천":"가천대학교","경기":"경기대학교","울산":"울산대학교","영남":"영남대학교","계명":"계명대학교","조선":"조선대학교","전북":"전북대학교","원광":"원광대학교","순천향":"순천향대학교","호서":"호서대학교","한밭":"국립한밭대학교"};
@@ -2095,6 +2096,8 @@ function home(){
  const rv=ls.get("rv",[]).map(byN).filter(Boolean).slice(0,5);
  const rc=rcOn()?ls.get("rc",[]).slice(0,6):[];
  const deptN=T("학과").length,uniN=T("대학").length,jobN=T("직업").length,srcN=cntS();
+ /* 공시 경쟁률 자료의 기준 학년도·갱신일은 data/pubstats/index.json 의 _meta 값을 그대로 씁니다(임의로 적지 않음). */
+ const psm=(PSIDX&&PSIDX._meta)||{},psTxt=psm.rows?`공시 경쟁률·충원율은 대학알리미 「신입생 충원 현황」(정원내, ${(psm.years||[]).join("·")}학년도) 자료 ${psm.schools}곳 ${Number(psm.rows).toLocaleString("ko-KR")}건을 ${psm.collectedAt}에 내려받아 씁니다. 출처 교육부·한국대학교육협의회 대학정보공시센터(공공누리 제1유형).`:"";
  const CORE=[
   ["#/analysis","chart","내 성적으로 대학 찾기","내신과 모의고사 성적을 넣으면 각 대학 입학처가 공개한 입시결과와 비교해 상향·적정·안정을 나눠 보여 드립니다.","성적 입력하고 찾기","과거 입시결과를 바탕으로 한 참고용 분석입니다. 합격을 보장하지 않습니다."],
   ["#/explore","compass","관심 학과 및 진로 탐색","관심 학과의 교육과정과 개설 대학, 졸업 후 진출 분야를 한 흐름으로 볼 수 있습니다.","학과 탐색하기"],
@@ -2149,12 +2152,14 @@ function home(){
   <p class="lab">전문 메뉴</p><div class="mmgrid">${MORE.map(m=>`<a class="mmitem" href="${m[0]}"><b>${ico(m[1])}${m[2]}</b><small>${m[3]}</small></a>`).join("")}</div>
   <p class="lab">관심 계열</p><div class="kwrow" style="margin-top:0">${FI.map(f=>`<a href="#/f/${enc(f)}/">${f} ${D.filter(e=>e.t==="학과"&&e.f===f).length}</a>`).join("")}</div>
   <p class="lab">지역별 대학</p><div class="kwrow" style="margin-top:0">${RG.map(r=>`<a href="#/s/${enc(r+" 대학")}/">${r} ${D.filter(e=>e.t==="대학"&&e.rg===r).length}</a>`).join("")}</div>
+  <p class="meta" style="margin-top:6px">지역은 대입정보포털(어디가) 소재지 표기를 따랐고, 17개 시도 합계가 전체 ${uniN}곳과 같습니다. 세종은 대전가톨릭대학교 1곳(세종 전의면)입니다.</p>
   <p class="lab">대학 유형</p><div class="kwrow" style="margin-top:0">${[["gn","4년제 일반대"],["edu","교육대"],["col","전문대학"],["sp","특성화·사이버·방통대"]].map(([k,l])=>`<button class="chip" type="button" data-itype="${k}">${l} ${D.filter(e=>e.t==="대학"&&e.it===k).length}</button>`).join("")}</div>
   <p class="lab">관심사로 시작</p><div class="kwrow" style="margin-top:0">${INT.map(x=>`<a href="#/i/${enc(x[0])}/">${x[0]}</a>`).join("")}</div>
   <p class="lab">안내</p><div class="kwrow" style="margin-top:0"><a href="#/grade">5등급제·9등급제 안내</a><a href="#/glossary">입시 용어</a><a href="#/roadmap">진학 로드맵</a></div>
   <p class="lab">다음 일정</p>${sc.length?`<ol class="tline">${sc.slice(0,3).map(tlItem).join("")}</ol>`:`<p class="meta">예정된 일정이 없습니다.</p>`}
  </div></details>
  ${rv.length?`<section class="sec"><div class="sh2"><h2>최근 본 정보</h2><small><a href="#/saved">관심 목록</a></small></div><div class="kwrow" style="margin-top:0">${rv.map(e=>`<a href="#/d/${id(e)}">${esc(e.n)}</a>`).join("")}</div></section>`:""}
+ ${psTxt?`<p class="meta" style="margin-top:10px">${psTxt}</p>`:""}
  <div class="home-stats" aria-label="데이터 현황"><span>학과 상세 <b>${deptN}</b></span><span>대학 <b>${uniN}</b></span><span>직업 <b>${jobN}</b></span><span>공식 출처 <b>${srcN}</b></span><span>원자료 기준일 <b>${UPD}</b></span><span>최근 점검일 <b>${FRESHD()}</b></span></div>
  ${noticeStrip()}
  ${glossBlock()}`;
@@ -2989,7 +2994,8 @@ function settingsPage(){
  </div>
  <h2>최근 본 대학·학과</h2>
  ${rv.length?`<ul class="listm">${rv.map(e=>`<li><a href="#/d/${id(e)}">${esc(e.n)}</a><span style="display:flex;gap:8px;align-items:center"><span class="meta">${e.t}</span><button type="button" class="x" data-rvx="${esc(e.n)}" aria-label="${esc(e.n)} 최근 본 기록 삭제">✕</button></span></li>`).join("")}</ul><div><button class="btn s" type="button" data-rvclr>최근 본 기록 전체 삭제</button></div>`:`<p class="setnote">최근 본 기록이 없습니다.</p>`}
- <h2>이 기기에 저장된 정보</h2><div class="setcard"><div class="setrow"><div><b>${filled}개 항목</b><small>저장한 대학·학과 ${sv().length}개 · 최근 검색어 ${rc.length}개 · 최근 본 정보 ${rv.length}개</small></div><div><a class="btn s" href="#/saved">관심 목록 관리</a><button class="btn s" type="button" data-wipe>저장 정보 전체 삭제</button></div></div></div>
+ <h2>이 기기에 저장된 정보</h2><div class="setcard"><div class="setrow"><div><b>${filled}개 항목</b><small>저장한 대학·학과 ${sv().length}개 · 최근 검색어 ${rc.length}개 · 최근 본 정보 ${rv.length}개</small></div><div><a class="btn s" href="#/saved">관심 목록 관리</a><button class="btn s" type="button" data-wipe>저장 정보 전체 삭제</button></div></div>
+ <div class="setrow" style="display:block"><small>성적·진학 프로필, 저장·비교 목록, 최근 검색어·최근 본 기록, 화면 설정, 프로필 사진은 이 브라우저(localStorage)에 직접 지우기 전까지 남습니다. 위 ‘저장 정보 전체 삭제’나 브라우저의 사이트 데이터 삭제로 지울 수 있고, 로그인해 계정에 저장한 정보는 <a href="#/account">내 계정</a>에서 관리합니다. 항목별 내용은 <a href="privacy.html">개인정보 처리방침</a>에 있습니다.</small></div></div>
  <h2>계정</h2><p class="meta">${SESS?`<a href="#/account">내 계정</a>에서 표시 이름·비밀번호·탈퇴를 관리할 수 있습니다.`:`로그인하면 성적·관심 목록을 계정에 저장해 다른 기기에서도 이어 쓸 수 있습니다. <a href="#/login">로그인</a>`}</p>`}
 function view(p){const v=p[1]||"";
  if(!PAGES.has(v))return notFound();
@@ -3366,7 +3372,18 @@ function profile(){const p=prof();
  <div class="fg">${MOA.map(k=>fin("pv."+k,k+" 백분위","type=number min=0 max=100 step=1")).join("")}</div>
  <p class="meta">모의고사·수능은 9등급제입니다. 백분위를 함께 넣으면 5등급제 내신과 같은 상대 위치인지 <a href="#/grade">등급제 안내</a>의 누적 비율로 확인할 수 있습니다. 모의고사 성적은 대학별 수능 반영 방식에 따라 달라져 합격 판단에 쓰지 않습니다.</p><div class="fg">${sel("mn","수능 최저학력기준",[["any","상관없음"],["ok","충족 가능"],["unsure","불확실"],["no","충족 어려움(최저 없는 전형 선호)"]])}${sel("iv","면접",[["any","상관없음"],["ok","가능"],["no","불가(면접 없는 전형 선호)"]])}</div>`;
  const nx=PS<3?`<button class="btn" data-ps="${+PS+1}">다음</button>`:`<a class="btn" href="#/analysis">분석 보기</a>`;
- return `<h1 style="margin-top:36px">진학 프로필</h1><p class="meta">입력한 내용은 이 기기에 저장됩니다. 로그인하면 본인 계정에도 저장되어 다른 기기에서 불러올 수 있고, 로그인하지 않으면 서버로 보내지 않습니다. 언제든 수정할 수 있습니다.</p>${tabs}${b}<div style="margin-top:20px">${PS>1?`<button class="btn s" data-ps="${PS-1}">이전</button>`:""}${nx}<a class="btn s" href="#/analysis">저장 후 분석 보기</a>${PS==1?`<button class="btn s" data-resetscore>성적 초기화</button>`:""}</div>
+ const stor=`<details style="margin-top:10px;border:1px solid var(--line);border-radius:var(--r-md);padding:0 14px;background:var(--bg)">
+ <summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;font-size:14.5px;color:var(--ink-900)">이 기기에 저장되는 정보 · 삭제 방법</summary>
+ <ul class="listm">
+  <li>성적 — 학기별·교과별 내신 등급, 모의고사·수능 등급과 백분위, 진로선택 성취도, 수능 최저·면접 조건</li>
+  <li>진학 정보 — 희망 학과·지역·계열·직업, 관심 분야, 내신 시뮬레이션 목표</li>
+  <li>이용 기록 — 저장한 대학·학과, 비교 담기, 수시 6장 카드, 최근 본 정보, 최근 검색어</li>
+  <li>화면 설정과 프로필 사진 1장 — 테마·글자 크기·고대비·모션·최근 검색어 저장 여부</li>
+  <li>로그인 화면에서 ‘이메일 기억’을 켠 경우 그 이메일</li>
+ </ul>
+ <p class="meta">보존 기간 · 직접 지우기 전까지 이 브라우저에 남습니다. 삭제는 이 화면의 ‘성적 초기화’, <a href="#/settings">화면·데이터 설정</a>의 ‘저장 정보 전체 삭제’, 최근 검색어·최근 본 기록의 개별 삭제, 또는 브라우저의 사이트 데이터 삭제로 할 수 있습니다. 로그인해 계정에 저장한 정보는 <a href="#/account">내 계정</a>에서 관리하고, 자세한 내용은 <a href="privacy.html">개인정보 처리방침</a>에 있습니다.</p>
+</details>`;
+ return `<h1 style="margin-top:36px">진학 프로필</h1><p class="meta">입력한 내용은 이 기기에 저장됩니다. 로그인하면 본인 계정에도 저장되어 다른 기기에서 불러올 수 있고, 로그인하지 않으면 서버로 보내지 않습니다. 언제든 수정할 수 있습니다. 저장 항목과 삭제 방법은 <a href="privacy.html">개인정보 처리방침</a>에 정리해 두었습니다.</p>${stor}${tabs}${b}<div style="margin-top:20px">${PS>1?`<button class="btn s" data-ps="${PS-1}">이전</button>`:""}${nx}<a class="btn s" href="#/analysis">저장 후 분석 보기</a>${PS==1?`<button class="btn s" data-resetscore>성적 초기화</button>`:""}</div>
  ${PS==1?`<div class="notice" style="margin-top:16px"><b>성적 초기화</b> · 이 기기에 저장된 성적(학기별·교과별 내신, 모의고사, 진로선택 성취도)과 관심 정보(희망 학과·지역·계열, 저장한 대학·학과, 비교 목록, 추천 기록)를 한 번에 지웁니다. 대학·학과 데이터는 그대로 남습니다.</div>`:""}`}
 const SVGC=(seq,cum,mx)=>{const W=560,H=240,L=40,R=16,T=18,B=34,xs=i=>L+i*(W-L-R)/(seq.length-1);
  const vs=[...seq.map(x=>x.v),...cum].filter(v=>v!=null);
@@ -3430,7 +3447,7 @@ function gradesPage(){
  const p=prof(),S=gsStats(),mx=S.mx;
  const semiRows=["1-1","1-2","2-1","2-2","3-1"];
  let h=`<h1 style="margin-top:36px">내신 분석 <i>과목·이수단위 기준</i></h1>
- <p class="meta">과목별 등급과 이수단위를 넣으면 이수단위로 가중한 평균을 계산합니다. 입력값은 이 기기에만 저장되고 서버로 보내지 않습니다.</p>`;
+ <p class="meta">과목별 등급과 이수단위를 넣으면 이수단위로 가중한 평균을 계산합니다. 입력값은 이 기기에만 저장되고 서버로 보내지 않습니다. 저장 항목·삭제 방법은 <a href="#/settings">화면·데이터 설정</a>과 <a href="privacy.html">개인정보 처리방침</a>에 있습니다.</p>`;
  if(!p.sc)h+=`<div class="warn"><b>등급제를 먼저 선택하세요.</b> 5등급제와 9등급제는 섞어 계산하지 않습니다. <a href="#/profile">진학 프로필에서 선택</a></div>`;
  else h+=`<div class="notice"><b>${esc(p.sc)}등급제</b>로 계산합니다. ${p.sc==="5"?"2022 개정 교육과정(2028학년도 대입) 기준":"2015 개정 교육과정 기준"} · 1~${mx}등급 밖의 값은 계산에서 빼고 아래에 표시합니다. <a href="#/grade">등급제 기준 보기</a></div>`;
  h+=`<h2>과목 추가</h2><div class="fg">
