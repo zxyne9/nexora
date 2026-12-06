@@ -3338,7 +3338,7 @@ function analysis(){const p=prof(),S=stats(p),g=gaps(p,S),A=adm(),mg=+ls.get("mg
  const lk={};A.forEach(r=>{const k=r.univ+"|"+r.dept+"|"+r.track;if(!lk[k]||yrNum(r.year)>yrNum(lk[k].year))lk[k]=r});
  const newest=new Set(Object.values(lk));let rows=A.filter(r=>deptHit(r)!==false&&newest.has(r));const hidden=A.length-rows.length;
  const res=rows.map(r=>({r,j:judge(r,p,S,mg)}));
- h+=`<div class="bar" style="margin-top:14px"><label>분류 폭 <select id="mg">${[0.2,0.3,0.5].map(x=>`<option value="${x}" ${mg===x?"selected":""}>±${x}</option>`).join("")}</select></label><span class="meta">상향·적정·안정은 대학이 공개한 70%컷(없으면 최종등록자 평균)과 내 내신 평균의 차이로 나눕니다. 차이가 ±${mg} 이내면 적정, ${mg} 이상 좋으면 안정, ${mg} 이상 낮으면 상향입니다. 반영 교과가 공개된 전형은 그 교과 평균과 비교하고, 등급제가 다르거나 종합전형이면 비교하지 않고 ‘보류’로 둡니다.</span></div>`;
+ h+=`<div class="bar" style="margin-top:14px"><label>분류 폭 <select id="mg">${[0.2,0.3,0.5].map(x=>`<option value="${x}" ${mg===x?"selected":""}>±${x}</option>`).join("")}</select></label><span class="meta">상향·적정·안정은 대학이 공개한 70%컷(없으면 최종등록자 평균)과 내 내신 평균의 차이로 나눕니다. 차이가 ±${mg} 이내면 적정, ${mg} 이상 좋으면 안정, ${mg} 이상 낮으면 상향입니다. 반영 교과가 공개된 전형은 그 교과 평균과 비교하고, 등급제가 다르거나 종합전형이면 비교하지 않고 ‘보류’로 둡니다. 과거 결과와의 차이를 보여 주는 참고값이며 합격을 예측하지 않습니다.</span></div>`;
  const cmpCnt=res.filter(x=>["상향","적정","안정"].includes(x.j.k)).length;
  if(!cmpCnt&&p.sc)h+=`<div class="notice"><b>${p.sc}등급제 성적과 바로 비교할 수 있는 공개 입결이 없습니다.</b><br>${p.sc==="5"?"공개된 입결은 모두 9등급제(2015 개정) 자료입니다. 5등급제 내신은 2028학년도 대입부터 적용되어 아직 결과가 없으므로, 등급을 환산하지 않고 상향·적정·안정을 계산하지 않습니다. 아래 대학별 9등급제 자료는 참고용으로 볼 수 있습니다.":"등급제를 9등급제로 선택하거나 대학별 공개 자료를 확인하세요."}</div>`;
  if(hidden)h+=`<p class="meta">희망 학과(${esc(dps.join(", "))}) 기준으로 다른 학과 입결 ${hidden}건을 제외했습니다. 학과를 바꾸려면 <a href="#/profile">진학 프로필</a>에서 희망 학과를 조정하세요.</p>`;
