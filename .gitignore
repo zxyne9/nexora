@@ -11,5 +11,8 @@ node_modules
 tests/node_modules
 .nexora-state.json
 
-# 원본 대용량 파일(내려받아 두는 자료, 저장소에는 넣지 않음)
-data/raw/*.csv
+# 공개 저장소에서 뺀 원자료 (2026-12-08)
+# 화면은 이 파일을 부르지 않습니다. 로컬에서 작업할 때만 두고 커밋하지 않습니다.
+data/adm-rows.json
+data/raw/
+docs/입결_표본대조_2026-12-02.csv

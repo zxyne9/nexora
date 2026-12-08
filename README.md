@@ -156,7 +156,7 @@
 | 경로 | 설명 |
 | --- | --- |
 | `index.html` | 사이트 본체(단일 HTML, 해시 라우팅). 큰 자료는 `data/`에서 불러옴 |
-| `data/` | 화면이 fetch로 불러오는 자료 JSON(설치학과·전공심화·입결·공시 학과·충원 현황). `adm-rows.json`과 `data/raw/` 원본은 배포에서 제외 |
+| `data/` | 화면이 fetch로 불러오는 자료 JSON(설치학과·전공심화·입시결과·공시 학과·충원 현황). `adm-rows.json`과 `data/raw/` 원본은 2026-12-08에 저장소에서 제거·이력 정리 |
 | `scripts/check-nexora.mjs` | 운영 점검 스크립트 |
 | `scripts/build-seo.mjs` | 대학·학과 정적 SEO 페이지 생성·검사 |
 | `scripts/verify-data.mjs` | 자료 무결성 검사(CI) |
@@ -179,7 +179,7 @@
 
 ## 배포에서 빼는 파일 (`.vercelignore`)
 
-어디가·전문대학포털 입결 원자료(`data/adm-rows.json`)와 대학알리미 내려받기 원본(`data/raw/`), 작업 문서(`docs/`, 표본 대조표 포함), 옛 화면 보관본(`archive/`, `prototype/`), 서버 SQL(`supabase/`)은 저장소에만 두고 배포본에는 올리지 않습니다. 화면은 이 경로를 부르지 않으므로 기능은 그대로이고, 주소로 직접 내려받는 길만 닫힙니다. 화면이 fetch하는 `data/*.json`, `data/pubdept/`, `data/pubstats/`는 계속 배포합니다. 매일 08:10 운영 점검(`scripts/check-nexora.mjs`)이 차단 경로가 404인지 확인하고, 하나라도 200이면 실패로 보고합니다.
+작업 문서(`docs/`, 표본 대조표 포함), 옛 화면 보관본(`archive/`, `prototype/`), 서버 SQL(`supabase/`)은 배포본에 올리지 않습니다. `data/adm-rows.json`과 `data/raw/` 원본은 2026-12-08에 저장소와 커밋 이력에서까지 제거했으므로 배포본에도 없습니다(`.gitignore`로 재커밋을 막습니다). 화면은 이 경로를 부르지 않으므로 기능은 그대로이고, 주소로 직접 내려받는 길이 닫힙니다. 화면이 fetch하는 `data/*.json`, `data/pubdept/`, `data/pubstats/`는 계속 배포합니다. 매일 08:10 운영 점검(`scripts/check-nexora.mjs`)이 차단 경로가 404인지 확인하고, 하나라도 200이면 실패로 보고합니다.
 
 ## 9단계(2026-12-02) — 검색 개선 · 로고 배지 · 내신 분석(학생·교사) · 링크 점검
 
@@ -411,10 +411,28 @@
 - `.vercelignore`를 새로 만들어 `data/adm-rows.json`, `data/raw/`, `docs/`, `archive/`, `prototype/`, `supabase/`를 배포에서 제외했습니다. 저장소 파일은 그대로 두었습니다(백업 스크립트가 `adm-rows.json`을 읽습니다).
 - 화면이 fetch하는 `data/*.json`과 `data/pubdept/`, `data/pubstats/`는 계속 서빙합니다. 학과 상세의 개설 여부·공시 개설 대학 표, 공시 경쟁률은 이 자료로 그려집니다.
 - `scripts/check-nexora.mjs`에 배포 차단 점검을 넣었습니다. 차단 대상 경로가 404·410이면 통과, 200이면 치명적 문제로 보고합니다. 화면 자료 4종(`freshness`, `dept-public`, `pubdept/index`, `pubstats/index`)도 정상 응답 목록에 추가했습니다.
-- 남은 위험: 저장소 `zxyne9/nexora`가 공개 저장소라 GitHub에는 `adm-rows.json`이 그대로 있습니다. 배포본 노출은 닫았지만 저장소 쪽까지 닫으려면 비공개 전환이나 이력 정리가 필요합니다.
+- 남은 위험: 저장소 `zxyne9/nexora`가 공개 저장소라 GitHub에는 `adm-rows.json`이 그대로 있었습니다. 이어서 20단계에서 저장소·이력에서 제거했습니다.
 
 ### 2) 첫 화면에서 고친 것
 - 상단 메뉴: 홈에서는 헤더 검색을 숨기면서 그 자리(360px)가 빈 칸으로 남아 메뉴가 밀렸습니다. 검색 칸을 내용에 맞춰 접히게 하고, 폭이 모자라면 뒤쪽 메뉴부터 '전체 메뉴'로 넘기는 맞춤 계산을 넣어 1536px에서도 '로그인'이 잘리지 않습니다.
 - 활동 카드: "활동 14건 중 마감 임박 1건"에 14·4·3·1이 뒤섞인 긴 문단이 따라붙던 것을 "마감 임박 1건 · 전체 14건" 머리말과 두 문장으로 나눴습니다. 같은 줄의 '전체 보기' 링크는 '목록 보기'로 바꿨습니다.
 - 검색 영역: 680px로 묶여 있던 검색창과 인기 검색어를 본문 폭에 맞췄고, 두 줄로 접힐 때 왼쪽 라벨이 가운데 떠 보이던 정렬을 첫 줄에 맞췄습니다. 360px처럼 좁은 폭에서는 안내 문구가 글자 중간에서 끊기지 않고 말줄임으로 끝납니다.
 - `sw.js` 캐시 `nexora-v42`.
+
+## 20단계(2026-12-08) — 원자료를 저장소와 커밋 이력에서 제거
+
+### 1) 뺀 것
+- `data/adm-rows.json`(400,616 bytes) — 어디가·전문대학포털 입결 원자료 6,865행
+- `data/raw/` — 대학알리미 내려받기 원본(`academyinfo-dept-2024.xlsx` 5.9MB, `academyinfo-freshman-2026.csv` 83MB)
+- `docs/입결_표본대조_2026-12-02.csv` — 어디가 수치 표본 517행
+
+세 경로를 작업 트리에서 지우고 `git filter-repo`로 모든 커밋에서도 제거한 뒤 `main`을 강제 푸시했습니다. 그전에 파일은 저장소 밖(`nexora-raw-backup/`)에 복사해 두었습니다.
+
+### 2) 남긴 것
+- 화면이 fetch하는 `data/entry-results.json`, `data/entry-links.json`, `data/freshness.json`, `data/dept-public.json`, `data/uni-depts.json`, `data/deep-programs.json`, `data/seo-meta.json`, `data/rights.json`, `data/sources.json`, `data/pubdept/`, `data/pubstats/`는 그대로입니다.
+- 입결 표본 대조 결과 요약(`docs/입결_표본대조_2026-12-02.md`)은 행별 수치가 없어 남겼습니다.
+
+### 3) 따라온 수정
+- `.gitignore`에 `data/adm-rows.json`, `data/raw/`, `docs/입결_표본대조_2026-12-02.csv`를 넣어 재커밋을 막습니다.
+- `scripts/backup-data.mjs`는 없는 자료 파일을 건너뛰고 `admission_rows`를 0으로 적습니다.
+- `scripts/verify-data.mjs`는 위 세 경로가 다시 커밋되면 오류로 셉니다(git이 없는 환경에서는 이 검사만 건너뜀).

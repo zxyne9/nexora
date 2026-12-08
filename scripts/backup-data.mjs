@@ -22,6 +22,7 @@ import { existsSync } from "node:fs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const sha = (buf) => createHash("sha256").update(buf).digest("hex");
+// data/adm-rows.json은 2026-12-08에 공개 저장소에서 뺐습니다. 로컬에 있을 때만 함께 담습니다.
 const DATA_FILES = ["data/uni-depts.json", "data/adm-rows.json", "data/deep-programs.json", "data/seo-meta.json"];
 const SITE_FILES = ["index.html", "privacy.html", "terms.html", "404.html", "offline.html", "sw.js", "sitemap.xml", "robots.txt", "manifest.webmanifest", "vercel.json"];
 
@@ -54,8 +55,11 @@ const out = args[0] || "downloads/nexora-backup.json";
 const git = (a) => { try { return execFileSync("git", a, { cwd: ROOT, encoding: "utf8" }).trim(); } catch { return ""; } };
 
 const files = {};
+const missing = [];
 for (const rel of DATA_FILES) {
-  const buf = await readFile(path.join(ROOT, rel));
+  const abs = path.join(ROOT, rel);
+  if (!existsSync(abs)) { missing.push(rel); continue; }
+  const buf = await readFile(abs);
   files[rel] = { sha256: sha(buf), bytes: buf.length, json: JSON.parse(buf.toString("utf8")) };
 }
 const site = {};
@@ -84,7 +88,9 @@ const backup = {
     counts: {
       universities: Object.keys(JSON.parse(await readFile(path.join(ROOT, "data/uni-depts.json"), "utf8"))).length,
       admission_rows: (() => {
-        const a = JSON.parse(execFileSync("cat", [path.join(ROOT, "data/adm-rows.json")], { encoding: "utf8" }));
+        const p = path.join(ROOT, "data/adm-rows.json");
+        if (!existsSync(p)) return 0;
+        const a = JSON.parse(execFileSync("cat", [p], { encoding: "utf8" }));
         return a.row.length + a.row6.length;
       })(),
       static_pages: pages,
@@ -96,3 +102,4 @@ const backup = {
 
 await writeFile(path.join(ROOT, out), JSON.stringify(backup, null, 1), "utf8");
 console.log(`백업 저장: ${out} · 자료 ${Object.keys(files).length}개 · 사이트 파일 ${Object.keys(site).length}개 · 정적 페이지 ${pages.university}+${pages.department}`);
+if (missing.length) console.log(`빠진 자료(저장소에 없음): ${missing.join(", ")}`);

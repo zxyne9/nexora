@@ -99,6 +99,17 @@ say(`입학처 공식 입시결과 ${entryRows.length.toLocaleString()}행 · �
   say(`입시결과 링크 ${links.length}곳 · 만 14세 가입 차단·동의 검증 코드 확인`);
 }
 
+/* 2-3. 공개 저장소에서 뺀 원자료가 다시 커밋되지 않았는지 ----------------- */
+{
+  const removed = ["data/adm-rows.json", "data/raw", "docs/입결_표본대조_2026-12-02.csv"];
+  try {
+    const tracked = execFileSync("git", ["-c", "core.quotepath=false", "ls-files", "--", ...removed], { cwd: ROOT, encoding: "utf8" }).trim();
+    if (tracked) err(`공개 저장소에서 뺀 원자료가 다시 커밋되었습니다: ${tracked.split("\n").join(", ")}`);
+  } catch {
+    // git이 없는 환경(압축 배포본 등)에서는 이 검사만 건너뜁니다.
+  }
+}
+
 /* 3. 설치학과 ------------------------------------------------------------- */
 let deptTotal = 0, deptUni = 0, emptyVal = 0, dupInUni = 0;
 const deptOwners = new Map();
