@@ -1202,6 +1202,8 @@ html[data-theme="dark"] .path-card:hover,html[data-theme="dark"] .quick-card:hov
   .hd-searchwrap.on{display:block}
 }
 html[data-route="home"] .hd-searchwrap,html[data-route="home"] .hd-sbtn{display:none!important}
+/* 첫 화면 좁은 폭: 검색 버튼이 숨으므로 메뉴 버튼을 오른쪽 끝으로 보냅니다. */
+@media (max-width:767.98px){html[data-route="home"] .hd-menu{margin-left:auto}}
 @media (min-width:768px){
   .top{column-gap:24px}
   .hd-search{height:40px;border-radius:999px;background:var(--bg)}
