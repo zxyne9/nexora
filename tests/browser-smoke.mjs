@@ -1070,6 +1070,10 @@ const nFeed = await page.evaluate(() => {
     n: rows.length,
     sum: txt(document.querySelector(".actsum")),
     soon, total: A.length,
+    /* 첫 화면 카드 수는 '마감일이 있는 살아 있는 활동'을 3건까지만 보여 줍니다.
+       활동 데이터는 날짜가 지나면 줄어들므로, 기대값을 데이터에서 계산합니다(하드코딩 금지).
+       home() 과 같은 규칙: 마감일 있음 · 마감<시작 제외 · 이름 중복 1건으로. */
+    dated: (() => { const seen = new Set(); return A.filter((e) => { if (!e.de || (e.ds && e.de < e.ds) || seen.has(e.n)) return false; seen.add(e.n); return true; }).length; })(),
     states: rows.map((r) => txt(r.querySelector(".actstate"))),
     dues: rows.map((r) => txt(r.querySelector(".actdue"))),
     targets: rows.map((r) => /대상/.test(txt(r.querySelector(".actrow-meta")))),
@@ -1087,9 +1091,10 @@ const nFeed = await page.evaluate(() => {
 nFeed.sum.includes(`마감 임박 ${nFeed.soon}건`) && nFeed.sum.includes(`활동 ${nFeed.total}건`)
   ? ok(`활동 요약 동적 계산 "${nFeed.sum}"`)
   : bad(`활동 요약 이상 "${nFeed.sum}" (마감 임박 ${nFeed.soon} · 전체 ${nFeed.total})`);
-nFeed.n === 3 && nFeed.states.every(Boolean) && nFeed.dues.every(Boolean) && nFeed.targets.every(Boolean)
-  ? ok(`활동 카드 3개: 상태 ${nFeed.states.join("/")} · 마감 ${nFeed.dues.join("/")} · 대상 표시`)
-  : bad(`활동 카드 이상 ${JSON.stringify({ n: nFeed.n, s: nFeed.states, d: nFeed.dues, t: nFeed.targets })}`);
+const wantFeedCards = Math.min(3, nFeed.dated);
+nFeed.n === wantFeedCards && nFeed.states.every(Boolean) && nFeed.dues.every(Boolean) && nFeed.targets.every(Boolean)
+  ? ok(`활동 카드 ${nFeed.n}개(마감 있는 활동 ${nFeed.dated}건 중 최대 3건): 상태 ${nFeed.states.join("/")} · 마감 ${nFeed.dues.join("/")} · 대상 표시`)
+  : bad(`활동 카드 이상 ${JSON.stringify({ n: nFeed.n, want: wantFeedCards, dated: nFeed.dated, s: nFeed.states, d: nFeed.dues, t: nFeed.targets })}`);
 nFeed.btns.every((b) => b.length === 2) ? ok(`활동 카드 버튼 2개(${nFeed.btns[0].join(" / ")})`) : bad(`활동 카드 버튼 이상 ${JSON.stringify(nFeed.btns)}`);
 !nFeed.heavy ? ok("활동 카드 간소화: 상세 정보는 상세 화면으로 분리") : bad("활동 카드에 상세 정보가 남아 있음");
 /활동 \d+건 중 마감 임박 \d+건/.test(nFeed.sum)
