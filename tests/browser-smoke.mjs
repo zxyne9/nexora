@@ -1088,7 +1088,7 @@ const nFeed = await page.evaluate(() => {
     badDate: A.filter((e) => e.de && e.ds && e.de < e.ds).length,
   };
 });
-nFeed.sum.includes(`마감 임박 ${nFeed.soon}건`) && nFeed.sum.includes(`활동 ${nFeed.total}건`)
+nFeed.sum.includes(`마감 임박 ${nFeed.soon}건`) && nFeed.sum.includes(`전체 ${nFeed.total}건`)
   ? ok(`활동 요약 동적 계산 "${nFeed.sum}"`)
   : bad(`활동 요약 이상 "${nFeed.sum}" (마감 임박 ${nFeed.soon} · 전체 ${nFeed.total})`);
 const wantFeedCards = Math.min(3, nFeed.dated);
@@ -1097,7 +1097,7 @@ nFeed.n === wantFeedCards && nFeed.states.every(Boolean) && nFeed.dues.every(Boo
   : bad(`활동 카드 이상 ${JSON.stringify({ n: nFeed.n, want: wantFeedCards, dated: nFeed.dated, s: nFeed.states, d: nFeed.dues, t: nFeed.targets })}`);
 nFeed.btns.every((b) => b.length === 2) ? ok(`활동 카드 버튼 2개(${nFeed.btns[0].join(" / ")})`) : bad(`활동 카드 버튼 이상 ${JSON.stringify(nFeed.btns)}`);
 !nFeed.heavy ? ok("활동 카드 간소화: 상세 정보는 상세 화면으로 분리") : bad("활동 카드에 상세 정보가 남아 있음");
-/활동 \d+건 중 마감 임박 \d+건/.test(nFeed.sum)
+/마감 임박 \d+건 · 전체 \d+건/.test(nFeed.sum)
   ? ok(`활동 요약: 전체 대비 마감 임박 관계 표시 "${nFeed.sum}"`)
   : bad(`활동 요약이 전체·임박 관계를 드러내지 않음 "${nFeed.sum}"`);
 nFeed.src.every((x) => x && x.t && /^https:\/\//.test(x.h) && x.x) && nFeed.checkDay.every(Boolean) && nFeed.sumTag.every(Boolean)
@@ -1109,6 +1109,29 @@ nFeed.cta.every((t) => t === "공식 공고 보기")
 nFeed.sorted && nFeed.dupData === 0 && nFeed.badDate === 0
   ? ok("활동: 마감 임박 순 정렬 · 중복/잘못된 마감일 0")
   : bad(`활동 정렬/자료 이상 ${JSON.stringify({ sorted: nFeed.sorted, dup: nFeed.dupData, badDate: nFeed.badDate })}`);
+
+/* (1-4) 헤더 메뉴: 폭별로 글자 잘림·겹침·가로 스크롤이 없는지 */
+const navIssues = [];
+for (const w of [360, 390, 768, 1024, 1280, 1536]) {
+  await page.setViewportSize({ width: w, height: 800 });
+  for (const route of ["#/", "#/explore"]) {
+    await go(route, 700);
+    const r = await page.evaluate(() => {
+      const de = document.documentElement;
+      const nav = document.querySelector("#nav");
+      const nb = nav.getBoundingClientRect();
+      const items = [...nav.querySelectorAll("a.m")].filter((a) => a.getBoundingClientRect().width > 0);
+      const cut = items.filter((a) => { const b = a.getBoundingClientRect(); return b.left < nb.left - 0.5 || b.right > nb.right + 0.5; }).map((a) => a.textContent.trim());
+      const overlap = items.filter((a, i) => i && a.getBoundingClientRect().left < items[i - 1].getBoundingClientRect().right - 0.5).length;
+      return { sx: de.scrollWidth - de.clientWidth, n: items.length, cut, overlap };
+    });
+    if (r.sx > 1 || r.cut.length || r.overlap) navIssues.push(`${w}px ${route} ${JSON.stringify(r)}`);
+  }
+}
+await page.setViewportSize({ width: 1280, height: 900 });
+navIssues.length === 0
+  ? ok("헤더 메뉴: 360·390·768·1024·1280·1536px(홈·내부 화면) 잘림·겹침·가로 스크롤 없음")
+  : bad(`헤더 메뉴 폭별 점검 이상 ${navIssues.join(" · ")}`);
 
 /* (2) 성적 기반 경로: 프로필 → 분석 → 대학·전형 상세 */
 await page.evaluate(() => {

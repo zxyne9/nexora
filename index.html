@@ -63,6 +63,8 @@ button{font:inherit;cursor:pointer;color:inherit}a{color:inherit}
 @media (max-width:900px){.nav{flex-wrap:nowrap;padding:0 16px}}
 .logo{display:flex;align-items:center;gap:7px;font-weight:700;color:var(--n);text-decoration:none;margin-right:12px;letter-spacing:-.02em;flex:none}
 .nav a.m{padding:15px 9px;text-decoration:none;font-size:14px;color:var(--sub);flex:none;letter-spacing:-.01em}.nav a.m:hover{color:var(--n)}
+/* 폭이 모자랄 때 뒤쪽 항목은 '전체 메뉴'로 넘기고 헤더에서는 감춥니다(2026-12-08). */
+#nav a.m[data-fit="off"]{display:none}
 .nav a.on{color:var(--n);font-weight:500;box-shadow:inset 0 -2px 0 var(--n)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 16px 72px;min-height:calc(100vh - 56px)}
 .hero{padding:64px 0 8px;max-width:760px}
@@ -655,7 +657,8 @@ svg{flex:none}
   .hd{display:contents}
   .hd-logo{grid-column:1;grid-row:1}
   .hd-searchwrap{display:block;grid-column:2;grid-row:1;padding:0;border:0}
-  .nav{display:flex;grid-column:3;grid-row:1;align-items:center;gap:2px;min-width:0;overflow:hidden;margin:0;height:auto}
+  .nav{display:flex;grid-column:3;grid-row:1;align-items:center;justify-content:flex-end;gap:2px;min-width:0;overflow:hidden;margin:0;height:auto}
+  .nav a.auth{margin-left:0}
   .hd-menu{grid-column:4;grid-row:1;margin-left:0;display:inline-flex}
   .wrap{padding:0 24px 72px;min-height:calc(100dvh - 60px)}
   .hero{padding-top:40px}
@@ -673,7 +676,8 @@ svg{flex:none}
 @media (min-width:1024px){
   :root{--gap-sec:80px}
   .hd,.top{height:64px}
-  .top{grid-template-columns:auto 260px minmax(0,1fr) auto;padding:0 32px}
+  .top{grid-template-columns:auto auto minmax(0,1fr) auto;padding:0 32px}
+  .hd-searchwrap{width:260px}
   .top::before{height:64px}
   .wrap{padding:0 32px 88px;min-height:calc(100dvh - 64px)}
   .hero{padding-top:56px}
@@ -716,11 +720,12 @@ svg{flex:none}
   .nav a.m.auth{display:flex}
 }
 @media (min-width:1280px){
-  .nav a.m{padding:0 12px}
+  .nav a.m{padding:0 10px}
   .nav a.m:nth-child(-n+6){display:flex}
   .nav a.m:nth-child(n+7){display:none}
   .nav a.m.auth{display:flex}
-  .top{grid-template-columns:auto 360px minmax(0,1fr) auto;gap:20px}
+  .top{grid-template-columns:auto auto minmax(0,1fr) auto;gap:20px}
+  .hd-searchwrap{width:360px}
 }
 
 /* ---------- 마우스가 있는 기기에서만 hover ---------- */
@@ -1044,14 +1049,14 @@ html[data-contrast="high"] .acct-tile,html[data-contrast="high"] .guide li,html[
 /* ---------- 첫 화면 ---------- */
 .home-lead{padding:36px 0 0;max-width:none}
 .home-lead .hero-title{font-size:clamp(32px,5vw,46px);font-weight:700;color:var(--ink-900);margin:0;line-height:1.15;letter-spacing:-.035em}
-.home-search{position:relative;display:flex;gap:8px;margin:22px 0 0;max-width:680px}
-.home-search input{flex:1 1 auto;min-width:0;height:56px;padding:0 16px;border:1.5px solid var(--line);border-radius:var(--r-md);background:var(--surface);color:var(--ink-900);font-size:16px}
+.home-search{position:relative;display:flex;gap:8px;margin:22px 0 0}
+.home-search input{flex:1 1 auto;min-width:0;height:56px;padding:0 16px;border:1.5px solid var(--line);border-radius:var(--r-md);background:var(--surface);color:var(--ink-900);font-size:16px;text-overflow:ellipsis}
 .home-search input:focus{outline:2px solid var(--navy-600);outline-offset:1px;border-color:var(--navy-600)}
 .home-search .btn{margin:0;height:56px;min-width:88px;flex:none;font-size:16px}
 .home-search .dd{top:calc(100% + 6px)}
-.home-terms{margin:14px 0 0;display:grid;gap:10px;max-width:680px}
-.home-term{display:flex;align-items:center;gap:10px;min-width:0}
-.home-term>b{flex:none;font-size:13px;font-weight:600;color:var(--ink-500);letter-spacing:.01em}
+.home-terms{margin:14px 0 0;display:grid;gap:10px}
+.home-term{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.home-term>b{flex:none;padding-top:11px;font-size:13px;font-weight:600;color:var(--ink-500);letter-spacing:.01em}
 .kwchips{display:flex;gap:8px;min-width:0;overflow-x:auto;padding:2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
 .kwchips::-webkit-scrollbar{display:none;height:0}
 .kwchip{flex:0 0 auto;display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-700);font-size:14px;text-decoration:none!important;white-space:nowrap;scroll-snap-align:start}
@@ -1059,7 +1064,7 @@ html[data-contrast="high"] .acct-tile,html[data-contrast="high"] .guide li,html[
 .kwclear{flex:none;min-height:40px;padding:0 8px;border:0;background:none;color:var(--ink-500);font-size:13px;text-decoration:underline;text-underline-offset:2px}
 .kwclear:hover{color:var(--navy-800)}
 @media (min-width:768px){.kwchips{flex-wrap:wrap;overflow:visible}}
-@media (max-width:479.98px){.home-search .btn{min-width:64px;padding:0 12px;font-size:15px}}
+@media (max-width:479.98px){.home-search .btn{min-width:64px;padding:0 12px;font-size:15px}.home-search input{padding:0 12px;font-size:15px}}
 .paths{display:grid;grid-template-columns:1fr;gap:12px;margin-top:28px}
 @media (min-width:768px){.paths{grid-template-columns:1fr 1fr;gap:16px}}
 .path-card{display:flex;flex-direction:column;gap:10px;min-height:100%;padding:20px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);color:var(--ink-900)!important;text-decoration:none!important;box-shadow:var(--shadow-1);transition:border-color .15s,box-shadow .15s,transform .15s}
@@ -2144,8 +2149,8 @@ function home(){
   <div class="quickgrid">${QUICK.map(x=>`<a class="quick-card" href="${x[0]}">${ico(x[1])}<b>${x[2]}</b><small>${x[3]}</small></a>`).join("")}</div>
  </section>
  <section class="home-feed sec" aria-labelledby="feed-h">
-  <div class="sh2"><h2 id="feed-h">공모전 · 대외활동</h2><span class="actsum"><span>활동 <b>${allAct.length}</b>건 중 마감 임박 <b>${soonN}</b>건</span><span class="actsum-dot" aria-hidden="true">·</span><a href="#/act">전체 보기</a></span></div>
-  <p class="meta" style="margin-top:0">마감일이 있는 활동 ${datedActs.length}건 가운데 마감이 가까운 ${ops.length}건입니다. 마감 임박은 7일 이내(오늘 포함) 마감된 활동이고, 상시 모집·일정 확인이 필요한 활동까지 모두 ${allAct.length}건입니다. 상세 소개와 참가 방법은 상세 화면에서 확인하세요.</p>
+  <div class="sh2"><h2 id="feed-h">공모전 · 대외활동</h2><span class="actsum"><span>마감 임박 <b>${soonN}</b>건 · 전체 <b>${allAct.length}</b>건</span><span class="actsum-dot" aria-hidden="true">·</span><a href="#/act">목록 보기</a></span></div>
+  <p class="meta" style="margin-top:0">마감일이 있는 활동 ${datedActs.length}건 중 마감이 가까운 ${ops.length}건입니다. 마감 임박은 7일 이내(오늘 포함) 마감을 말하고, 상시 모집과 일정 확인이 필요한 활동 ${allAct.length - datedActs.length}건은 전체 목록에 있습니다.</p>
   ${ops.length?`<ul class="acts">${ops.map(actMini).join("")}</ul>`:`<div class="actempty"><b>지금 신청할 수 있는 활동이 없습니다</b><span>모집 기간이 끝난 활동은 이 목록에서 자동으로 빠집니다. 전체 목록에서 분야별로 찾아보세요.</span><a class="btn s" href="#/act">전체 활동 보기</a></div>`}
   <p class="meta">마감일과 신청 가능 여부는 각 기관의 공식 공고를 기준으로 표시했습니다. 항목별 마지막 확인일은 카드에 있고, 최근 점검일 ${FRESHD()}은 실서버·입학처·공모전 공식 페이지를 마지막으로 확인한 날입니다. 신청 전 공고를 다시 확인하세요.</p>
  </section>
@@ -3023,6 +3028,26 @@ function trackRecent(p){const v=p[1]||"";const map={analysis:"나의 진학 분�
  const label=v==="d"?(byN(p[2]||"")||{}).n:map[v];if(!label)return;
  const h=v==="d"?`#/d/${p[2]||""}`:location.hash;
  try{const a=(ls.get("rf",[])||[]).filter(x=>x&&x.h!==h);a.unshift({h:h,t:String(label).slice(0,40),at:new Date().toISOString()});ls.set("rf",a.slice(0,RFMAX))}catch(e){}}
+/* 헤더 메뉴 맞춤(2026-12-08): 폭이 모자라면 뒤쪽 메뉴부터 감추고 '전체 메뉴'로 넘깁니다.
+   감춘 항목은 전체 메뉴 패널에 그대로 있어 기능은 줄지 않고, 헤더에서 글자가 잘리지 않습니다. */
+function fitNav(){
+ const nav=$("#nav");if(!nav)return;
+ const all=[...nav.querySelectorAll("a.m")];
+ all.forEach(a=>a.removeAttribute("data-fit"));
+ const avail=nav.clientWidth;if(!avail)return;
+ const gap=parseFloat(getComputedStyle(nav).columnGap||"0")||0;
+ const wid=a=>a.getBoundingClientRect().width;
+ const auth=nav.querySelector("a.m.auth");
+ const aut=auth&&wid(auth)>0?wid(auth)+4:0;
+ const items=all.filter(a=>a!==auth);
+ const shown=()=>items.filter(a=>wid(a)>0);
+ const total=()=>{const v=shown();return v.reduce((s,a)=>s+wid(a),0)+gap*Math.max(0,v.length-1)+aut};
+ for(let i=items.length-1;i>=0;i--){
+  if(total()<=avail-1)break;
+  if(!wid(items[i]))continue;
+  items[i].setAttribute("data-fit","off");
+ }
+}
 function route(){
  const app=$("#app"),p=parts(),v=p[1]||"";
  /* 화면마다 헤더 검색 노출을 다르게 합니다. 첫 화면은 메인 검색창만 쓰고, 모바일에서는 검색 아이콘으로 펼칩니다. */
@@ -3031,6 +3056,7 @@ function route(){
  $("#nav").innerHTML=NAV.map((m,_i)=>`<a class="m m${_i+1} ${(m[2]===""&&!v)||v===m[2]||(v==="t"&&p[2]===m[2])||((v==="profile"||v==="sim")&&m[2]==="analysis")||((v==="data"||v==="glossary")&&m[2]==="admission")||((v==="grp"||v==="dr")&&m[2]==="pyramid")||(v==="act"&&m[2]==="act")?"on":""}" href="${m[1]}">${m[2]==="compare"&&cn()?`비교 (${cn()})`:m[0]}</a>`).join("")+authLink();
  $("#tb").innerHTML=[["홈","#/",!v,"house"],["내 분석","#/analysis",["analysis","profile","sim"].includes(v),"chart"],["대학","#/pyramid",["pyramid","grp","dr"].includes(v)||(v==="t"&&p[2]==="대학"),"university"],["학과","#/t/"+enc("학과"),(v==="t"&&p[2]==="학과"),"graduationCap"],["관심","#/saved",v==="saved","bookmark"]].map(x=>`<a href="${x[1]}" class="${x[2]?"on":""}">${ico(x[3])}<span>${x[0]}</span></a>`).join("");
  [...document.querySelectorAll("#nav a.m")].forEach(a=>{if(a.classList.contains("on"))a.setAttribute("aria-current","page")});
+ fitNav();
  [...document.querySelectorAll("#tb a")].forEach(a=>{if(a.classList.contains("on"))a.setAttribute("aria-current","page")});
  const _mo=m=>(m[2]===""&&!v)||v===m[2]||(v==="act"&&m[2]==="act")||(v==="t"&&p[2]===m[2])||((v==="profile"||v==="sim")&&m[2]==="analysis")||((v==="data"||v==="glossary")&&m[2]==="admission")||((v==="grp"||v==="dr")&&m[2]==="pyramid");
  const _mauth=sbOn()?(SESS?`<div class="mp-acct"><a href="#/account">${avatarOf()?`<img class="av-n" src="${esc(avatarOf())}" alt="" width="24" height="24" decoding="async">`:""}내 계정</a></div>`:`<div class="mp-acct"><a href="#/login" data-at="login">로그인</a><a href="#/login" data-at="signup">회원가입</a></div>`):"";
@@ -3982,7 +4008,7 @@ const isAdm=()=>!!(ME&&ME.role==="admin");
 const _lsset=ls.set;
 ls.set=(k,v)=>{_lsset(k,v);if(SESS&&SYNCK.includes(k))schedPush()};
 const authLink=()=>sbOn()?`<span data-authlink style="display:contents" class="authwrap"><a class="m auth ${["login","account"].includes(parts()[1]||"")?"on":""}" href="${SESS?"#/account":"#/login"}">${SESS?`${avatarOf()?`<img class="av-n" src="${esc(avatarOf())}" alt="" width="24" height="24" decoding="async">`:""}내 계정`:"로그인"}</a>${isAdm()?`<a class="m auth ${parts()[1]==="dev"?"on":""}" href="#/dev">개발자 콘솔</a>`:""}</span>`:"";
-const refreshAuth=()=>{const el=document.querySelector("[data-authlink]");if(el)el.outerHTML=authLink()};
+const refreshAuth=()=>{const el=document.querySelector("[data-authlink]");if(el)el.outerHTML=authLink();fitNav()};
 function loadSB(){return new Promise((ok,no)=>{if(window.supabase)return ok();const s=document.createElement("script");s.src="vendor/supabase.min.js";s.onload=ok;s.onerror=()=>no(new Error("라이브러리 로드 실패"));document.head.appendChild(s)})}
 /* 세션 저장 위치: '로그인 상태 유지'를 끄면 탭을 닫을 때 로그아웃되도록 sessionStorage를 씁니다. */
 const keepOn=()=>{try{return localStorage.getItem("nexora_keep")!=="0"}catch(e){return true}};
@@ -4536,6 +4562,7 @@ function rerender(){
   KEEP=true;route();
   if(v!=null&&$("#sq")){const n=$("#sq");n.value=v;if(was){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
 }
+let _navT=0;window.addEventListener("resize",()=>{clearTimeout(_navT);_navT=setTimeout(fitNav,120)},{passive:true});
 route();
 loadCore().then(()=>rerender()).catch(e=>{
   DATAOK=true;
