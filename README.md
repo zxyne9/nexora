@@ -156,7 +156,7 @@
 | 경로 | 설명 |
 | --- | --- |
 | `index.html` | 사이트 본체(단일 HTML, 해시 라우팅). 큰 자료는 `data/`에서 불러옴 |
-| `data/` | 설치학과·전공심화·입결 원자료 JSON(7단계 분리) |
+| `data/` | 화면이 fetch로 불러오는 자료 JSON(설치학과·전공심화·입결·공시 학과·충원 현황). `adm-rows.json`과 `data/raw/` 원본은 배포에서 제외 |
 | `scripts/check-nexora.mjs` | 운영 점검 스크립트 |
 | `scripts/build-seo.mjs` | 대학·학과 정적 SEO 페이지 생성·검사 |
 | `scripts/verify-data.mjs` | 자료 무결성 검사(CI) |
@@ -176,6 +176,10 @@
 
 - Build command: (없음)
 - Publish directory: `.` (저장소 루트)
+
+## 배포에서 빼는 파일 (`.vercelignore`)
+
+어디가·전문대학포털 입결 원자료(`data/adm-rows.json`)와 대학알리미 내려받기 원본(`data/raw/`), 작업 문서(`docs/`, 표본 대조표 포함), 옛 화면 보관본(`archive/`, `prototype/`), 서버 SQL(`supabase/`)은 저장소에만 두고 배포본에는 올리지 않습니다. 화면은 이 경로를 부르지 않으므로 기능은 그대로이고, 주소로 직접 내려받는 길만 닫힙니다. 화면이 fetch하는 `data/*.json`, `data/pubdept/`, `data/pubstats/`는 계속 배포합니다. 매일 08:10 운영 점검(`scripts/check-nexora.mjs`)이 차단 경로가 404인지 확인하고, 하나라도 200이면 실패로 보고합니다.
 
 ## 9단계(2026-12-02) — 검색 개선 · 로고 배지 · 내신 분석(학생·교사) · 링크 점검
 
@@ -399,3 +403,12 @@
 ### 3) 검사
 - `tests/browser-smoke.mjs` 2항목 추가: 프로필 조회가 영원히 멈춰도 Auth 콜백은 즉시 반환(0ms), 5초 뒤 직접 REST로 `role=admin`을 받아옴.
 - `scripts/verify-data.mjs` 오류 0 · `scripts/build-seo.mjs --check` 최신 · `tests/browser-smoke.mjs` 통과 120 · 경고 0 · 실패 0(로컬).
+
+## 19단계(2026-12-08) — 원자료 배포 차단
+
+### 1) 어디가·대학알리미 원자료를 배포에서 뺐습니다
+- `data/adm-rows.json`(어디가 6,865행, `data/rights.json`에서 NOT_ALLOWED)과 `data/raw/`(대학알리미 내려받기 원본 엑셀 5.9MB·CSV)는 그동안 주소만 알면 통째로 내려받혔습니다. 화면은 이 경로를 부르지 않는데도 배포본에 남아 있었습니다.
+- `.vercelignore`를 새로 만들어 `data/adm-rows.json`, `data/raw/`, `docs/`, `archive/`, `prototype/`, `supabase/`를 배포에서 제외했습니다. 저장소 파일은 그대로 두었습니다(백업 스크립트가 `adm-rows.json`을 읽습니다).
+- 화면이 fetch하는 `data/*.json`과 `data/pubdept/`, `data/pubstats/`는 계속 서빙합니다. 학과 상세의 개설 여부·공시 개설 대학 표, 공시 경쟁률은 이 자료로 그려집니다.
+- `scripts/check-nexora.mjs`에 배포 차단 점검을 넣었습니다. 차단 대상 경로가 404·410이면 통과, 200이면 치명적 문제로 보고합니다. 화면 자료 4종(`freshness`, `dept-public`, `pubdept/index`, `pubstats/index`)도 정상 응답 목록에 추가했습니다.
+- 남은 위험: 저장소 `zxyne9/nexora`가 공개 저장소라 GitHub에는 `adm-rows.json`이 그대로 있습니다. 배포본 노출은 닫았지만 저장소 쪽까지 닫으려면 비공개 전환이나 이력 정리가 필요합니다.

@@ -123,6 +123,10 @@ const KEY_PATHS = [
   ["전공심화 자료", "/data/deep-programs.json"],
   ["입결 자료", "/data/entry-results.json"],
   ["입결 링크", "/data/entry-links.json"],
+  ["최근 점검일", "/data/freshness.json"],
+  ["학과 개설 자료", "/data/dept-public.json"],
+  ["공시 학과 목록", "/data/pubdept/index.json"],
+  ["공시 충원 현황", "/data/pubstats/index.json"],
 ];
 
 async function checkHttp() {
@@ -131,6 +135,30 @@ async function checkHttp() {
     const status = res ? res.status : 0;
     result.http.push({ name, path: p, status, ok: status === 200, ms, error });
     if (status !== 200) critical(`${name}(${p}) 응답 ${status || "없음"}${error ? ` — ${error}` : ""}`);
+  }
+}
+
+/* ------------------------------------------- 1-1. 원자료 배포 차단(2026-12-08)
+ * 어디가·전문대학포털 입결 원자료와 대학알리미 내려받기 원본은 저장소에만 두고
+ * 배포본에서는 뺍니다(.vercelignore). 화면이 부르지 않는 경로가 다시 열리면
+ * 경고가 아니라 실패로 처리합니다. */
+const BLOCKED_PATHS = [
+  ["어디가 입결 원자료", "/data/adm-rows.json"],
+  ["대학알리미 학과 원본(엑셀)", "/data/raw/academyinfo-dept-2024.xlsx"],
+  ["작업 문서(표본 대조표)", "/docs/입결_표본대조_2026-12-02.csv"],
+  ["작업 문서(법률 정비)", "/docs/법률-SEO-사업화-정비-2026-12-04.md"],
+  ["시제품 화면", "/prototype/nexora-prototype.html"],
+  ["서버 SQL", "/supabase/unis-depts-2026-12-02.sql"],
+];
+
+async function checkBlocked() {
+  result.blocked = [];
+  for (const [name, p] of BLOCKED_PATHS) {
+    const { res, error, ms } = await get(BASE + p, { method: "HEAD", timeout: 15000 });
+    const status = res ? res.status : 0;
+    const ok = status === 404 || status === 410;
+    result.blocked.push({ name, path: p, status, ok, ms, error });
+    if (!ok) critical(`${name}(${p})가 아직 내려받힙니다(응답 ${status || "없음"}). .vercelignore 배포 제외를 확인하세요.`);
   }
 }
 
@@ -680,6 +708,11 @@ function printSummary() {
   for (const h of result.http.filter((x) => !x.ok)) {
     line(`  ✗ ${h.name} ${h.path} — ${h.status || "실패"}${h.error ? ` (${h.error})` : ""}`);
   }
+  const b = result.blocked || [];
+  if (b.length) {
+    line(`[배포 차단] ${b.filter((x) => x.ok).length}/${b.length} 차단됨(404)`);
+    for (const x of b.filter((x) => !x.ok)) line(`  ✗ ${x.name} ${x.path} — 응답 ${x.status || "없음"} (내려받힘)`);
+  }
 
   const s = result.seo || {};
   line(
@@ -782,6 +815,7 @@ function checkPhase13(home, terms, privacy, billing, swText, bizJs) {
 (async () => {
   try {
     await checkHttp();
+    await checkBlocked();
     const home = await text(`${BASE}/`);
     if (home.status !== 200) critical(`홈 페이지 본문을 받지 못했습니다(${home.status || home.error}).`);
     await checkSeo(home.body || "");

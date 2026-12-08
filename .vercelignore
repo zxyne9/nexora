@@ -1,0 +1,19 @@
+# 배포에서 빼는 경로 (2026-12-08)
+# 화면이 부르지 않는 원자료·문서는 저장소에만 두고 배포본에는 올리지 않습니다.
+# 화면이 fetch하는 data/*.json, data/pubdept/, data/pubstats/ 는 계속 배포합니다.
+
+# 어디가(대교협)·전문대학포털 입결 원자료 — 권리 확인 전 게시 중단
+data/adm-rows.json
+
+# 대학알리미 내려받기 원본(엑셀·CSV)
+data/raw/
+
+# 작업 문서·대조표(표본 자료 포함)
+docs/
+
+# 옛 화면 보관본·시제품
+archive/
+prototype/
+
+# 서버 SQL 스크립트
+supabase/
