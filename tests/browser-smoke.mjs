@@ -1507,10 +1507,18 @@ const sameDay = fNoon.rows.find((r, i) => fNoon.dates[i] === KST_TODAY.replace(/
 sameDay
   ? /오늘 마감/.test(sameDay) ? ok(`마감 당일(${KST_TODAY}) 활동은 "오늘 마감" 표시`) : bad(`마감 당일 표시 이상 "${sameDay}"`)
   : ok(`마감 당일 항목 없음 · 표시된 마감일 ${fNoon.dates.filter(Boolean).length}건 모두 오늘 이후`);
-const nextDay = fNext.today.replace(/-/g, ".");
-fNext.dates.filter(Boolean).every((d) => d >= nextDay) && !fNext.rows.some((r) => /오늘 마감/.test(r))
-  ? ok(`마감 다음날(${fNext.today}): 지난 활동은 목록에서 빠지고 "오늘 마감"이 남지 않음`)
-  : bad(`마감 다음날 처리 이상 ${JSON.stringify({ today: fNext.today, dates: fNext.dates, rows: fNext.rows })}`);
+/* 마감 다음날 화면에서 확인할 것은 두 가지입니다.
+   ① 마감이 지난 활동은 목록에서 빠진다 ② "오늘 마감"은 그날이 마감일인 활동에만 붙는다.
+   자료에 마감일이 바로 다음 날인 활동이 있으면(예: 2026-12-13 마감) 그 화면에서는
+   "오늘 마감"이 남는 것이 정상이므로, 표시가 사라졌는지가 아니라 어느 활동에 붙었는지 봅니다. */
+const NEXT_DAY = kstIso(1, "00:00:00").slice(0, 10);
+const nextDay = NEXT_DAY.replace(/-/g, ".");
+const dueNext = fNext.rows.filter((r, i) => fNext.dates[i] === nextDay);
+fNext.today === NEXT_DAY && fNext.dates.filter(Boolean).every((d) => d >= nextDay) &&
+  fNext.rows.every((r, i) => !/오늘 마감/.test(r) || fNext.dates[i] === nextDay) &&
+  dueNext.every((r) => /오늘 마감/.test(r))
+  ? ok(`마감 다음날(${fNext.today}): 지난 마감은 목록에서 빠지고 "오늘 마감"은 그날 마감 ${dueNext.length}건에만 표시`)
+  : bad(`마감 다음날 처리 이상 ${JSON.stringify({ today: fNext.today, expect: NEXT_DAY, dates: fNext.dates, rows: fNext.rows })}`);
 await go("#/", 1200);
 const dBound = await page.evaluate(() => {
   if (typeof KSTDAY !== "function") return null;
